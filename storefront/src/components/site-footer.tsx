@@ -16,7 +16,7 @@ const footerSections = [
     items: [
       { label: "الأسئلة الشائعة" },
       { label: "الشروط والأحكام", href: "/terms" },
-      { label: "سياسة الخصوصية" },
+      { label: "سياسة الخصوصية", href: "/privacy" },
       { label: "سياسة الدفع" },
       { label: "سياسة التوصيل" },
       { label: "الاسترجاع" },
