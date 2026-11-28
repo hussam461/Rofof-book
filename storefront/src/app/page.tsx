@@ -1,10 +1,10 @@
-import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, BookOpen, Building2, Globe2, Landmark, LibraryBig, Map, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Building2, Globe2, Landmark, LibraryBig, Map, Sparkles, type LucideIcon } from "lucide-react";
 import { BookShelf } from "@/components/book-shelf";
 import { CartAddedToast } from "@/components/cart-added-toast";
 import { CategoriesCarousel } from "@/components/categories-carousel";
 import { StoreHeader } from "@/components/store-header";
+import { SiteFooter } from "@/components/site-footer";
 import { demoBooks } from "@/lib/demo-books";
 import { literaryBooks } from "@/lib/literary-books";
 
@@ -119,31 +119,35 @@ function LiteraryGenres() {
 
 export default function Home() {
   return (
-    <main className="storefront">
+    <div className="storefront">
       <div className="store-topbar">
         <div className="announcement"><Sparkles size={14} aria-hidden="true" /><span>تسوّق براحة — الدفع عند الاستلام</span></div>
         <StoreHeader />
       </div>
       <CartAddedToast />
 
-      <section className="home-banner" aria-labelledby="banner-title">
-        <div className="home-banner-art" role="img" aria-label="رسم لكتاب مفتوح وكتب من رفوف">
-          <Image src="/images/rofof-home-banner.svg" alt="" fill priority sizes="100vw" />
-        </div>
-        <div className="home-banner-content shell">
-          <span className="banner-kicker"><Sparkles size={15} /> حكايتك القادمة أقرب مما تتخيل</span>
-          <h1 id="banner-title">في رفوف، لكل قارئ<br /><em>حكاية تشبهه</em></h1>
-          <p>تصفّح كتباً اخترناها بمحبة، وابدأ رحلتك من هنا.</p>
-          <a className="banner-button" href="#books">اكتشف الكتب <ArrowLeft size={17} /></a>
-        </div>
-      </section>
+      <main>
+        <section className="home-banner" aria-labelledby="banner-title">
+          <div className="home-banner-art" role="img" aria-label="رسم لكتاب مفتوح وكتب من رفوف">
+            <Image src="/images/rofof-home-banner.svg" alt="" fill priority sizes="100vw" />
+          </div>
+          <div className="home-banner-content shell">
+            <span className="banner-kicker"><Sparkles size={15} /> حكايتك القادمة أقرب مما تتخيل</span>
+            <h1 id="banner-title">في رفوف، لكل قارئ<br /><em>حكاية تشبهه</em></h1>
+            <p>تصفّح كتباً اخترناها بمحبة، وابدأ رحلتك من هنا.</p>
+            <a className="banner-button" href="#books">اكتشف الكتب <ArrowLeft size={17} /></a>
+          </div>
+        </section>
 
-      <CategoriesCarousel />
-      <LiteraryGenres />
+        <CategoriesCarousel />
+        <LiteraryGenres />
 
-      {homeSections.map((section) => <BookShelf key={section.id} {...section} />)}
+        {homeSections.map((section) => (
+          <BookShelf key={section.id} {...section} />
+        ))}
+      </main>
 
-      <footer className="site-footer" id="footer"><div className="shell footer-main"><Link href="/" className="brand"><span className="brand-mark"><BookOpen size={23} /></span><span className="brand-copy"><strong>رفوف</strong><small>ROFOF BOOK</small></span></Link><p>رفّك الأقرب إلى الحكايات التي تحبها.</p><span>© ٢٠٢٦ رفوف بوك</span></div></footer>
-    </main>
+      <SiteFooter />
+    </div>
   );
 }
