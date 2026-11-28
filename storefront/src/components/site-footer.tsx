@@ -5,21 +5,21 @@ const footerSections = [
   {
     title: "تواصل معنا",
     items: [
-      "اتصل بنا",
-      "راسلنا عبر واتساب",
-      "تابعنا على إنستغرام",
-      "راسلنا بالبريد",
+      { label: "اتصل بنا" },
+      { label: "راسلنا عبر واتساب" },
+      { label: "تابعنا على إنستغرام" },
+      { label: "راسلنا بالبريد" },
     ],
   },
   {
     title: "معلومات تهمك",
     items: [
-      "الأسئلة الشائعة",
-      "الشروط والأحكام",
-      "سياسة الخصوصية",
-      "سياسة الدفع",
-      "سياسة التوصيل",
-      "الاسترجاع",
+      { label: "الأسئلة الشائعة" },
+      { label: "الشروط والأحكام", href: "/terms" },
+      { label: "سياسة الخصوصية" },
+      { label: "سياسة الدفع" },
+      { label: "سياسة التوصيل" },
+      { label: "الاسترجاع" },
     ],
   },
 ];
@@ -46,8 +46,10 @@ export function SiteFooter() {
           <section className="footer-link-group" aria-labelledby={`footer-group-${index}`} key={title}>
             <h2 id={`footer-group-${index}`}>{title}</h2>
             <ul>
-              {items.map((item) => (
-                <li key={item}><span className="footer-link-placeholder">{item}</span></li>
+              {items.map(({ label, href }) => (
+                <li key={label}>
+                  {href ? <Link href={href}>{label}</Link> : <span className="footer-link-placeholder">{label}</span>}
+                </li>
               ))}
             </ul>
           </section>
