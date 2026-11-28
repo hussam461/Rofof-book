@@ -1,153 +1,85 @@
 import Image from "next/image";
-import { ArrowLeft, Building2, Globe2, Landmark, LibraryBig, Map, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { BookShelf } from "@/components/book-shelf";
 import { CartAddedToast } from "@/components/cart-added-toast";
 import { CategoriesCarousel } from "@/components/categories-carousel";
-import { StoreHeader } from "@/components/store-header";
 import { SiteFooter } from "@/components/site-footer";
-import { demoBooks } from "@/lib/demo-books";
-import { literaryBooks } from "@/lib/literary-books";
+import { StoreHeader } from "@/components/store-header";
+import { categoryIconMap } from "@/lib/storefront/icon-registry";
+import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
+import type { LiteraryGenreSectionContent, StoreBook } from "@/lib/storefront/types";
 
-type ShelfBook = {
-  id: string;
-  title: string;
-  price: number;
-  cover: string;
-  mark?: string;
-  coverImage?: string;
-};
-
-const demoShelfBooks: ShelfBook[] = demoBooks.map((book) => ({
-  id: book.id,
-  title: book.title,
-  price: book.price,
-  cover: book.cover,
-  mark: book.mark,
-}));
-
-const literaryShelfBooks: ShelfBook[] = literaryBooks.map((book) => ({
-  id: book.id,
-  title: book.title,
-  price: book.price,
-  cover: book.cover,
-  coverImage: book.coverImage,
-}));
-
-const homeSections = [
-  {
-    id: "books",
-    title: "كتب وصلت",
-    accent: "حديثًا",
-    description: "إصدارات جديدة تستحق أن تكون أول ما تفتحه اليوم.",
-    books: literaryShelfBooks,
-    tone: "shelf-section--ivory",
-  },
-  {
-    id: "best-sellers",
-    title: "الأكثر",
-    accent: "طلبًا",
-    description: "كتب عادت إليها أيادي القراء مرة بعد أخرى.",
-    books: demoShelfBooks,
-    tone: "shelf-section--sage",
-  },
-  {
-    id: "literary-picks",
-    title: "روايات",
-    accent: "أدبية",
-    description: "حكايات هادئة وعميقة، من رف الرواية إلى قلبك.",
-    books: literaryShelfBooks,
-    tone: "shelf-section--cream",
-  },
-  {
-    id: "self-development",
-    title: "تنمية",
-    accent: "بشرية",
-    description: "أفكار عملية تساعدك على فهم نفسك والعالم من حولك.",
-    books: demoShelfBooks,
-    tone: "shelf-section--sage",
-  },
-  {
-    id: "thought-and-philosophy",
-    title: "كتب",
-    accent: "فكرية",
-    description: "أسئلة مختلفة وكتب تترك أثرًا بعد الصفحة الأخيرة.",
-    books: literaryShelfBooks,
-    tone: "shelf-section--ivory",
-  },
-  {
-    id: "rofof-selection",
-    title: "اختيارات",
-    accent: "خاصة",
-    description: "مجموعة صغيرة اختيرت لتبدأ بها حكاية قراءة جديدة.",
-    books: demoShelfBooks,
-    tone: "shelf-section--cream",
-  },
-] as const;
-
-const literaryGenres: { name: string; icon: LucideIcon; tone: string }[] = [
-  { name: "أدب كوري", icon: LibraryBig, tone: "genre-korea" },
-  { name: "أدب بريطاني", icon: Landmark, tone: "genre-britain" },
-  { name: "أدب فرنسي", icon: Building2, tone: "genre-france" },
-  { name: "أدب روسي", icon: Globe2, tone: "genre-russia" },
-  { name: "أدب إسباني", icon: Map, tone: "genre-spain" },
-  { name: "أدب أمريكي", icon: Landmark, tone: "genre-america" },
-];
-
-function LiteraryGenres() {
+function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
   return (
-    <section className="literary-genres" id="literary-genres" aria-labelledby="literary-genres-heading">
+    <section className="literary-genres" id={section.id} aria-labelledby={`${section.id}-heading`}>
       <div className="shell">
         <div className="literary-genres-heading">
-          <h2 id="literary-genres-heading">تصنيفات <em>الأدب</em></h2>
-          <p>اختر بلدًا، واترك الحكاية تقودك إلى عالم جديد.</p>
+          <h2 id={`${section.id}-heading`}>{section.title} <em>{section.accent}</em></h2>
+          <p>{section.description}</p>
         </div>
         <div className="literary-genres-grid">
-          {literaryGenres.map(({ name, icon: Icon, tone }) => (
-            <a className="literary-genre" href="#literary-picks" key={name} aria-label={`تصفح ${name}`}>
-              <span className={`literary-genre-medallion ${tone}`}><Icon size={47} strokeWidth={1.35} aria-hidden="true" /></span>
-              <span className="literary-genre-bottom">
-                <span className="literary-genre-name">{name}</span>
-                <span className="literary-genre-arrow"><ArrowLeft size={14} aria-hidden="true" /></span>
-              </span>
-            </a>
-          ))}
+          {section.genres.map((genre) => {
+            const Icon = categoryIconMap[genre.iconKey];
+            return (
+              <a className="literary-genre" href="#literary-picks" key={genre.id} aria-label={`تصفح ${genre.name}`}>
+                <span className={`literary-genre-medallion ${genre.tone}`}><Icon size={47} strokeWidth={1.35} aria-hidden="true" /></span>
+                <span className="literary-genre-bottom">
+                  <span className="literary-genre-name">{genre.name}</span>
+                  <span className="literary-genre-arrow"><ArrowLeft size={14} aria-hidden="true" /></span>
+                </span>
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-export default function Home() {
+function resolveShelfBooks(bookIds: readonly string[], booksById: ReadonlyMap<string, StoreBook>) {
+  return bookIds.flatMap((bookId) => {
+    const book = booksById.get(bookId);
+    return book ? [book] : [];
+  });
+}
+
+export default async function Home() {
+  const [homePage, settings] = await Promise.all([
+    getHomePageData(),
+    getStorefrontSettings(),
+  ]);
+  const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
+
   return (
     <div className="storefront">
       <div className="store-topbar">
-        <div className="announcement"><Sparkles size={14} aria-hidden="true" /><span>تسوّق براحة — الدفع عند الاستلام</span></div>
-        <StoreHeader />
+        <div className="announcement"><Sparkles size={14} aria-hidden="true" /><span>{homePage.announcement}</span></div>
+        <StoreHeader brand={settings.brand} books={homePage.books} navigation={homePage.navigation} />
       </div>
-      <CartAddedToast />
+      <CartAddedToast books={homePage.books} />
 
       <main>
         <section className="home-banner" aria-labelledby="banner-title">
-          <div className="home-banner-art" role="img" aria-label="رسم لكتاب مفتوح وكتب من رفوف">
-            <Image src="/images/rofof-home-banner.svg" alt="" fill priority sizes="100vw" />
+          <div className="home-banner-art" role="img" aria-label={homePage.hero.imageAlt}>
+            <Image src={homePage.hero.imageSrc} alt="" fill priority sizes="100vw" />
           </div>
           <div className="home-banner-content shell">
-            <span className="banner-kicker"><Sparkles size={15} /> حكايتك القادمة أقرب مما تتخيل</span>
-            <h1 id="banner-title">في رفوف، لكل قارئ<br /><em>حكاية تشبهه</em></h1>
-            <p>تصفّح كتباً اخترناها بمحبة، وابدأ رحلتك من هنا.</p>
-            <a className="banner-button" href="#books">اكتشف الكتب <ArrowLeft size={17} /></a>
+            <span className="banner-kicker"><Sparkles size={15} /> {homePage.hero.kicker}</span>
+            <h1 id="banner-title">{homePage.hero.titlePrimary}<br /><em>{homePage.hero.titleAccent}</em></h1>
+            <p>{homePage.hero.description}</p>
+            <a className="banner-button" href={homePage.hero.actionHref}>{homePage.hero.actionLabel} <ArrowLeft size={17} /></a>
           </div>
         </section>
 
-        <CategoriesCarousel />
-        <LiteraryGenres />
+        <CategoriesCarousel section={homePage.categorySection} />
+        <LiteraryGenres section={homePage.genreSection} />
 
-        {homeSections.map((section) => (
-          <BookShelf key={section.id} {...section} />
+        {homePage.shelves.map(({ bookIds, ...section }) => (
+          <BookShelf key={section.id} {...section} books={resolveShelfBooks(bookIds, booksById)} />
         ))}
       </main>
 
-      <SiteFooter />
+      <SiteFooter settings={settings} />
     </div>
   );
 }

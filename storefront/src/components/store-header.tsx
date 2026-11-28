@@ -8,30 +8,34 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronDown,
-  CircleHelp,
   Heart,
   House,
-  LayoutGrid,
   Menu,
   Minus,
   Plus,
   Search,
   ShoppingCart,
-  Tag,
-  TrendingUp,
   Trash2,
   X,
 } from "lucide-react";
-import { allBooks } from "@/lib/books";
 import { useStore } from "@/components/store-provider";
+import { StoreBrand } from "@/components/store-brand";
+import { navigationIconMap } from "@/lib/storefront/icon-registry";
+import type { BrandIdentity, StoreBook, StoreNavigationLink } from "@/lib/storefront/types";
 
 type Panel = "cart" | "favorites" | null;
+
+type StoreHeaderProps = {
+  brand: BrandIdentity;
+  books: readonly StoreBook[];
+  navigation: readonly StoreNavigationLink[];
+};
 
 function formatPrice(amount: number) {
   return `${new Intl.NumberFormat("ar-YE").format(amount)} ر.ي`;
 }
 
-export function StoreHeader() {
+export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   const { cart, favorites, addToCart, toggleFavorite, updateQuantity } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPosition, setPanelPosition] = useState({ top: 0, right: 16, maxHeight: 540 });
@@ -47,20 +51,20 @@ export function StoreHeader() {
   const navigationRef = useRef<HTMLElement>(null);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartTotal = cart.reduce((sum, item) => {
-    const book = allBooks.find((candidate) => candidate.id === item.bookId);
+    const book = books.find((candidate) => candidate.id === item.bookId);
     return sum + (book?.price ?? 0) * item.quantity;
   }, 0);
   const panelBooks = panel === "cart"
     ? cart.flatMap((item) => {
-      const book = allBooks.find((candidate) => candidate.id === item.bookId);
+      const book = books.find((candidate) => candidate.id === item.bookId);
       return book ? [{ book, quantity: item.quantity }] : [];
     })
     : favorites.flatMap((bookId) => {
-      const book = allBooks.find((candidate) => candidate.id === bookId);
+      const book = books.find((candidate) => candidate.id === bookId);
       return book ? [{ book, quantity: 1 }] : [];
     });
   const searchResults = searchQuery.trim()
-    ? allBooks.filter((book) => `${book.title} ${"author" in book ? book.author : ""}`.toLocaleLowerCase("ar").includes(searchQuery.trim().toLocaleLowerCase("ar"))).slice(0, 12)
+    ? books.filter((book) => `${book.title} ${book.author ?? ""}`.toLocaleLowerCase("ar").includes(searchQuery.trim().toLocaleLowerCase("ar"))).slice(0, 12)
     : [];
 
   useEffect(() => {
@@ -167,10 +171,7 @@ export function StoreHeader() {
           {menuOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
 
-        <Link href="/" className="brand" aria-label="رفوف بوك - الصفحة الرئيسية">
-          <span className="brand-mark"><BookOpen size={25} strokeWidth={1.8} /></span>
-          <span className="brand-copy"><strong>رفوف</strong><small>ROFOF BOOK</small></span>
-        </Link>
+        <StoreBrand brand={brand} iconSize={25} />
 
         <nav className={`main-navigation${menuOpen ? " is-open" : ""}`} ref={navigationRef} id="main-navigation" aria-label="التنقل الرئيسي">
           <div className="mobile-menu-header">
@@ -195,27 +196,16 @@ export function StoreHeader() {
           </div>
           <div className="mobile-menu-content">
             <span className="mobile-menu-section-label">التنقّل</span>
-            <Link className="nav-active" href="/" onClick={() => setMenuOpen(false)}>
-              <span className="mobile-menu-icon"><House size={21} /></span>
-              <span>الرئيسية</span>
-            </Link>
-            <Link href="#categories" onClick={() => setMenuOpen(false)}>
-              <span className="mobile-menu-icon"><LayoutGrid size={21} /></span>
-              <span>أقسام الكتب</span>
-              <ChevronDown className="mobile-menu-chevron" size={17} />
-            </Link>
-            <Link href="#best-sellers" onClick={() => setMenuOpen(false)}>
-              <span className="mobile-menu-icon"><TrendingUp size={21} /></span>
-              <span>الأكثر مبيعاً</span>
-            </Link>
-            <Link href="#books" onClick={() => setMenuOpen(false)}>
-              <span className="mobile-menu-icon"><Tag size={21} /></span>
-              <span>عروض وخصومات</span>
-            </Link>
-            <Link href="#footer" onClick={() => setMenuOpen(false)}>
-              <span className="mobile-menu-icon"><CircleHelp size={21} /></span>
-              <span>من نحن</span>
-            </Link>
+            {navigation.map((item) => {
+              const Icon = navigationIconMap[item.iconKey];
+              return (
+                <Link className={item.active ? "nav-active" : undefined} href={item.href} key={item.id} onClick={() => setMenuOpen(false)}>
+                  <span className="mobile-menu-icon"><Icon size={21} /></span>
+                  <span>{item.label}</span>
+                  {item.showChevron && <ChevronDown className="mobile-menu-chevron" size={17} />}
+                </Link>
+              );
+            })}
           </div>
           <div className="mobile-menu-footer">
             <strong>تسوّق بسهولة</strong>
@@ -303,13 +293,13 @@ export function StoreHeader() {
               <ul className="store-search-results">
                 {searchResults.map((book) => (
                   <li key={book.id}>
-                    <Link href={`#${"coverImage" in book ? "literary-picks" : "books"}`} onClick={() => setSearchOpen(false)}>
+                    <Link href="#books" onClick={() => setSearchOpen(false)}>
                       <span className={`store-search-cover ${book.cover}`}>
                         {"coverImage" in book && book.coverImage ? <Image src={book.coverImage} alt="" fill sizes="64px" /> : <BookOpen size={22} aria-hidden="true" />}
                       </span>
                       <span className="store-search-result-info">
                         <strong>{book.title}</strong>
-                        <small>{"author" in book ? book.author : "متوفر في رفوف"}</small>
+                        <small>{book.author ?? "متوفر في رفوف"}</small>
                         <b>{formatPrice(book.price)}</b>
                       </span>
                       <ArrowLeft size={17} aria-hidden="true" />

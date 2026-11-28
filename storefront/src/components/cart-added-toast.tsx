@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { BookOpen, Check, X } from "lucide-react";
-import { allBooks } from "@/lib/books";
 import { useStore } from "@/components/store-provider";
+import type { StoreBook } from "@/lib/storefront/types";
 
 const noticeDuration = 6500;
 
@@ -11,9 +11,9 @@ function formatPrice(amount: number) {
   return `${new Intl.NumberFormat("ar-YE").format(amount)} ر.ي`;
 }
 
-export function CartAddedToast() {
+export function CartAddedToast({ books }: { books: readonly StoreBook[] }) {
   const { cartNotice, dismissCartNotice } = useStore();
-  const book = cartNotice ? allBooks.find((item) => item.id === cartNotice.bookId) : undefined;
+  const book = cartNotice ? books.find((item) => item.id === cartNotice.bookId) : undefined;
   const noticeId = cartNotice?.id;
 
   useEffect(() => {

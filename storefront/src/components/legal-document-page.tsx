@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, BookOpen, ChevronLeft, Info } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
+import { StoreBrand } from "@/components/store-brand";
+import { getStorefrontSettings } from "@/lib/storefront/repository";
 
 export type LegalDocumentSection = {
   id: string;
@@ -19,7 +21,7 @@ type LegalDocumentPageProps = {
   closingText: string;
 };
 
-export function LegalDocumentPage({
+export async function LegalDocumentPage({
   title,
   eyebrow,
   intro,
@@ -29,16 +31,12 @@ export function LegalDocumentPage({
   sections,
   closingText,
 }: LegalDocumentPageProps) {
+  const settings = await getStorefrontSettings();
+
   return (
     <div className="storefront legal-page">
       <header className="legal-header shell">
-        <Link href="/" className="brand legal-brand" aria-label="رفوف، الصفحة الرئيسية">
-          <span className="brand-mark"><BookOpen size={22} aria-hidden="true" /></span>
-          <span className="brand-copy">
-            <strong>رفوف</strong>
-            <small>ROFOF BOOK</small>
-          </span>
-        </Link>
+        <StoreBrand brand={settings.brand} className="legal-brand" iconSize={22} />
         <Link className="legal-back-link" href="/">
           العودة إلى المتجر <ArrowLeft size={16} aria-hidden="true" />
         </Link>
@@ -114,7 +112,7 @@ export function LegalDocumentPage({
         </div>
       </main>
 
-      <SiteFooter />
+      <SiteFooter settings={settings} />
     </div>
   );
 }

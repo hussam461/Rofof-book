@@ -1,54 +1,33 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
+import { StoreBrand } from "@/components/store-brand";
+import type { StorefrontSettings } from "@/lib/storefront/types";
 
-const footerSections = [
-  {
-    title: "تواصل معنا",
-    items: [
-      { label: "اتصل بنا" },
-      { label: "راسلنا عبر واتساب" },
-      { label: "تابعنا على إنستغرام" },
-      { label: "راسلنا بالبريد" },
-    ],
-  },
-  {
-    title: "معلومات تهمك",
-    items: [
-      { label: "الأسئلة الشائعة" },
-      { label: "الشروط والأحكام", href: "/terms" },
-      { label: "سياسة الخصوصية", href: "/privacy" },
-      { label: "سياسة الدفع" },
-      { label: "سياسة التوصيل" },
-      { label: "الاسترجاع" },
-    ],
-  },
-];
+type SiteFooterProps = {
+  settings: StorefrontSettings;
+};
 
-export function SiteFooter() {
+export function SiteFooter({ settings }: SiteFooterProps) {
+  const { brand, footer } = settings;
+
   return (
-    <footer className="site-footer" id="footer" aria-labelledby="footer-title">
+    <footer className="site-footer" id="footer" aria-label={`تذييل متجر ${brand.name}`}>
       <div className="shell footer-main">
-        <section className="footer-brand" aria-labelledby="footer-title">
-          <Link href="/" className="brand footer-brand-link" aria-label="رفوف، الصفحة الرئيسية">
-            <span className="brand-mark"><BookOpen size={23} aria-hidden="true" /></span>
-            <span className="brand-copy">
-              <strong id="footer-title">رفوف</strong>
-              <small>ROFOF BOOK</small>
-            </span>
-          </Link>
-          <p>رفّك الأقرب إلى الحكايات التي تحبها. اختر كتابك القادم، واترك للقراءة أن تأخذك بعيدًا.</p>
-          <Link className="footer-discover-link" href="#books">
-            ابدأ اكتشاف الكتب <ArrowLeft size={16} aria-hidden="true" />
+        <section className="footer-brand" aria-label={`معلومات متجر ${brand.name}`}>
+          <StoreBrand brand={brand} className="footer-brand-link" iconSize={23} />
+          <p>{footer.brandDescription}</p>
+          <Link className="footer-discover-link" href={footer.discoverHref}>
+            {footer.discoverLabel} <ArrowLeft size={16} aria-hidden="true" />
           </Link>
         </section>
 
-        {footerSections.map(({ title, items }, index) => (
-          <section className="footer-link-group" aria-labelledby={`footer-group-${index}`} key={title}>
-            <h2 id={`footer-group-${index}`}>{title}</h2>
+        {footer.sections.map((section) => (
+          <section className="footer-link-group" aria-labelledby={`footer-group-${section.id}`} key={section.id}>
+            <h2 id={`footer-group-${section.id}`}>{section.title}</h2>
             <ul>
-              {items.map(({ label, href }) => (
-                <li key={label}>
-                  {href ? <Link href={href}>{label}</Link> : <span className="footer-link-placeholder">{label}</span>}
+              {section.items.map((item) => (
+                <li key={item.id}>
+                  {item.href ? <Link href={item.href}>{item.label}</Link> : <span className="footer-link-placeholder">{item.label}</span>}
                 </li>
               ))}
             </ul>
@@ -57,14 +36,14 @@ export function SiteFooter() {
 
         <div className="footer-note">
           <span className="footer-note-icon"><Sparkles size={17} aria-hidden="true" /></span>
-          <p>تسوّق براحة، والدفع عند الاستلام.</p>
+          <p>{footer.note}</p>
         </div>
       </div>
 
       <div className="footer-bottom">
         <div className="shell footer-bottom-inner">
-          <span>© ٢٠٢٦ رفوف بوك</span>
-          <span>حكاية جديدة تبدأ من رفّك</span>
+          <span>{footer.copyright}</span>
+          <span>{footer.tagline}</span>
         </div>
       </div>
     </footer>

@@ -4,15 +4,9 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { BookActions } from "@/components/book-actions";
+import type { StoreBook } from "@/lib/storefront/types";
 
-type ShelfBook = {
-  id: string;
-  title: string;
-  price: number;
-  cover: string;
-  mark?: string;
-  coverImage?: string;
-};
+type ShelfBook = Pick<StoreBook, "id" | "title" | "price" | "cover" | "mark" | "coverImage">;
 
 type BookShelfProps = {
   id: string;

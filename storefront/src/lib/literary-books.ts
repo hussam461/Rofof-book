@@ -1,44 +1,10 @@
+import type { StoreBook } from "@/lib/storefront/types";
+
 export const literaryBooks = [
-  {
-    id: "morisaki-bookshop",
-    title: "أيام في مكتبة موريساكي",
-    price: 1300,
-    cover: "cover-night",
-    coverImage: "/images/books/morisaki.webp",
-  },
-  {
-    id: "rebel-spirits",
-    title: "الأرواح المتمردة",
-    price: 1000,
-    cover: "cover-love",
-    coverImage: "/images/books/rebel-spirits.webp",
-  },
-  {
-    id: "deep-book",
-    title: "أعمق",
-    price: 1400,
-    cover: "cover-habits",
-    coverImage: "/images/books/deep.webp",
-  },
-  {
-    id: "east-of-eden",
-    title: "شرق عدن",
-    price: 1900,
-    cover: "cover-night",
-    coverImage: "/images/books/east-of-eden.webp",
-  },
-  {
-    id: "gulliver-travels",
-    title: "رحلات غلف",
-    price: 1900,
-    cover: "cover-art",
-    coverImage: "/images/books/gulliver.webp",
-  },
-  {
-    id: "torunka-cafe",
-    title: "أيام في مقهى تورونكا",
-    price: 1600,
-    cover: "cover-habits",
-    coverImage: "/images/books/torunka-cafe.webp",
-  },
-] as const;
+  { id: "morisaki-bookshop", title: "أيام في مكتبة موريساكي", author: null, price: 1300, compareAtPrice: null, badge: null, cover: "cover-night", mark: null, coverImage: "/images/books/morisaki.webp" },
+  { id: "rebel-spirits", title: "الأرواح المتمردة", author: null, price: 1000, compareAtPrice: null, badge: null, cover: "cover-love", mark: null, coverImage: "/images/books/rebel-spirits.webp" },
+  { id: "deep-book", title: "أعمق", author: null, price: 1400, compareAtPrice: null, badge: null, cover: "cover-habits", mark: null, coverImage: "/images/books/deep.webp" },
+  { id: "east-of-eden", title: "شرق عدن", author: null, price: 1900, compareAtPrice: null, badge: null, cover: "cover-night", mark: null, coverImage: "/images/books/east-of-eden.webp" },
+  { id: "gulliver-travels", title: "رحلات غلف", author: null, price: 1900, compareAtPrice: null, badge: null, cover: "cover-art", mark: null, coverImage: "/images/books/gulliver.webp" },
+  { id: "torunka-cafe", title: "أيام في مقهى تورونكا", author: null, price: 1600, compareAtPrice: null, badge: null, cover: "cover-habits", mark: null, coverImage: "/images/books/torunka-cafe.webp" },
+] satisfies readonly StoreBook[];
