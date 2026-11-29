@@ -1,16 +1,66 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BookOpenText } from "lucide-react";
 import { BookCard, type BookCardBook } from "@/components/book-card";
 
 type SortOrder = "recommended" | "price-ascending" | "price-descending" | "title";
 
-const columnOptions = [6, 5, 4, 3, 2] as const;
+function getColumnLabel(count: number) {
+  if (count === 1) return "عمود واحد";
+  if (count === 2) return "عمودين";
+  return `${count} أعمدة`;
+}
+
+function ColumnLayoutIcon({ columns }: { columns: number }) {
+  const gap = 1;
+  const cellWidth = (20 - gap * (columns - 1)) / columns;
+
+  return (
+    <svg width="24" height="18" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+      <rect x="0.5" y="1.5" width="23" height="15" rx="0.6" stroke="currentColor" />
+      {Array.from({ length: columns }, (_, column) => (
+        <rect
+          key={column}
+          x={2 + column * (cellWidth + gap)}
+          y="4"
+          width={cellWidth}
+          height="10"
+          rx="0.5"
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  );
+}
 
 export function CollectionBookList({ books }: { books: readonly BookCardBook[] }) {
   const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
   const [columns, setColumns] = useState<number>(6);
+  const [minColumns, setMinColumns] = useState(2);
+  const [maxColumns, setMaxColumns] = useState(6);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const updateColumnLimit = () => {
+      const styles = window.getComputedStyle(grid);
+      const minimum = Number.parseInt(styles.getPropertyValue("--collection-min-columns"), 10);
+      const maximum = Number.parseInt(styles.getPropertyValue("--collection-max-columns"), 10);
+      if (!Number.isFinite(minimum) || !Number.isFinite(maximum)) return;
+
+      setMinColumns(minimum);
+      setMaxColumns(maximum);
+      setColumns((current) => Math.min(maximum, Math.max(minimum, current)));
+    };
+
+    updateColumnLimit();
+    window.addEventListener("resize", updateColumnLimit);
+    return () => window.removeEventListener("resize", updateColumnLimit);
+  }, [books.length]);
+
   const sortedBooks = [...books];
 
   if (sortOrder === "price-ascending") sortedBooks.sort((a, b) => a.price - b.price);
@@ -34,17 +84,18 @@ export function CollectionBookList({ books }: { books: readonly BookCardBook[] }
       <div className="collection-toolbar">
         <p className="collection-result-count" aria-live="polite">{books.length} {books.length === 1 ? "كتاب" : "كتب"}</p>
         <div className="collection-toolbar-actions">
-          <div className="collection-column-controls" role="group" aria-label="عدد الأعمدة في عرض الكتب">
-            {columnOptions.map((count) => (
+          <div className="collection-column-controls" role="group" aria-label="تخطيط شبكة الكتب">
+            {Array.from({ length: maxColumns - minColumns + 1 }, (_, index) => maxColumns - index).map((count) => (
               <button
                 key={count}
                 type="button"
                 className={columns === count ? "is-selected" : undefined}
                 onClick={() => setColumns(count)}
-                aria-label={`عرض ${count} أعمدة`}
+                aria-label={`عرض الكتب في ${getColumnLabel(count)}`}
                 aria-pressed={columns === count}
+                title={`عرض الكتب في ${getColumnLabel(count)}`}
               >
-                <span aria-hidden="true">{count}</span>
+                <ColumnLayoutIcon columns={count} />
               </button>
             ))}
           </div>
@@ -60,8 +111,10 @@ export function CollectionBookList({ books }: { books: readonly BookCardBook[] }
         </div>
       </div>
 
-      <div className="books-grid collection-books-grid" style={gridStyle}>
-        {sortedBooks.map((book) => <BookCard key={book.id} book={book} />)}
+      <div ref={gridRef} className="books-grid collection-books-grid" style={gridStyle}>
+        {sortedBooks.map((book) => (
+          <BookCard key={book.id} book={book} layout={columns === 1 ? "list" : "grid"} />
+        ))}
       </div>
     </>
   );
