@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { MouseEvent } from "react";
 import {
   ArrowLeft,
@@ -40,15 +40,19 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPosition, setPanelPosition] = useState({ top: 0, right: 16, maxHeight: 540 });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMotionEnabled, setMenuMotionEnabled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const panelRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const searchDialogRef = useRef<HTMLElement>(null);
   const favoritesButtonRef = useRef<HTMLButtonElement>(null);
   const cartButtonRef = useRef<HTMLButtonElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuCloseButtonRef = useRef<HTMLButtonElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
+  const menuMotionTimeoutRef = useRef<number | null>(null);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartTotal = cart.reduce((sum, item) => {
     const book = books.find((candidate) => candidate.id === item.bookId);
@@ -67,6 +71,26 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
     ? books.filter((book) => `${book.title} ${book.author ?? ""}`.toLocaleLowerCase("ar").includes(searchQuery.trim().toLocaleLowerCase("ar"))).slice(0, 12)
     : [];
 
+  const enableMenuMotion = useCallback(() => {
+    if (menuMotionTimeoutRef.current !== null) window.clearTimeout(menuMotionTimeoutRef.current);
+    setMenuMotionEnabled(true);
+    menuMotionTimeoutRef.current = window.setTimeout(() => {
+      menuMotionTimeoutRef.current = null;
+      setMenuMotionEnabled(false);
+    }, 700);
+  }, []);
+
+  const closeMenu = useCallback(() => {
+    if (!menuOpen) return;
+    enableMenuMotion();
+    setMenuOpen(false);
+  }, [enableMenuMotion, menuOpen]);
+
+  const toggleMenu = useCallback(() => {
+    enableMenuMotion();
+    setMenuOpen((open) => !open);
+  }, [enableMenuMotion]);
+
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
       const target = event.target;
@@ -77,15 +101,32 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       if (panel && !clickedPanel && !clickedTrigger) setPanel(null);
 
       const clickedMenu = menuButtonRef.current?.contains(target) || navigationRef.current?.contains(target);
-      if (menuOpen && !clickedMenu) setMenuOpen(false);
+      if (menuOpen && !clickedMenu) closeMenu();
     }
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        const searchWasOpen = searchOpen;
         setPanel(null);
-        setMenuOpen(false);
+        closeMenu();
         setSearchOpen(false);
+        if (searchWasOpen) searchButtonRef.current?.focus();
         return;
+      }
+
+      if (event.key === "Tab" && searchOpen) {
+        const focusableElements = searchDialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), a[href]");
+        if (!focusableElements?.length) return;
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
+        }
       }
 
       if (event.key === "Tab" && menuOpen) {
@@ -110,27 +151,61 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [menuOpen, panel]);
+  }, [closeMenu, menuOpen, panel, searchOpen]);
 
   useEffect(() => {
     if (!searchOpen) return;
     searchInputRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
   }, [searchOpen]);
+
+  useEffect(() => {
+    if (!searchOpen && !menuOpen) return;
+
+    const body = document.body;
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const currentPaddingRight = Number.parseFloat(window.getComputedStyle(body).paddingRight) || 0;
+
+    body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) body.style.paddingRight = `${currentPaddingRight + scrollbarWidth}px`;
+
+    return () => {
+      body.style.overflow = previousOverflow;
+      body.style.paddingRight = previousPaddingRight;
+    };
+  }, [menuOpen, searchOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
     const menuButton = menuButtonRef.current;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     menuCloseButtonRef.current?.focus();
     return () => {
-      document.body.style.overflow = previousOverflow;
-      menuButton?.focus();
+      if (window.matchMedia("(max-width: 820px)").matches) {
+        menuButton?.focus();
+      }
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    const desktopViewport = window.matchMedia("(min-width: 821px)");
+    const resetMenuForViewportChange = () => {
+      if (menuMotionTimeoutRef.current !== null) {
+        window.clearTimeout(menuMotionTimeoutRef.current);
+        menuMotionTimeoutRef.current = null;
+        setMenuMotionEnabled(false);
+      }
+      if (desktopViewport.matches) setMenuOpen(false);
+    };
+
+    window.addEventListener("resize", resetMenuForViewportChange);
+    desktopViewport.addEventListener("change", resetMenuForViewportChange);
+    return () => {
+      window.removeEventListener("resize", resetMenuForViewportChange);
+      desktopViewport.removeEventListener("change", resetMenuForViewportChange);
+      if (menuMotionTimeoutRef.current !== null) window.clearTimeout(menuMotionTimeoutRef.current);
+    };
+  }, []);
 
   function togglePanel(nextPanel: Exclude<Panel, null>, event: MouseEvent<HTMLButtonElement>) {
     setSearchOpen(false);
@@ -154,9 +229,14 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
 
   function openSearch() {
     setPanel(null);
-    setMenuOpen(false);
+    closeMenu();
     setSearchQuery("");
     setSearchOpen(true);
+  }
+
+  function closeSearch() {
+    setSearchOpen(false);
+    searchButtonRef.current?.focus();
   }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -167,19 +247,30 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   return (
     <header className="site-header">
       <div className="header-main shell">
-        <button className="mobile-nav-toggle" ref={menuButtonRef} type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen} aria-controls="main-navigation">
+        <button className="mobile-nav-toggle" ref={menuButtonRef} type="button" onClick={toggleMenu} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen} aria-controls="main-navigation">
           {menuOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
 
         <StoreBrand brand={brand} iconSize={25} />
 
-        <nav className={`main-navigation${menuOpen ? " is-open" : ""}`} ref={navigationRef} id="main-navigation" aria-label="التنقل الرئيسي">
+        <nav
+          className={`main-navigation${menuOpen ? " is-open" : ""}${menuMotionEnabled ? " has-motion" : ""}`}
+          ref={navigationRef}
+          id="main-navigation"
+          aria-label="التنقل الرئيسي"
+          onTransitionEnd={(event) => {
+            if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+            if (menuMotionTimeoutRef.current !== null) window.clearTimeout(menuMotionTimeoutRef.current);
+            menuMotionTimeoutRef.current = null;
+            setMenuMotionEnabled(false);
+          }}
+        >
           <div className="mobile-menu-header">
             <Link
               className="mobile-menu-home"
               href="/"
               aria-label="الصفحة الرئيسية"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMenu}
             >
               <House size={23} />
             </Link>
@@ -188,7 +279,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
               ref={menuCloseButtonRef}
               className="mobile-menu-close"
               type="button"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMenu}
               aria-label="إغلاق القائمة"
             >
               <X size={23} />
@@ -199,7 +290,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
             {navigation.map((item) => {
               const Icon = navigationIconMap[item.iconKey];
               return (
-                <Link className={item.active ? "nav-active" : undefined} href={item.href} key={item.id} onClick={() => setMenuOpen(false)}>
+                <Link className={item.active ? "nav-active" : undefined} href={item.href} key={item.id} onClick={closeMenu}>
                   <span className="mobile-menu-icon"><Icon size={21} /></span>
                   <span>{item.label}</span>
                   {item.showChevron && <ChevronDown className="mobile-menu-chevron" size={17} />}
@@ -214,7 +305,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
         </nav>
 
         <div className="header-actions">
-          <button className={`search-trigger${searchOpen ? " is-active" : ""}`} type="button" onClick={openSearch} aria-label="فتح البحث" aria-expanded={searchOpen} aria-controls="store-search-dialog">
+          <button ref={searchButtonRef} className={`search-trigger${searchOpen ? " is-active" : ""}`} type="button" onClick={openSearch} aria-label="فتح البحث" aria-expanded={searchOpen} aria-controls="store-search-dialog">
             <Search size={21} />
           </button>
           <button className={`favorite-trigger${panel === "favorites" ? " is-active" : ""}`} ref={favoritesButtonRef} type="button" onClick={(event) => togglePanel("favorites", event)} aria-label={`المفضلة، ${favorites.length} كتب`} aria-expanded={panel === "favorites"} aria-controls="store-popover">
@@ -260,14 +351,24 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
         </div>
       </div>
 
-      {menuOpen && <button className="mobile-menu-backdrop" type="button" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة" />}
+      <button
+        className={`mobile-menu-backdrop${menuOpen ? " is-open" : ""}${menuMotionEnabled ? " has-motion" : ""}`}
+        type="button"
+        onClick={closeMenu}
+        aria-label="إغلاق القائمة"
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+      />
 
-      {searchOpen && (
-        <div className="store-search-overlay">
-          <button className="store-search-backdrop" type="button" onClick={() => setSearchOpen(false)} aria-label="إغلاق البحث" />
-          <section className="store-search-dialog" id="store-search-dialog" role="dialog" aria-modal="true" aria-labelledby="store-search-title">
+      <div
+        className={`store-search-overlay${searchOpen ? " is-open" : ""}`}
+        aria-hidden={!searchOpen}
+        inert={!searchOpen}
+      >
+          <button className="store-search-backdrop" type="button" onClick={closeSearch} aria-label="إغلاق البحث" />
+          <section ref={searchDialogRef} className="store-search-dialog" id="store-search-dialog" role="dialog" aria-modal="true" aria-labelledby="store-search-title">
             <header className="store-search-heading">
-              <button className="store-search-close" type="button" onClick={() => setSearchOpen(false)} aria-label="إغلاق البحث"><X size={24} /></button>
+              <button className="store-search-close" type="button" onClick={closeSearch} aria-label="إغلاق البحث"><X size={24} /></button>
               <h2 id="store-search-title">ابحث في موقعنا</h2>
               <span className="store-search-heading-spacer" />
             </header>
@@ -309,8 +410,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
               </ul>
             )}
           </section>
-        </div>
-      )}
+      </div>
     </header>
   );
 }

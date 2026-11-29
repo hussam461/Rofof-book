@@ -88,6 +88,7 @@
   border-radius: 0;
   background: transparent;
   color: #26382e;
+  cursor: pointer;
 }
 .header-actions .cart-button:hover {
   background: transparent;
@@ -535,12 +536,17 @@
     transform: translateX(100%);
     visibility: hidden;
     pointer-events: none;
-    transition: transform .28s ease, visibility .28s ease;
   }
   .main-navigation.is-open {
     transform: translateX(0);
     visibility: visible;
     pointer-events: auto;
+  }
+  .main-navigation.has-motion {
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .55s;
+  }
+  .main-navigation.has-motion.is-open {
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1), visibility 0s;
   }
   .mobile-menu-backdrop {
     position: fixed;
@@ -554,6 +560,20 @@
     background: #102f2770;
     backdrop-filter: blur(3px);
     cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .mobile-menu-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .mobile-menu-backdrop.has-motion {
+    transition: opacity .55s ease, visibility 0s linear .55s;
+  }
+  .mobile-menu-backdrop.has-motion.is-open {
+    transition: opacity .55s ease, visibility 0s;
   }
   .mobile-menu-header {
     display: flex;
@@ -685,7 +705,8 @@
   }
 }
 @media (max-width: 820px) and (prefers-reduced-motion: reduce) {
-  .main-navigation {
+  .main-navigation.has-motion,
+  .mobile-menu-backdrop.has-motion {
     transition: none;
   }
 }

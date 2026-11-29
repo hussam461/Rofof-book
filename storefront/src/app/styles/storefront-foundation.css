@@ -172,23 +172,6 @@
   letter-spacing: .18em;
   color: #84918b;
 }
-.cart-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  font-size: 11px;
-  color: #fff;
-  white-space: nowrap;
-  height: 42px;
-  padding: 0 15px;
-  border-radius: 8px;
-  background: var(--store-brand);
-  font-weight: 700;
-}
-.cart-button:hover {
-  background: #105448;
-}
 .section-kicker {
   display: inline-flex;
   align-items: center;
