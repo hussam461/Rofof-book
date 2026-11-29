@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { BookShelf } from "@/components/book-shelf";
-import { CartAddedToast } from "@/components/cart-added-toast";
 import { CategoriesCarousel } from "@/components/categories-carousel";
 import { CategoryCard } from "@/components/category-card";
 import { SiteFooter } from "@/components/site-footer";
@@ -45,7 +44,6 @@ export default async function Home() {
         <div className="announcement"><Sparkles size={14} aria-hidden="true" /><span>{homePage.announcement}</span></div>
         <StoreHeader brand={settings.brand} books={homePage.books} navigation={homePage.navigation} />
       </div>
-      <CartAddedToast books={homePage.books} />
 
       <main>
         <section className="home-banner" aria-labelledby="banner-title">

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import {
   ArrowLeft,
@@ -11,8 +10,6 @@ import {
   Heart,
   House,
   Menu,
-  Minus,
-  Plus,
   Search,
   ShoppingCart,
   Trash2,
@@ -20,6 +17,8 @@ import {
 } from "lucide-react";
 import { useStore } from "@/components/store-provider";
 import { StoreBrand } from "@/components/store-brand";
+import { CartDrawer } from "@/components/cart-drawer";
+import { StoreSearchDialog } from "@/components/store-search-dialog";
 import { navigationIconMap } from "@/lib/storefront/icon-registry";
 import type { BrandIdentity, StoreBook, StoreNavigationLink } from "@/lib/storefront/types";
 
@@ -36,7 +35,7 @@ function formatPrice(amount: number) {
 }
 
 export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
-  const { cart, favorites, addToCart, toggleFavorite, updateQuantity } = useStore();
+  const { cart, cartOpen, favorites, addToCart, closeCart: closeCartPanel, toggleCart, toggleFavorite } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPosition, setPanelPosition] = useState({ top: 0, right: 16, maxHeight: 540 });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,6 +48,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   const searchDialogRef = useRef<HTMLElement>(null);
   const favoritesButtonRef = useRef<HTMLButtonElement>(null);
   const cartButtonRef = useRef<HTMLButtonElement>(null);
+  const cartDialogRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuCloseButtonRef = useRef<HTMLButtonElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
@@ -58,18 +58,10 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
     const book = books.find((candidate) => candidate.id === item.bookId);
     return sum + (book?.price ?? 0) * item.quantity;
   }, 0);
-  const panelBooks = panel === "cart"
-    ? cart.flatMap((item) => {
-      const book = books.find((candidate) => candidate.id === item.bookId);
-      return book ? [{ book, quantity: item.quantity }] : [];
-    })
-    : favorites.flatMap((bookId) => {
-      const book = books.find((candidate) => candidate.id === bookId);
-      return book ? [{ book, quantity: 1 }] : [];
-    });
-  const searchResults = searchQuery.trim()
-    ? books.filter((book) => `${book.title} ${book.author ?? ""}`.toLocaleLowerCase("ar").includes(searchQuery.trim().toLocaleLowerCase("ar"))).slice(0, 12)
-    : [];
+  const favoriteBooks = favorites.flatMap((bookId) => {
+    const book = books.find((candidate) => candidate.id === bookId);
+    return book ? [book] : [];
+  });
 
   const enableMenuMotion = useCallback(() => {
     if (menuMotionTimeoutRef.current !== null) window.clearTimeout(menuMotionTimeoutRef.current);
@@ -96,9 +88,13 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       const target = event.target;
       if (!(target instanceof Node)) return;
 
-      const clickedPanel = panelRef.current?.contains(target) ?? false;
+      const clickedPanel = (panelRef.current?.contains(target) ?? false)
+        || (cartDialogRef.current?.contains(target) ?? false);
       const clickedTrigger = favoritesButtonRef.current?.contains(target) || cartButtonRef.current?.contains(target);
-      if (panel && !clickedPanel && !clickedTrigger) setPanel(null);
+      if ((panel || cartOpen) && !clickedPanel && !clickedTrigger) {
+        setPanel(null);
+        closeCartPanel();
+      }
 
       const clickedMenu = menuButtonRef.current?.contains(target) || navigationRef.current?.contains(target);
       if (menuOpen && !clickedMenu) closeMenu();
@@ -107,10 +103,13 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         const searchWasOpen = searchOpen;
+        const cartWasOpen = cartOpen;
         setPanel(null);
+        closeCartPanel();
         closeMenu();
         setSearchOpen(false);
         if (searchWasOpen) searchButtonRef.current?.focus();
+        else if (cartWasOpen) cartButtonRef.current?.focus();
         return;
       }
 
@@ -118,6 +117,20 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
         const focusableElements = searchDialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), a[href]");
         if (!focusableElements?.length) return;
 
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
+        }
+      }
+
+      if (event.key === "Tab" && cartOpen) {
+        const focusableElements = cartDialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]");
+        if (!focusableElements?.length) return;
         const firstElement = focusableElements[0];
         const lastElement = focusableElements[focusableElements.length - 1];
         if (event.shiftKey && document.activeElement === firstElement) {
@@ -151,7 +164,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [closeMenu, menuOpen, panel, searchOpen]);
+  }, [cartOpen, closeCartPanel, closeMenu, menuOpen, panel, searchOpen]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -159,7 +172,12 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   }, [searchOpen]);
 
   useEffect(() => {
-    if (!searchOpen && !menuOpen) return;
+    if (!cartOpen) return;
+    cartDialogRef.current?.querySelector<HTMLElement>("button")?.focus();
+  }, [cartOpen]);
+
+  useEffect(() => {
+    if (!searchOpen && !menuOpen && !cartOpen) return;
 
     const body = document.body;
     const previousOverflow = document.body.style.overflow;
@@ -174,7 +192,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       body.style.overflow = previousOverflow;
       body.style.paddingRight = previousPaddingRight;
     };
-  }, [menuOpen, searchOpen]);
+  }, [cartOpen, menuOpen, panel, searchOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -209,6 +227,11 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
 
   function togglePanel(nextPanel: Exclude<Panel, null>, event: MouseEvent<HTMLButtonElement>) {
     setSearchOpen(false);
+    if (nextPanel === "cart") {
+      setPanel(null);
+      toggleCart();
+      return;
+    }
     if (panel === nextPanel) {
       setPanel(null);
       return;
@@ -229,19 +252,22 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
 
   function openSearch() {
     setPanel(null);
+    closeCartPanel();
     closeMenu();
     setSearchQuery("");
     setSearchOpen(true);
   }
 
-  function closeSearch() {
-    setSearchOpen(false);
-    searchButtonRef.current?.focus();
+  function closeCart() {
+    setPanel(null);
+    closeCartPanel();
+    cartButtonRef.current?.focus();
   }
 
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    searchInputRef.current?.blur();
+  function closeSearch() {
+    setSearchOpen(false);
+    setSearchQuery("");
+    searchButtonRef.current?.focus();
   }
 
   return (
@@ -312,40 +338,31 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
             <Heart size={22} fill={favorites.length ? "currentColor" : "none"} />
             {favorites.length > 0 && <span className="header-count">{favorites.length}</span>}
           </button>
-          <button id="store-cart-trigger" className={`cart-button${panel === "cart" ? " is-active" : ""}`} ref={cartButtonRef} type="button" onClick={(event) => togglePanel("cart", event)} aria-label={`السلة، ${formatPrice(cartTotal)}`} aria-expanded={panel === "cart"} aria-controls="store-popover">
+          <button id="store-cart-trigger" className={`cart-button${cartOpen ? " is-active" : ""}`} ref={cartButtonRef} type="button" onClick={(event) => togglePanel("cart", event)} aria-label={`السلة، ${formatPrice(cartTotal)}`} aria-expanded={cartOpen} aria-controls="cart-drawer">
             <span className="cart-icon"><ShoppingCart size={21} />{cartCount > 0 && <i>{cartCount}</i>}</span>
             <span className="cart-total">{formatPrice(cartTotal)}</span>
           </button>
 
-          {panel && (
-            <aside className="store-popover" id="store-popover" ref={panelRef} style={{ top: panelPosition.top, right: panelPosition.right, maxHeight: panelPosition.maxHeight }} aria-label={panel === "cart" ? "سلة التسوق" : "قائمة الرغبات"}>
+          {panel === "favorites" && (
+            <aside className="store-popover" id="store-popover" ref={panelRef} style={{ top: panelPosition.top, right: panelPosition.right, maxHeight: panelPosition.maxHeight }} aria-label="قائمة الرغبات">
             <div className="store-popover-heading">
-              <div><span>{panel === "cart" ? "سلة التسوق" : "قائمة الرغبات"}</span><small>{panelBooks.length ? `${panelBooks.length} كتب` : "رفوفك تنتظر كتاباً"}</small></div>
+              <div><span>قائمة الرغبات</span><small>{favoriteBooks.length ? `${favoriteBooks.length} كتب` : "رفوفك تنتظر كتاباً"}</small></div>
               <button className="popover-close" type="button" onClick={() => setPanel(null)} aria-label="إغلاق"><X size={19} /></button>
             </div>
-            {panelBooks.length === 0 ? (
-              <p className="store-empty">{panel === "cart" ? "لم تضف كتباً إلى سلتك بعد." : "احفظ الكتب التي أعجبتك لتجدها هنا."}</p>
+            {favoriteBooks.length === 0 ? (
+              <p className="store-empty">احفظ الكتب التي أعجبتك لتجدها هنا.</p>
             ) : (
               <ul className="store-lines">
-                {panelBooks.map(({ book, quantity }) => (
+                {favoriteBooks.map((book) => (
                   <li key={book.id}>
                     <div className={`mini-cover ${book.cover}`} aria-hidden="true"><BookOpen size={19} /></div>
-                    <div className="store-line-info"><strong>{book.title}</strong><small>{panel === "cart" ? `${formatPrice(book.price)} · الكمية ${quantity}` : formatPrice(book.price)}</small></div>
-                    {panel === "cart" ? (
-                      <div className="quantity-actions">
-                        <button type="button" onClick={() => updateQuantity(book.id, quantity - 1)} aria-label={`تقليل كمية ${book.title}`}><Minus size={13} /></button>
-                        <span>{quantity}</span>
-                        <button type="button" onClick={() => addToCart(book.id)} aria-label={`زيادة كمية ${book.title}`}><Plus size={13} /></button>
-                      </div>
-                    ) : (
-                      <button className="remove-favorite" type="button" onClick={() => toggleFavorite(book.id)} aria-label={`إزالة ${book.title} من الرغبات`}><Trash2 size={16} /></button>
-                    )}
+                    <div className="store-line-info"><strong>{book.title}</strong><small>{formatPrice(book.price)}</small></div>
+                    <button className="remove-favorite" type="button" onClick={() => toggleFavorite(book.id)} aria-label={`إزالة ${book.title} من الرغبات`}><Trash2 size={16} /></button>
                   </li>
                 ))}
               </ul>
             )}
-            {panel === "cart" && cart.length > 0 && <div className="store-popover-total"><span>الإجمالي</span><strong>{formatPrice(cartTotal)}</strong></div>}
-            {panel === "favorites" && favorites.length > 0 && <button className="move-favorites" type="button" onClick={() => { favorites.forEach(addToCart); setPanel("cart"); }}>أضف المفضلة إلى السلة <ArrowLeft size={15} /></button>}
+            {favorites.length > 0 && <button className="move-favorites" type="button" onClick={() => { favorites.forEach(addToCart); }}>أضف المفضلة إلى السلة <ArrowLeft size={15} /></button>}
             </aside>
           )}
         </div>
@@ -360,57 +377,18 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
         inert={!menuOpen}
       />
 
-      <div
-        className={`store-search-overlay${searchOpen ? " is-open" : ""}`}
-        aria-hidden={!searchOpen}
-        inert={!searchOpen}
-      >
-          <button className="store-search-backdrop" type="button" onClick={closeSearch} aria-label="إغلاق البحث" />
-          <section ref={searchDialogRef} className="store-search-dialog" id="store-search-dialog" role="dialog" aria-modal="true" aria-labelledby="store-search-title">
-            <header className="store-search-heading">
-              <button className="store-search-close" type="button" onClick={closeSearch} aria-label="إغلاق البحث"><X size={24} /></button>
-              <h2 id="store-search-title">ابحث في موقعنا</h2>
-              <span className="store-search-heading-spacer" />
-            </header>
-            <form className="store-search-form" role="search" onSubmit={submitSearch}>
-              <label className="sr-only" htmlFor="store-search-input">ابحث عن كتاب أو مؤلف</label>
-              <input
-                ref={searchInputRef}
-                id="store-search-input"
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                autoComplete="off"
-                placeholder="ابحث عن كتاب، مؤلف أو تصنيف..."
-              />
-              <Search size={21} aria-hidden="true" />
-            </form>
-            <div className="store-search-results-heading">
-              <h3>{searchQuery.trim() ? `نتائج البحث (${searchResults.length})` : "نتائج البحث"}</h3>
-              {searchQuery.trim() && searchResults.length === 0 && <p>لم نعثر على كتب مطابقة. جرّب كلمة أخرى.</p>}
-              {!searchQuery.trim() && <p>اكتب اسم كتاب أو مؤلف للعثور عليه.</p>}
-            </div>
-            {searchResults.length > 0 && (
-              <ul className="store-search-results">
-                {searchResults.map((book) => (
-                  <li key={book.id}>
-                    <Link href="#books" onClick={() => setSearchOpen(false)}>
-                      <span className={`store-search-cover ${book.cover}`}>
-                        {"coverImage" in book && book.coverImage ? <Image src={book.coverImage} alt="" fill sizes="64px" /> : <BookOpen size={22} aria-hidden="true" />}
-                      </span>
-                      <span className="store-search-result-info">
-                        <strong>{book.title}</strong>
-                        <small>{book.author ?? "متوفر في رفوف"}</small>
-                        <b>{formatPrice(book.price)}</b>
-                      </span>
-                      <ArrowLeft size={17} aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-      </div>
+      <StoreSearchDialog
+        open={searchOpen}
+        books={books}
+        query={searchQuery}
+        onQueryChange={setSearchQuery}
+        inputRef={searchInputRef}
+        dialogRef={searchDialogRef}
+        onClose={closeSearch}
+      />
+
+        <CartDrawer open={cartOpen} books={books} dialogRef={cartDialogRef} onClose={closeCart} />
+
     </header>
   );
 }

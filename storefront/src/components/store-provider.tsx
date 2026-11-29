@@ -1,16 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type CartLine = { bookId: string; quantity: number };
-export type CartNotice = { bookId: string; id: number };
 
 type StoreContextValue = {
   cart: CartLine[];
+  cartOpen: boolean;
   favorites: string[];
-  cartNotice: CartNotice | null;
   addToCart: (bookId: string) => void;
-  dismissCartNotice: () => void;
+  closeCart: () => void;
+  toggleCart: () => void;
   toggleFavorite: (bookId: string) => void;
   updateQuantity: (bookId: string, quantity: number) => void;
 };
@@ -19,9 +19,8 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [cartNotice, setCartNotice] = useState<CartNotice | null>(null);
-  const noticeId = useRef(0);
 
   function addToCart(bookId: string) {
     setCart((current) => {
@@ -30,11 +29,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ? current.map((line) => line.bookId === bookId ? { ...line, quantity: line.quantity + 1 } : line)
         : [...current, { bookId, quantity: 1 }];
     });
-    noticeId.current += 1;
-    setCartNotice({ bookId, id: noticeId.current });
+    setCartOpen(true);
   }
 
-  const dismissCartNotice = useCallback(() => setCartNotice(null), []);
+  function closeCart() {
+    setCartOpen(false);
+  }
+
+  function toggleCart() {
+    setCartOpen((open) => !open);
+  }
 
   function toggleFavorite(bookId: string) {
     setFavorites((current) => current.includes(bookId)
@@ -49,7 +53,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <StoreContext.Provider value={{ cart, favorites, cartNotice, addToCart, dismissCartNotice, toggleFavorite, updateQuantity }}>
+    <StoreContext.Provider value={{ cart, cartOpen, favorites, addToCart, closeCart, toggleCart, toggleFavorite, updateQuantity }}>
       {children}
     </StoreContext.Provider>
   );
