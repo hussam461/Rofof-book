@@ -5,6 +5,7 @@ export type StoreBook = {
   price: number;
   compareAtPrice: number | null;
   badge: string | null;
+  collectionIds: readonly string[];
   cover: string;
   mark: string | null;
   coverImage: string | null;

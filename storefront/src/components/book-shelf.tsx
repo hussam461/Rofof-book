@@ -1,26 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { BookActions, BookCartButton } from "@/components/book-actions";
-import type { StoreBook } from "@/lib/storefront/types";
-
-type ShelfBook = Pick<StoreBook, "id" | "title" | "price" | "cover" | "mark" | "coverImage">;
+import { BookCard, type BookCardBook } from "@/components/book-card";
 
 type BookShelfProps = {
   id: string;
   title: string;
   accent: string;
   description: string;
-  books: ShelfBook[];
+  books: BookCardBook[];
   tone: string;
 };
 
-const priceFormatter = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 export function BookShelf({ id, title, accent, description, books, tone }: BookShelfProps) {
   const desktopBooksPerPage = 6;
   const [page, setPage] = useState(0);
@@ -87,7 +79,7 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
                 <ArrowRight size={17} />
               </button>
             </div>
-            <a className="text-link" href={`#${id}-grid`}>عرض الكل</a>
+            <a className="text-link" href={`/collections/${id}`}>عرض الكل</a>
           </div>
         </div>
         <div
@@ -118,33 +110,7 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
                 aria-label={`${pageIndex + 1} من ${pageCount}`}
                 aria-roledescription="صفحة كتب"
               >
-                {booksOnPage.map((book) => (
-                  <article className="book-card" key={`${id}-${book.id}`}>
-                    <div className={`book-cover-wrap${book.coverImage ? " literary-cover" : ""}`}>
-                      {book.coverImage ? (
-                        <Image
-                          className="literary-cover-image"
-                          src={book.coverImage}
-                          alt={`غلاف ${book.title}`}
-                          fill
-                          sizes="(max-width: 600px) 45vw, (max-width: 900px) 22vw, 16vw"
-                        />
-                      ) : (
-                        <div className={`book-cover ${book.cover}`} aria-label={`غلاف كتاب ${book.title}`} role="img">
-                          <strong>{(book.mark ?? book.title).split("\n").map((line) => <span key={line}>{line}</span>)}</strong>
-                        </div>
-                      )}
-                      <BookActions bookId={book.id} title={book.title} />
-                    </div>
-                    <div className="book-info">
-                      <div className="book-title-row"><h3>{book.title}</h3></div>
-                      <div className="price-row">
-                        <strong><small>YER</small> {priceFormatter.format(book.price)}</strong>
-                      </div>
-                      <BookCartButton bookId={book.id} title={book.title} />
-                    </div>
-                  </article>
-                ))}
+                {booksOnPage.map((book) => <BookCard key={`${id}-${book.id}`} book={book} />)}
               </div>
             ))}
           </div>
