@@ -16,35 +16,18 @@ export type BrandIdentity = {
   logoUrl: string | null;
 };
 
-export type CategoryIconKey =
-  | "book-heart"
-  | "baby"
-  | "brain"
-  | "scroll-text"
-  | "flask-conical"
-  | "landmark"
-  | "badge-check"
-  | "library-big"
-  | "book-open-text"
-  | "briefcase-business"
-  | "sprout"
-  | "feather";
-
 export type NavigationIconKey = "house" | "layout-grid" | "trending-up" | "tag" | "circle-help";
 
-export type StoreCategory = {
+export type CategoryCardContent = {
   id: string;
   name: string;
-  iconKey: CategoryIconKey;
   href: string;
+  /** Public URL or path of the image uploaded for this category. */
+  imageUrl?: string | null;
 };
 
-export type LiteraryGenre = {
-  id: string;
-  name: string;
-  iconKey: CategoryIconKey;
-  tone: string;
-};
+export type StoreCategory = CategoryCardContent;
+export type LiteraryGenre = CategoryCardContent;
 
 export type StoreNavigationLink = {
   id: string;

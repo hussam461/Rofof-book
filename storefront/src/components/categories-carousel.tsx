@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpenText } from "lucide-react";
-import { categoryIconMap } from "@/lib/storefront/icon-registry";
+import { CategoryCard } from "@/components/category-card";
 import type { CategorySectionContent } from "@/lib/storefront/types";
 
 const pageSize = 12;
@@ -39,18 +39,7 @@ export function CategoriesCarousel({ section }: CategoriesCarouselProps) {
         </div>
 
         <div className="category-grid">
-          {visibleCategories.map((category, index) => {
-            const Icon = categoryIconMap[category.iconKey];
-            return (
-              <a className="category-card" href={category.href} key={category.id} aria-label={`قسم ${category.name}`} style={{ "--card-index": index } as CSSProperties}>
-                <span className="category-medallion"><Icon size={43} strokeWidth={1.5} aria-hidden="true" /></span>
-                <span className="category-card-bottom">
-                  <span className="category-slide-title">{category.name}</span>
-                  <span className="category-card-arrow"><ArrowLeft size={14} aria-hidden="true" /></span>
-                </span>
-              </a>
-            );
-          })}
+          {visibleCategories.map((category) => <CategoryCard key={category.id} category={category} />)}
         </div>
       </div>
     </section>

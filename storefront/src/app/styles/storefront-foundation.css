@@ -215,29 +215,6 @@
   font-weight: 800;
   letter-spacing: -.04em;
 }
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 13px;
-}
-.category-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 78px;
-  padding: 12px 15px;
-  text-decoration: none;
-  color: #3f554b;
-  border: 1px solid #e8ede9;
-  border-radius: 11px;
-  background: var(--store-surface);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-}
-.category-card:hover {
-  transform: translateY(-3px);
-  border-color: #c9dbcf;
-  box-shadow: 0 10px 20px #203d3010;
-}
 .category-section {
   padding-block: 53px 55px;
 }
@@ -262,52 +239,6 @@
   border-color: var(--store-brand);
   background: var(--store-brand);
   color: #fff;
-}
-.category-slide {
-  display: flex;
-  flex: 0 0 calc((100cqi - 90px) / 6);
-  align-items: center;
-  flex-direction: column;
-  gap: 12px;
-  text-align: center;
-  text-decoration: none;
-  scroll-snap-align: start;
-}
-.category-medallion {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 126px;
-  height: 126px;
-  overflow: hidden;
-  border: 1px solid #ffffff33;
-  border-radius: 50%;
-  background-color: #39724f;
-  background-image: radial-gradient(circle at 25% 22%, #ffffff17 0 1px, transparent 2px), radial-gradient(circle at 76% 72%, #d6c28b26 0 1px, transparent 2px), linear-gradient(145deg, #4b805c, #2d6142);
-  color: #fff;
-  box-shadow: inset 0 1px 0 #ffffff20, 0 8px 20px #263f6418;
-  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
-}
-.category-medallion::after {
-  position: absolute;
-  inset: 9px;
-  content: "";
-  border: 1px solid #ffffff24;
-  border-radius: 50%;
-}
-.category-slide:hover .category-medallion {
-  transform: translateY(-4px);
-  background-color: #28563c;
-  box-shadow: inset 0 1px 0 #ffffff30, 0 13px 24px #263f6430;
-}
-.category-slide-title {
-  color: #3d4b46;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.6;
-}
-.category-slide:hover .category-slide-title {
-  color: var(--store-brand);
 }
 .featured-section {
   padding-block: 58px 64px;
@@ -459,9 +390,6 @@
   .category-section {
     padding-block: 47px 49px;
   }
-  .category-slide {
-    flex-basis: calc((100cqi - 54px) / 4);
-  }
 }
 @media (max-width: 600px) {
   .shell {
@@ -494,11 +422,6 @@
     gap: 3px;
     font-size: 9px;
   }
-  .category-card {
-    min-height: 66px;
-    padding: 9px;
-    gap: 8px;
-  }
   .category-section {
     padding-block: 39px 42px;
   }
@@ -508,21 +431,6 @@
   .carousel-controls button {
     width: 30px;
     height: 30px;
-  }
-  .category-slide {
-    flex-basis: calc((100cqi - 28px) / 2.2);
-    gap: 9px;
-  }
-  .category-medallion {
-    width: min(112px, 29cqi);
-    height: min(112px, 29cqi);
-  }
-  .category-medallion svg {
-    width: 38px;
-    height: 38px;
-  }
-  .category-slide-title {
-    font-size: 10px;
   }
   .featured-section {
     padding-block: 42px 45px;

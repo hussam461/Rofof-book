@@ -1,0 +1,174 @@
+/* Shared category card used by book categories and literary genres. */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.category-card {
+  display: flex;
+  min-width: 0;
+  min-height: 178px;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 10px 12px;
+  overflow: hidden;
+  border: 1px solid #ece7dd;
+  border-radius: 18px;
+  background: #fcfaf5;
+  color: #173e2f;
+  box-shadow: 0 2px 9px #42371a0a;
+  text-align: center;
+  text-decoration: none;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+.category-card:hover,
+.category-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: #d5c49c;
+  box-shadow: 0 7px 14px #42371a10;
+}
+
+.category-card:focus-visible {
+  outline: 2px solid #b88436;
+  outline-offset: 2px;
+}
+
+.category-card-art {
+  position: relative;
+  display: grid;
+  width: clamp(64px, 8vw, 96px);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid #f4eee1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #225743, #103c2e 73%);
+  color: #e6c477;
+  box-shadow: 0 0 0 1px #ddc796, 0 6px 13px #253b2c22;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.category-card-art-image {
+  object-fit: cover;
+}
+
+.category-card-art-icon {
+  width: 42%;
+  height: 42%;
+}
+
+.category-card:hover .category-card-art,
+.category-card:focus-visible .category-card-art {
+  transform: scale(1.035);
+  box-shadow: 0 0 0 1px #ba8c43, 0 8px 17px #253b2c30;
+}
+
+.category-card-bottom {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 30px;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 25px;
+}
+
+.category-card-name {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #173e2f;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.5;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.category-card-arrow {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #d3a251;
+  color: var(--store-surface);
+  transition: transform .2s ease, background .2s ease;
+}
+
+.category-card:hover .category-card-arrow,
+.category-card:focus-visible .category-card-arrow {
+  transform: translateX(-3px);
+  background: #b88436;
+}
+
+@media (max-width: 900px) {
+  .category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .category-card {
+    min-height: 132px;
+    gap: 7px;
+    padding: 10px 8px 8px;
+    border-radius: 17px;
+  }
+
+  .category-card-art {
+    width: clamp(60px, 14vw, 82px);
+    border-width: 3px;
+  }
+
+  .category-card-bottom {
+    min-height: 27px;
+    padding-inline: 20px;
+  }
+
+  .category-card-name {
+    font-size: 10px;
+  }
+
+  .category-card-arrow {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (min-width: 450px) and (max-width: 600px) {
+  .category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card,
+  .category-card-art,
+  .category-card-arrow {
+    transition: none;
+  }
+
+  .category-card:hover,
+  .category-card:focus-visible,
+  .category-card:hover .category-card-art,
+  .category-card:focus-visible .category-card-art,
+  .category-card:hover .category-card-arrow,
+  .category-card:focus-visible .category-card-arrow {
+    transform: none;
+  }
+}

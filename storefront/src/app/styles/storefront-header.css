@@ -499,17 +499,24 @@
   }
   .mobile-nav-toggle {
     display: inline-flex;
-    width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
     align-items: center;
     justify-content: center;
     order: 0;
     padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--store-surface);
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
     color: var(--store-brand);
+  }
+  .mobile-nav-toggle:hover {
+    background: #f6f2e8;
+  }
+  .mobile-nav-toggle:focus-visible {
+    outline: 2px solid #c8a15d;
+    outline-offset: 2px;
   }
   .header-actions {
     display: flex;

@@ -248,7 +248,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
     <header className="site-header">
       <div className="header-main shell">
         <button className="mobile-nav-toggle" ref={menuButtonRef} type="button" onClick={toggleMenu} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={menuOpen} aria-controls="main-navigation">
-          {menuOpen ? <X size={19} /> : <Menu size={19} />}
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
         <StoreBrand brand={brand} iconSize={25} />
