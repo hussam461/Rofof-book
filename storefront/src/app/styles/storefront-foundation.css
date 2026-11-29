@@ -240,142 +240,6 @@
   background: var(--store-brand);
   color: #fff;
 }
-.featured-section {
-  padding-block: 58px 64px;
-  background: #f0f4f0;
-}
-.featured-section .section-heading {
-  margin-bottom: 24px;
-}
-.books-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-.book-card {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid #e7ece8;
-  border-radius: 11px;
-  background: var(--store-surface);
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.book-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 25px #23463812;
-}
-.book-cover-wrap {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 248px;
-  overflow: hidden;
-  background: #f7f8f6;
-}
-.book-cover {
-  display: flex;
-  width: 150px;
-  height: 207px;
-  padding: 13px 12px;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 5px 9px 15px #273d3029;
-  border-radius: 2px 5px 5px 2px;
-  border-inline-start: 5px solid #ffffff30;
-  transition: transform .25s ease;
-}
-.book-card:hover .book-cover {
-  transform: rotate(-2deg) scale(1.025);
-}
-.book-cover strong {
-  display: flex;
-  flex-direction: column;
-  font-size: 22px;
-  line-height: 1.55;
-}
-.cover-night {
-  color: #f0e6c8;
-  background: #235449;
-}
-.cover-art {
-  color: #f7eee2;
-  background: #ad775c;
-}
-.cover-art strong {
-  font-size: 24px;
-}
-.cover-love {
-  color: #5a3745;
-  background: #e3c8c3;
-}
-.cover-habits {
-  color: #f3eddf;
-  background: #36465a;
-}
-.cover-habits strong {
-  font-size: 25px;
-}
-.quick-add {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 35px;
-  border: 1px solid #e4eae5;
-  border-radius: 8px;
-  background: var(--store-surface);
-  color: var(--store-brand);
-  cursor: pointer;
-}
-.quick-add:hover {
-  color: #fff;
-  background: var(--store-brand);
-}
-.book-info {
-  padding: 13px 14px 16px;
-}
-.book-title-row {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.book-title-row h3 {
-  margin: 0;
-  color: #263c33;
-  font-size: 12px;
-  font-weight: 750;
-  line-height: 1.7;
-}
-.book-rating {
-  flex: 0 0 auto;
-  color: #a47f33;
-  font-size: 9px;
-}
-.book-info > p {
-  margin: 5px 0 12px;
-  color: #849087;
-  font-size: 9px;
-}
-.price-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.price-row strong {
-  color: var(--store-brand);
-  font-size: 13px;
-}
-.price-row strong small {
-  font-size: 9px;
-  font-weight: 600;
-}
-.price-row del {
-  color: #a7b0aa;
-  font-size: 9px;
-}
 
 @media (max-width: 900px) {
   .shell {
@@ -383,9 +247,6 @@
   }
   .header-actions {
     gap: 12px;
-  }
-  .books-grid {
-    grid-template-columns: repeat(2, 1fr);
   }
   .category-section {
     padding-block: 47px 49px;
@@ -431,50 +292,6 @@
   .carousel-controls button {
     width: 30px;
     height: 30px;
-  }
-  .featured-section {
-    padding-block: 42px 45px;
-  }
-  .books-grid {
-    gap: 10px;
-  }
-  .book-cover-wrap {
-    height: 200px;
-  }
-  .book-cover {
-    width: 125px;
-    height: 172px;
-    padding: 10px;
-  }
-  .book-cover strong {
-    font-size: 18px;
-  }
-  .cover-art strong, .cover-habits strong {
-    font-size: 20px;
-  }
-  .quick-add {
-    width: 31px;
-    height: 31px;
-    bottom: 8px;
-    left: 8px;
-  }
-  .book-info {
-    padding: 10px 10px 13px;
-  }
-  .book-title-row h3 {
-    font-size: 10px;
-  }
-  .book-rating {
-    font-size: 8px;
-  }
-  .book-info > p {
-    font-size: 8px;
-  }
-  .price-row strong {
-    font-size: 11px;
-  }
-  .price-row del {
-    font-size: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -56,11 +56,6 @@
     transition-duration: .01ms;
   }
 }
-@media (min-width: 901px) {
-  .shelf-section .shelf-books-grid--six {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
 .shelf-heading-actions {
   display: flex;
   flex: 0 0 auto;
@@ -98,7 +93,7 @@
     padding-block: 31px 38px;
   }
   .shelf-section .shell {
-    width: calc(100% - 32px);
+    width: calc(100% - 24px);
   }
   /* Keep the first mobile page stable before the responsive batch size hydrates. */
   .shelf-section .books-grid > .book-card:nth-child(n + 3) {

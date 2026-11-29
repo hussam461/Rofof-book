@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { BookActions } from "@/components/book-actions";
+import { BookActions, BookCartButton } from "@/components/book-actions";
 import type { StoreBook } from "@/lib/storefront/types";
 
 type ShelfBook = Pick<StoreBook, "id" | "title" | "price" | "cover" | "mark" | "coverImage">;
@@ -22,21 +22,31 @@ const priceFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 export function BookShelf({ id, title, accent, description, books, tone }: BookShelfProps) {
-  const desktopBooksPerPage = Math.min(Math.max(books.length, 4), 6);
+  const desktopBooksPerPage = 6;
   const [page, setPage] = useState(0);
   const [booksPerPage, setBooksPerPage] = useState(desktopBooksPerPage);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 600px)");
+    const tabletViewport = window.matchMedia("(max-width: 900px)");
+    const compactViewport = window.matchMedia("(max-width: 1199px)");
     const updateBooksPerPage = () => {
-      setBooksPerPage(mobileViewport.matches ? 2 : desktopBooksPerPage);
+      setBooksPerPage(
+        mobileViewport.matches ? 2 : tabletViewport.matches ? 3 : compactViewport.matches ? 4 : desktopBooksPerPage,
+      );
       setPage(0);
     };
 
     updateBooksPerPage();
     mobileViewport.addEventListener("change", updateBooksPerPage);
-    return () => mobileViewport.removeEventListener("change", updateBooksPerPage);
+    tabletViewport.addEventListener("change", updateBooksPerPage);
+    compactViewport.addEventListener("change", updateBooksPerPage);
+    return () => {
+      mobileViewport.removeEventListener("change", updateBooksPerPage);
+      tabletViewport.removeEventListener("change", updateBooksPerPage);
+      compactViewport.removeEventListener("change", updateBooksPerPage);
+    };
   }, [desktopBooksPerPage]);
 
   const pageCount = Math.max(1, Math.ceil(books.length / booksPerPage));
@@ -99,7 +109,7 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
           >
             {pages.map((booksOnPage, pageIndex) => (
               <div
-                className={`books-grid shelf-carousel-page${books.length > 4 ? " shelf-books-grid--six" : ""}`}
+                className="books-grid shelf-carousel-page"
                 key={`${id}-page-${pageIndex}`}
                 style={{ flexBasis: `${100 / pageCount}%` }}
                 aria-hidden={pageIndex !== page}
@@ -128,12 +138,10 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
                     </div>
                     <div className="book-info">
                       <div className="book-title-row"><h3>{book.title}</h3></div>
-                      <span className="book-rating" role="img" aria-label="التقييم ٤٫٨ من ٥">
-                        {Array.from({ length: 5 }, (_, index) => <Star key={index} size={16} strokeWidth={1.8} aria-hidden="true" />)}
-                      </span>
                       <div className="price-row">
                         <strong><small>YER</small> {priceFormatter.format(book.price)}</strong>
                       </div>
+                      <BookCartButton bookId={book.id} title={book.title} />
                     </div>
                   </article>
                 ))}
