@@ -20,6 +20,7 @@ import { StoreBrand } from "@/components/store-brand";
 import { CartDrawer } from "@/components/cart-drawer";
 import { StoreSearchDialog } from "@/components/store-search-dialog";
 import { navigationIconMap } from "@/lib/storefront/icon-registry";
+import { formatPrice } from "@/lib/storefront/format-price";
 import type { BrandIdentity, StoreBook, StoreNavigationLink } from "@/lib/storefront/types";
 
 type Panel = "cart" | "favorites" | null;
@@ -29,10 +30,6 @@ type StoreHeaderProps = {
   books: readonly StoreBook[];
   navigation: readonly StoreNavigationLink[];
 };
-
-function formatPrice(amount: number) {
-  return `${new Intl.NumberFormat("ar-YE").format(amount)} ر.ي`;
-}
 
 export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   const { cart, cartOpen, favorites, addToCart, closeCart: closeCartPanel, toggleCart, toggleFavorite } = useStore();
@@ -165,11 +162,6 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [cartOpen, closeCartPanel, closeMenu, menuOpen, panel, searchOpen]);
-
-  useEffect(() => {
-    if (!searchOpen) return;
-    searchInputRef.current?.focus();
-  }, [searchOpen]);
 
   useEffect(() => {
     if (!cartOpen) return;

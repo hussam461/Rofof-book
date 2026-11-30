@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Search, X } from "lucide-react";
 import { useEffect, useRef, type FormEvent, type KeyboardEvent, type RefObject } from "react";
+import { formatPrice } from "@/lib/storefront/format-price";
 import type { StoreBook } from "@/lib/storefront/types";
 
 type StoreSearchDialogProps = {
@@ -15,10 +16,6 @@ type StoreSearchDialogProps = {
   dialogRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 };
-
-function formatPrice(amount: number) {
-  return `${new Intl.NumberFormat("ar-YE").format(amount)} ر.ي`;
-}
 
 function normalizeSearchText(value: string) {
   return value

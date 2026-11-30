@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowLeft, BookOpen, Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import type { RefObject } from "react";
 import { useStore } from "@/components/store-provider";
+import { formatPrice } from "@/lib/storefront/format-price";
 import type { StoreBook } from "@/lib/storefront/types";
 
 type CartDrawerProps = {
@@ -12,10 +13,6 @@ type CartDrawerProps = {
   dialogRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 };
-
-function formatPrice(amount: number) {
-  return `${new Intl.NumberFormat("ar-YE").format(amount)} ر.ي`;
-}
 
 export function CartDrawer({ open, books, dialogRef, onClose }: CartDrawerProps) {
   const { cart, addToCart, updateQuantity } = useStore();
