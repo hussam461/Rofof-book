@@ -1,11 +1,31 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type CartLine = { bookId: string; quantity: number };
 
+const cartStorageKey = "rofof-store-cart-v1";
+
+function parseStoredCart(value: string): CartLine[] {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.flatMap((entry): CartLine[] => {
+      if (typeof entry !== "object" || entry === null) return [];
+      const line = entry as Partial<CartLine>;
+      return typeof line.bookId === "string" && line.bookId.length > 0 && Number.isInteger(line.quantity) && Number(line.quantity) > 0
+        ? [{ bookId: line.bookId, quantity: Number(line.quantity) }]
+        : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
 type StoreContextValue = {
   cart: CartLine[];
+  cartReady: boolean;
   cartOpen: boolean;
   favorites: string[];
   addToCart: (bookId: string) => void;
@@ -19,8 +39,33 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [cartReady, setCartReady] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const storedCart = window.localStorage.getItem(cartStorageKey);
+        if (storedCart) setCart(parseStoredCart(storedCart));
+      } catch {
+        // Keep the in-memory cart available when browser storage is disabled.
+      } finally {
+        setCartReady(true);
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    if (!cartReady) return;
+    try {
+      window.localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+    } catch {
+      // Cart actions continue to work for the current session without storage.
+    }
+  }, [cart, cartReady]);
 
   function addToCart(bookId: string) {
     setCart((current) => {
@@ -53,7 +98,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <StoreContext.Provider value={{ cart, cartOpen, favorites, addToCart, closeCart, toggleCart, toggleFavorite, updateQuantity }}>
+    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, addToCart, closeCart, toggleCart, toggleFavorite, updateQuantity }}>
       {children}
     </StoreContext.Provider>
   );

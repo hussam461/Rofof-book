@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowLeft, BookOpen, Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import type { RefObject } from "react";
 import { useStore } from "@/components/store-provider";
@@ -67,8 +68,7 @@ export function CartDrawer({ open, books, dialogRef, onClose }: CartDrawerProps)
             <footer className="cart-drawer-footer">
               <div className="cart-drawer-total"><span>الإجمالي</span><strong>{formatPrice(total)}</strong></div>
               <p>رسوم التوصيل تُحسب عند إتمام الطلب.</p>
-              <button type="button" className="cart-drawer-checkout" disabled aria-describedby="cart-checkout-unavailable">إتمام الطلب <ArrowLeft size={17} /></button>
-              <span id="cart-checkout-unavailable" className="sr-only">إتمام الطلب غير متاح في النسخة التجريبية الحالية.</span>
+              <Link className="cart-drawer-checkout" href="/checkout" onClick={onClose}>إتمام الطلب <ArrowLeft size={17} /></Link>
               <button type="button" className="cart-drawer-continue" onClick={onClose}>متابعة التسوق</button>
             </footer>
           </>

@@ -1,0 +1,196 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, Check, MapPin, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { useStore } from "@/components/store-provider";
+import { formatPrice } from "@/lib/storefront/format-price";
+import type { StoreBook } from "@/lib/storefront/types";
+
+type CheckoutFormProps = {
+  books: readonly StoreBook[];
+  directItem?: { bookId: string; quantity: number } | null;
+};
+
+const governorates = [
+  "أمانة العاصمة",
+  "عدن",
+  "تعز",
+  "حضرموت",
+  "إب",
+  "الحديدة",
+  "ذمار",
+  "عمران",
+  "صعدة",
+  "مأرب",
+  "الجوف",
+  "شبوة",
+  "لحج",
+  "أبين",
+  "البيضاء",
+  "الضالع",
+  "حجة",
+  "المحويت",
+  "ريمة",
+  "المهرة",
+  "أرخبيل سقطرى",
+];
+
+export function CheckoutForm({ books, directItem = null }: CheckoutFormProps) {
+  const { cart, cartReady } = useStore();
+  const [submitted, setSubmitted] = useState(false);
+  const booksById = new Map(books.map((book) => [book.id, book] as const));
+  const directBook = directItem ? booksById.get(directItem.bookId) : undefined;
+  const directCheckout = Boolean(directBook);
+  const items = directBook
+    ? [{ book: directBook, quantity: directItem?.quantity ?? 1 }]
+    : cart.flatMap((line) => {
+        const book = booksById.get(line.bookId);
+        return book ? [{ book, quantity: line.quantity }] : [];
+      });
+  const subtotal = items.reduce((sum, { book, quantity }) => sum + book.price * quantity, 0);
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitted(true);
+  }
+
+  if (!directCheckout && !cartReady) {
+    return (
+      <div className="checkout-loading" role="status" aria-live="polite">
+        <span className="checkout-loading-indicator" aria-hidden="true" />
+        <span>جارٍ استعادة سلتك...</span>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <section className="checkout-empty" aria-labelledby="checkout-empty-title">
+        <span className="checkout-empty-icon"><ShoppingBag size={28} aria-hidden="true" /></span>
+        <h2 id="checkout-empty-title">سلتك فارغة</h2>
+        <p>أضف الكتب التي تريدها إلى السلة، ثم عد لإتمام طلبك.</p>
+        <Link className="checkout-primary-button" href="/">تصفّح الكتب <ArrowLeft size={17} aria-hidden="true" /></Link>
+      </section>
+    );
+  }
+
+  return (
+    <div className="checkout-layout">
+      <form className="checkout-form" onSubmit={handleSubmit}>
+        <section className="checkout-panel" aria-labelledby="delivery-heading">
+          <div className="checkout-panel-heading">
+            <span className="checkout-section-icon"><MapPin size={19} aria-hidden="true" /></span>
+            <div>
+              <h2 id="delivery-heading">بيانات التوصيل</h2>
+              <p>أدخل معلومات تساعدنا على إيصال كتبك إليك.</p>
+            </div>
+          </div>
+
+          <div className="checkout-fields">
+            <label className="checkout-field checkout-field--wide">
+              <span>الاسم الكامل <i aria-hidden="true">*</i></span>
+              <input name="customerName" type="text" autoComplete="name" placeholder="الاسم الذي نستلم به الطلب" required />
+            </label>
+            <label className="checkout-field">
+              <span>رقم الهاتف <i aria-hidden="true">*</i></span>
+              <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="مثال: 7xxxxxxxx" required />
+            </label>
+            <label className="checkout-field">
+              <span>المحافظة <i aria-hidden="true">*</i></span>
+              <select name="governorate" defaultValue="" autoComplete="address-level1" required>
+                <option value="" disabled>اختر المحافظة</option>
+                {governorates.map((governorate) => <option key={governorate} value={governorate}>{governorate}</option>)}
+              </select>
+            </label>
+            <label className="checkout-field">
+              <span>المدينة أو المديرية <i aria-hidden="true">*</i></span>
+              <input name="city" type="text" autoComplete="address-level2" placeholder="المدينة أو المديرية" required />
+            </label>
+            <label className="checkout-field">
+              <span>العنوان بالتفصيل <i aria-hidden="true">*</i></span>
+              <input name="address" type="text" autoComplete="street-address" placeholder="الحي، الشارع، وأقرب معلم" required />
+            </label>
+            <label className="checkout-field checkout-field--wide">
+              <span>ملاحظات للتوصيل <small>اختياري</small></span>
+              <textarea name="deliveryNotes" rows={3} placeholder="أي تفاصيل تساعد المندوب في الوصول إليك" />
+            </label>
+          </div>
+        </section>
+
+        <section className="checkout-panel" aria-labelledby="payment-heading">
+          <div className="checkout-panel-heading">
+            <span className="checkout-section-icon"><Truck size={19} aria-hidden="true" /></span>
+            <div>
+              <h2 id="payment-heading">طريقة الدفع</h2>
+              <p>اخترنا لك طريقة واضحة تناسب تجربة المتجر الحالية.</p>
+            </div>
+          </div>
+          <label className="checkout-payment-option">
+            <input type="radio" name="paymentMethod" value="cash-on-delivery" defaultChecked />
+            <span className="checkout-payment-copy">
+              <strong>الدفع عند الاستلام</strong>
+              <small>ادفع قيمة الطلب عند وصوله إليك.</small>
+            </span>
+            <span className="checkout-payment-badge">متاح</span>
+          </label>
+          <p className="checkout-shipping-note"><Truck size={15} aria-hidden="true" /> تكلفة التوصيل تُحدد بحسب منطقتك، وسيتم تأكيدها معك قبل تجهيز الطلب.</p>
+        </section>
+
+        <div className="checkout-submit-area">
+          <p><ShieldCheck size={16} aria-hidden="true" /> هذه نسخة تجريبية؛ لن تُرسل بياناتك أو تُحفظ كطلب فعلي.</p>
+          <button className="checkout-primary-button checkout-submit-button" type="submit">
+            تأكيد بيانات الطلب <ArrowLeft size={17} aria-hidden="true" />
+          </button>
+          {submitted && (
+            <div className="checkout-demo-status" role="status">
+              <Check size={18} aria-hidden="true" />
+              <span>تم التحقق من البيانات في هذه المعاينة فقط. لم يُرسل الطلب أو تُحفظ بياناتك.</span>
+            </div>
+          )}
+        </div>
+      </form>
+
+      <aside className="checkout-summary" aria-labelledby="order-summary-heading">
+        <div className="checkout-summary-heading">
+          <div>
+            <h2 id="order-summary-heading">ملخص طلبك</h2>
+            <p>{itemCount} {itemCount === 1 ? "كتاب" : "كتب"} {directCheckout ? "في طلبك" : "في السلة"}</p>
+          </div>
+          <ShoppingBag size={20} aria-hidden="true" />
+        </div>
+
+        <ul className="checkout-items">
+          {items.map(({ book, quantity }) => (
+            <li className="checkout-item" key={book.id}>
+              <div className={`checkout-item-cover ${book.cover}`}>
+                {book.coverImage ? (
+                  <Image src={book.coverImage} alt={`غلاف ${book.title}`} fill sizes="64px" />
+                ) : (
+                  <strong>{book.mark ?? book.title}</strong>
+                )}
+                <span className="checkout-quantity-badge" aria-label={`الكمية ${quantity}`} title={`الكمية ${quantity}`}>
+                  {quantity}
+                </span>
+              </div>
+              <div className="checkout-item-info">
+                <strong>{book.title}</strong>
+                {book.author && <small>{book.author}</small>}
+                <b>{formatPrice(book.price * quantity)}</b>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="checkout-totals">
+          <div><span>المجموع الفرعي</span><strong>{formatPrice(subtotal)}</strong></div>
+          <div><span>التوصيل</span><strong className="checkout-pending">يُحدد لاحقًا</strong></div>
+          <div className="checkout-grand-total"><span>الإجمالي قبل التوصيل</span><strong>{formatPrice(subtotal)}</strong></div>
+        </div>
+        <Link className="checkout-back-link" href="/">متابعة التسوق</Link>
+      </aside>
+    </div>
+  );
+}

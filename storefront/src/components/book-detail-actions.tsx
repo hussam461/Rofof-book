@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Heart, Minus, Plus, ShoppingCart } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useStore } from "@/components/store-provider";
 
 type BookDetailActionsProps = {
@@ -11,6 +12,7 @@ type BookDetailActionsProps = {
 
 export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
   const { cart, favorites, addToCart, toggleFavorite, updateQuantity } = useStore();
+  const router = useRouter();
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const isFavorite = favorites.includes(bookId);
@@ -25,6 +27,11 @@ export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
     addSelectedQuantity();
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1800);
+  }
+
+  function handleBuyNow() {
+    const search = new URLSearchParams({ buyNow: bookId, quantity: String(quantity) });
+    router.push(`/checkout?${search.toString()}`);
   }
 
   return (
@@ -70,7 +77,7 @@ export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
         </button>
       </div>
 
-      <button className="book-detail-buy-now" type="button" onClick={addSelectedQuantity}>
+      <button className="book-detail-buy-now" type="button" onClick={handleBuyNow}>
         شراء الآن
       </button>
     </div>
