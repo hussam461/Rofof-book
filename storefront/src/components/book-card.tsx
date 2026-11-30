@@ -10,7 +10,7 @@ const priceFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
-export function BookCard({ book, layout = "grid" }: { book: BookCardBook; layout?: "grid" | "list" }) {
+export function BookCard({ book, layout = "grid", favoriteAction = "favorite" }: { book: BookCardBook; layout?: "grid" | "list"; favoriteAction?: "favorite" | "remove" }) {
   const isListLayout = layout === "list";
   const bookHref = `/books/${book.id}`;
 
@@ -32,12 +32,12 @@ export function BookCard({ book, layout = "grid" }: { book: BookCardBook; layout
             </div>
           )}
         </Link>
-        {!isListLayout && <BookActions bookId={book.id} title={book.title} />}
+        {!isListLayout && <BookActions bookId={book.id} title={book.title} mode={favoriteAction} />}
       </div>
       <div className="book-info">
         <div className="book-title-row">
           <h3><Link className="book-title-link" href={bookHref}>{book.title}</Link></h3>
-          {isListLayout && <BookActions bookId={book.id} title={book.title} />}
+          {isListLayout && <BookActions bookId={book.id} title={book.title} mode={favoriteAction} />}
         </div>
         {isListLayout && book.author && <p className="book-author">{book.author}</p>}
         <div className="price-row">

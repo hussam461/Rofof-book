@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type CartLine = { bookId: string; quantity: number };
+type CartUpdater = (cart: CartLine[]) => CartLine[];
 
 const cartStorageKey = "rofof-store-cart-v1";
 const favoritesStorageKey = "rofof-store-favorites-v1";
@@ -53,20 +54,27 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartReady, setCartReady] = useState(false);
+  const cartReadyRef = useRef(false);
+  const pendingCartUpdatesRef = useRef<CartUpdater[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoritesReady, setFavoritesReady] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
+      let restoredCart: CartLine[] = [];
       try {
         const storedCart = window.localStorage.getItem(cartStorageKey);
         const storedFavorites = window.localStorage.getItem(favoritesStorageKey);
-        if (storedCart) setCart(parseStoredCart(storedCart));
+        if (storedCart) restoredCart = parseStoredCart(storedCart);
         if (storedFavorites) setFavorites(parseStoredFavorites(storedFavorites));
       } catch {
         // Keep in-memory store state available when browser storage is disabled.
       } finally {
+        const pendingUpdates = pendingCartUpdatesRef.current;
+        pendingCartUpdatesRef.current = [];
+        setCart(pendingUpdates.reduce((current, update) => update(current), restoredCart));
+        cartReadyRef.current = true;
         setCartReady(true);
         setFavoritesReady(true);
       }
@@ -93,8 +101,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [favorites, favoritesReady]);
 
+  function updateCart(update: CartUpdater) {
+    if (!cartReadyRef.current) pendingCartUpdatesRef.current.push(update);
+    setCart(update);
+  }
+
   function addToCart(bookId: string) {
-    setCart((current) => {
+    updateCart((current) => {
       const existing = current.find((line) => line.bookId === bookId);
       return existing
         ? current.map((line) => line.bookId === bookId ? { ...line, quantity: line.quantity + 1 } : line)
@@ -118,7 +131,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   function updateQuantity(bookId: string, quantity: number) {
-    setCart((current) => quantity <= 0
+    updateCart((current) => quantity <= 0
       ? current.filter((line) => line.bookId !== bookId)
       : current.map((line) => line.bookId === bookId ? { ...line, quantity } : line));
   }

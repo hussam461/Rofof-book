@@ -38,5 +38,5 @@ export function WishlistBookList({ books }: WishlistBookListProps) {
     );
   }
 
-  return <CollectionBookList books={favoriteBooks} />;
+  return <CollectionBookList books={favoriteBooks} favoriteAction="remove" />;
 }

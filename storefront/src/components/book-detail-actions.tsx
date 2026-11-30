@@ -67,13 +67,14 @@ export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
         </button>
 
         <button
-          className={`book-detail-favorite${isFavorite ? " is-favorite" : ""}`}
+          className={`book-detail-favorite has-action-tooltip${isFavorite ? " is-favorite" : ""}`}
           type="button"
           onClick={() => toggleFavorite(bookId)}
           aria-label={isFavorite ? `إزالة ${title} من المفضلة` : `إضافة ${title} إلى المفضلة`}
           aria-pressed={isFavorite}
         >
           <Heart size={19} fill={isFavorite ? "currentColor" : "none"} aria-hidden="true" />
+          <span className="store-action-tooltip" aria-hidden="true">{isFavorite ? "إزالة من الرغبات" : "أضف إلى قائمة الرغبات"}</span>
         </button>
       </div>
 

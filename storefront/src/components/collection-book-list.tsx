@@ -34,7 +34,7 @@ function ColumnLayoutIcon({ columns }: { columns: number }) {
   );
 }
 
-export function CollectionBookList({ books }: { books: readonly BookCardBook[] }) {
+export function CollectionBookList({ books, favoriteAction = "favorite" }: { books: readonly BookCardBook[]; favoriteAction?: "favorite" | "remove" }) {
   const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
   const [columns, setColumns] = useState<number>(6);
   const [minColumns, setMinColumns] = useState(2);
@@ -113,7 +113,7 @@ export function CollectionBookList({ books }: { books: readonly BookCardBook[] }
 
       <div ref={gridRef} className="books-grid collection-books-grid" style={gridStyle}>
         {sortedBooks.map((book) => (
-          <BookCard key={book.id} book={book} layout={columns === 1 ? "list" : "grid"} />
+          <BookCard key={book.id} book={book} layout={columns === 1 ? "list" : "grid"} favoriteAction={favoriteAction} />
         ))}
       </div>
     </>

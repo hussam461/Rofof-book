@@ -40,12 +40,6 @@ export default async function WishlistPage() {
             <span aria-current="page">قائمة الرغبات</span>
           </nav>
 
-          <header className="collection-heading">
-            <span className="collection-kind">كتبك المحفوظة</span>
-            <h1>قائمة الرغبات</h1>
-            <p>اجمع الكتب التي أعجبتك في مكان واحد، لتعود إليها وتكمل رحلتك معها متى شئت.</p>
-          </header>
-
           <WishlistBookList books={homePage.books} />
         </div>
       </main>

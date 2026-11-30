@@ -322,12 +322,14 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
           <button ref={searchButtonRef} className={`search-trigger${searchOpen ? " is-active" : ""}`} type="button" onClick={openSearch} aria-label="فتح البحث" aria-expanded={searchOpen} aria-controls="store-search-dialog">
             <Search size={21} />
           </button>
-          <button className={`favorite-trigger${panel === "favorites" ? " is-active" : ""}`} ref={favoritesButtonRef} type="button" onClick={(event) => togglePanel("favorites", event)} aria-label={`المفضلة، ${favorites.length} كتب`} aria-expanded={panel === "favorites"} aria-controls="store-popover">
+          <button className={`favorite-trigger has-action-tooltip${panel === "favorites" ? " is-active" : ""}`} ref={favoritesButtonRef} type="button" onClick={(event) => togglePanel("favorites", event)} aria-label={`المفضلة، ${favorites.length} كتب`} aria-expanded={panel === "favorites"} aria-controls="store-popover">
             <Heart size={22} fill={favorites.length ? "currentColor" : "none"} />
             {favorites.length > 0 && <span className="header-count">{favorites.length}</span>}
+            <span className="store-action-tooltip" aria-hidden="true">قائمة الرغبات</span>
           </button>
-          <button id="store-cart-trigger" className={`cart-button${cartOpen ? " is-active" : ""}`} ref={cartButtonRef} type="button" onClick={(event) => togglePanel("cart", event)} aria-label={`السلة، عدد العناصر ${cartCount}`} aria-expanded={cartOpen} aria-controls="cart-drawer">
+          <button id="store-cart-trigger" className={`cart-button has-action-tooltip${cartOpen ? " is-active" : ""}`} ref={cartButtonRef} type="button" onClick={(event) => togglePanel("cart", event)} aria-label={`السلة، عدد العناصر ${cartCount}`} aria-expanded={cartOpen} aria-controls="cart-drawer">
             <span className="cart-icon"><ShoppingCart size={21} />{cartCount > 0 && <i>{cartCount}</i>}</span>
+            <span className="store-action-tooltip" aria-hidden="true">سلة المشتريات</span>
           </button>
 
           {panel === "favorites" && (
