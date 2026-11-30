@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { BookCard, type BookCardBook } from "@/components/book-card";
@@ -79,7 +80,7 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
                 <ArrowRight size={17} />
               </button>
             </div>
-            <a className="text-link" href={`/collections/${id}`}>عرض الكل</a>
+            <Link className="text-link" href={`/collections/${id}`}>عرض الكل</Link>
           </div>
         </div>
         <div

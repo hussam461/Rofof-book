@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowLeft, BookOpenText } from "lucide-react";
 import type { CategoryCardContent } from "@/lib/storefront/types";
 
@@ -8,7 +9,7 @@ type CategoryCardProps = {
 
 export function CategoryCard({ category }: CategoryCardProps) {
   return (
-    <a className="category-card" href={category.href} aria-label={`استكشف ${category.name}`}>
+    <Link className="category-card" href={category.href} aria-label={`استكشف ${category.name}`}>
       <span className="category-card-art" aria-hidden="true">
         {category.imageUrl ? (
           <Image
@@ -27,6 +28,6 @@ export function CategoryCard({ category }: CategoryCardProps) {
         <span className="category-card-name">{category.name}</span>
         <span className="category-card-arrow"><ArrowLeft size={14} aria-hidden="true" /></span>
       </span>
-    </a>
+    </Link>
   );
 }
