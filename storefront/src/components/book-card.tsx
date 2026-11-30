@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BookActions, BookCartButton } from "@/components/book-actions";
 import type { StoreBook } from "@/lib/storefront/types";
 
@@ -11,28 +12,31 @@ const priceFormatter = new Intl.NumberFormat("en-US", {
 
 export function BookCard({ book, layout = "grid" }: { book: BookCardBook; layout?: "grid" | "list" }) {
   const isListLayout = layout === "list";
+  const bookHref = `/books/${book.id}`;
 
   return (
     <article className={`book-card${isListLayout ? " book-card-list" : ""}`}>
       <div className={`book-cover-wrap${book.coverImage ? " literary-cover" : ""}`}>
-        {book.coverImage ? (
-          <Image
-            className="literary-cover-image"
-            src={book.coverImage}
-            alt={`غلاف ${book.title}`}
-            fill
-            sizes={isListLayout ? "(max-width: 600px) 30vw, 180px" : "(max-width: 600px) 45vw, (max-width: 900px) 22vw, 16vw"}
-          />
-        ) : (
-          <div className={`book-cover ${book.cover}`} aria-label={`غلاف كتاب ${book.title}`} role="img">
-            <strong>{(book.mark ?? book.title).split("\n").map((line) => <span key={line}>{line}</span>)}</strong>
-          </div>
-        )}
+        <Link className="book-cover-link" href={bookHref} aria-label={`عرض تفاصيل ${book.title}`}>
+          {book.coverImage ? (
+            <Image
+              className="literary-cover-image"
+              src={book.coverImage}
+              alt={`غلاف ${book.title}`}
+              fill
+              sizes={isListLayout ? "(max-width: 600px) 30vw, 180px" : "(max-width: 600px) 45vw, (max-width: 900px) 22vw, 16vw"}
+            />
+          ) : (
+            <div className={`book-cover ${book.cover}`} aria-label={`غلاف كتاب ${book.title}`} role="img">
+              <strong>{(book.mark ?? book.title).split("\n").map((line, index) => <span key={`${index}-${line}`}>{line}</span>)}</strong>
+            </div>
+          )}
+        </Link>
         {!isListLayout && <BookActions bookId={book.id} title={book.title} />}
       </div>
       <div className="book-info">
         <div className="book-title-row">
-          <h3>{book.title}</h3>
+          <h3><Link className="book-title-link" href={bookHref}>{book.title}</Link></h3>
           {isListLayout && <BookActions bookId={book.id} title={book.title} />}
         </div>
         {isListLayout && book.author && <p className="book-author">{book.author}</p>}

@@ -94,11 +94,6 @@
   background: transparent;
   color: #23704c;
 }
-.cart-total {
-  font-size: 11px;
-  font-weight: 750;
-  white-space: nowrap;
-}
 .cart-icon {
   position: relative;
   display: inline-flex;
@@ -414,9 +409,6 @@
   }
   .site-header .brand {
     margin-inline-end: auto;
-  }
-  .cart-total {
-    font-size: 10px;
   }
   .home-banner {
     min-height: 275px;

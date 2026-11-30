@@ -1,0 +1,453 @@
+.book-detail-loading {
+  display: grid;
+  min-height: 65vh;
+  place-items: center;
+}
+
+.book-detail-loading-indicator {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e7e1d5;
+  border-top-color: var(--store-brand);
+  border-radius: 50%;
+  animation: book-detail-loading-spin .75s linear infinite;
+}
+
+@keyframes book-detail-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+.book-detail-main {
+  min-height: 65vh;
+  padding-block: 14px 64px;
+  background: #fff;
+}
+
+.book-detail-shell {
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.book-detail-breadcrumb {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  color: #778078;
+  font-size: 12px;
+}
+
+.book-detail-breadcrumb a {
+  color: #526a5a;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .18s ease;
+}
+
+.book-detail-breadcrumb a:hover {
+  color: var(--store-brand);
+}
+
+.book-detail-breadcrumb svg {
+  flex: 0 0 auto;
+  color: #9ca69f;
+}
+
+.book-detail-breadcrumb span {
+  overflow: hidden;
+  color: #263b30;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-detail-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(24px, 2.5vw, 40px);
+  padding-block: 16px 24px;
+  direction: rtl;
+}
+
+.book-detail-artwork {
+  min-width: 0;
+  overflow: visible;
+}
+
+.book-detail-cover-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: .7;
+  overflow: hidden;
+  background: #f4f4f4;
+}
+
+.book-detail-cover-frame.has-cover-image img {
+  object-fit: cover;
+}
+
+.book-detail-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.book-detail-copy {
+  min-width: 0;
+  padding-top: 2px;
+  text-align: right;
+}
+
+.book-detail-copy h1 {
+  margin: 0;
+  color: #202020;
+  font-size: clamp(22px, 1.9vw, 28px);
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.book-detail-price {
+  margin: 5px 0 0;
+  color: #13a34a;
+  font-size: clamp(19px, 1.65vw, 23px);
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  text-align: right;
+}
+
+.book-detail-author {
+  margin: 22px 0 0;
+  color: #252525;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.book-detail-author span {
+  padding-inline: 3px;
+}
+
+.book-detail-description {
+  margin-top: 16px;
+  color: #303030;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.book-detail-description p {
+  margin: 0;
+}
+
+.book-detail-description button {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #5279ad;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.book-detail-purchase {
+  margin-top: 24px;
+}
+
+.book-detail-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.book-detail-qty {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid #a9a9a9;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.book-detail-qty button {
+  display: grid;
+  width: 32px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #222;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.book-detail-qty button:hover:not(:disabled) {
+  background: #f1f1f1;
+}
+
+.book-detail-qty button:disabled {
+  color: #b4b4b4;
+  cursor: not-allowed;
+}
+
+.book-detail-qty span {
+  min-width: 24px;
+  color: #222;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.book-detail-add,
+.book-detail-favorite,
+.book-detail-buy-now {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.book-detail-add {
+  min-width: 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #4f78b0;
+  color: #fff;
+}
+
+.book-detail-add:hover {
+  background: #416b9f;
+}
+
+.book-detail-add.is-added {
+  background: #355f91;
+}
+
+.book-detail-favorite {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-color: #e26969;
+  border-radius: 50%;
+  background: #fff;
+  color: #d84545;
+}
+
+.book-detail-favorite:hover,
+.book-detail-favorite.is-favorite {
+  background: #fff1f1;
+}
+
+.book-detail-buy-now {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #222;
+  color: #fff;
+}
+
+.book-detail-buy-now:hover {
+  background: #101010;
+}
+
+.book-detail-order-note {
+  margin: 18px 0 0;
+  color: #202020;
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 600;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.book-detail-actions button:active,
+.book-detail-buy-now:active {
+  transform: translateY(1px);
+}
+
+.book-detail-actions button:focus-visible,
+.book-detail-buy-now:focus-visible,
+.book-detail-breadcrumb a:focus-visible,
+.book-detail-description button:focus-visible,
+.book-not-found a:focus-visible {
+  outline: 3px solid #c49a4f;
+  outline-offset: 3px;
+}
+
+.book-not-found {
+  display: flex;
+  min-height: 70vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  padding: 30px 20px;
+  background: #fff;
+  color: #52675a;
+  text-align: center;
+}
+
+.book-not-found > span {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  border-radius: 18px 18px 18px 6px;
+  background: #edf3ef;
+  color: var(--store-brand);
+}
+
+.book-not-found h1 {
+  margin: 0;
+  color: #203b2d;
+  font-size: 26px;
+  font-weight: 850;
+}
+
+.book-not-found p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.book-not-found a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 6px;
+  padding-inline: 18px;
+  border-radius: 10px;
+  background: var(--store-brand);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .book-detail-layout {
+    gap: 24px;
+  }
+
+  .book-detail-author {
+    margin-top: 16px;
+  }
+
+  .book-detail-purchase {
+    margin-top: 20px;
+  }
+
+  .book-detail-actions {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 700px) {
+  .book-detail-main {
+    padding-block: 8px 44px;
+  }
+
+  .book-detail-shell {
+    width: calc(100% - 24px);
+  }
+
+  .book-detail-breadcrumb {
+    min-height: 36px;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .book-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-block: 10px 20px;
+  }
+
+  .book-detail-artwork {
+    display: grid;
+    place-items: center;
+  }
+
+  .book-detail-cover-frame {
+    width: min(78vw, 360px);
+  }
+
+  .book-detail-copy {
+    padding-inline: 2px;
+  }
+
+  .book-detail-copy h1 {
+    font-size: clamp(23px, 7vw, 30px);
+  }
+
+  .book-detail-price {
+    margin-top: 4px;
+    font-size: 20px;
+  }
+
+  .book-detail-author {
+    margin-top: 16px;
+    font-size: 14px;
+  }
+
+  .book-detail-description {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+
+  .book-detail-purchase {
+    margin-top: 18px;
+  }
+
+  .book-detail-actions {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .book-detail-add {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+
+  .book-detail-favorite,
+  .book-detail-qty {
+    min-height: 42px;
+  }
+
+  .book-detail-order-note {
+    margin-top: 16px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-detail-loading-indicator {
+    animation: none;
+  }
+
+  .book-detail-breadcrumb a,
+  .book-detail-description button,
+  .book-detail-qty button,
+  .book-detail-add,
+  .book-detail-favorite,
+  .book-detail-buy-now {
+    transition: none;
+  }
+}

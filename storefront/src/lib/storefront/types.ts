@@ -1,6 +1,7 @@
 export type StoreBook = {
   id: string;
   title: string;
+  description?: string | null;
   author: string | null;
   price: number;
   compareAtPrice: number | null;
@@ -99,8 +100,6 @@ export type FooterSection = {
 
 export type FooterContent = {
   brandDescription: string;
-  discoverLabel: string;
-  discoverHref: string;
   sections: readonly FooterSection[];
   note: string;
   copyright: string;

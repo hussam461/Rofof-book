@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { StoreBrand } from "@/components/store-brand";
 import type { StorefrontSettings } from "@/lib/storefront/types";
 
@@ -16,9 +16,6 @@ export function SiteFooter({ settings }: SiteFooterProps) {
         <section className="footer-brand" aria-label={`معلومات متجر ${brand.name}`}>
           <StoreBrand brand={brand} className="footer-brand-link" iconSize={23} />
           <p>{footer.brandDescription}</p>
-          <Link className="footer-discover-link" href={footer.discoverHref}>
-            {footer.discoverLabel} <ArrowLeft size={16} aria-hidden="true" />
-          </Link>
         </section>
 
         {footer.sections.map((section) => (

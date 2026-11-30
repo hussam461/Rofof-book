@@ -40,26 +40,10 @@
 
 .footer-brand > p {
   max-width: 310px;
-  margin: 18px 0 15px;
+  margin: 18px 0 0;
   color: #c1d0c6;
   font-size: 13px;
   line-height: 1.9;
-}
-
-.footer-discover-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #e4c982;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: color 160ms ease, gap 160ms ease;
-}
-
-.footer-discover-link:hover {
-  gap: 12px;
-  color: #f5dda1;
 }
 
 .footer-link-group h2 {
@@ -199,7 +183,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-discover-link,
   .footer-link-group a {
     transition: none;
   }

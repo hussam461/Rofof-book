@@ -51,10 +51,6 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   const navigationRef = useRef<HTMLElement>(null);
   const menuMotionTimeoutRef = useRef<number | null>(null);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const cartTotal = cart.reduce((sum, item) => {
-    const book = books.find((candidate) => candidate.id === item.bookId);
-    return sum + (book?.price ?? 0) * item.quantity;
-  }, 0);
   const favoriteBooks = favorites.flatMap((bookId) => {
     const book = books.find((candidate) => candidate.id === bookId);
     return book ? [book] : [];
@@ -330,9 +326,8 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
             <Heart size={22} fill={favorites.length ? "currentColor" : "none"} />
             {favorites.length > 0 && <span className="header-count">{favorites.length}</span>}
           </button>
-          <button id="store-cart-trigger" className={`cart-button${cartOpen ? " is-active" : ""}`} ref={cartButtonRef} type="button" onClick={(event) => togglePanel("cart", event)} aria-label={`السلة، ${formatPrice(cartTotal)}`} aria-expanded={cartOpen} aria-controls="cart-drawer">
+          <button id="store-cart-trigger" className={`cart-button${cartOpen ? " is-active" : ""}`} ref={cartButtonRef} type="button" onClick={(event) => togglePanel("cart", event)} aria-label={`السلة، عدد العناصر ${cartCount}`} aria-expanded={cartOpen} aria-controls="cart-drawer">
             <span className="cart-icon"><ShoppingCart size={21} />{cartCount > 0 && <i>{cartCount}</i>}</span>
-            <span className="cart-total">{formatPrice(cartTotal)}</span>
           </button>
 
           {panel === "favorites" && (

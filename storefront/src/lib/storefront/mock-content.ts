@@ -119,8 +119,6 @@ export const demoStorefrontSettings: StorefrontSettings = {
   },
   footer: {
     brandDescription: "رفّك الأقرب إلى الحكايات التي تحبها. اختر كتابك القادم، واترك للقراءة أن تأخذك بعيدًا.",
-    discoverLabel: "ابدأ اكتشاف الكتب",
-    discoverHref: "#books",
     sections: [
       {
         id: "contact",

@@ -73,16 +73,6 @@ async function CollectionPageContent({ params }: CollectionPageProps) {
     href: item.href.startsWith("#") ? `/${item.href}` : item.href,
     active: false,
   }));
-  const footerSettings = {
-    ...settings,
-    footer: {
-      ...settings.footer,
-      discoverHref: settings.footer.discoverHref.startsWith("#")
-        ? `/${settings.footer.discoverHref}`
-        : settings.footer.discoverHref,
-    },
-  };
-
   return (
     <div className="storefront collection-storefront">
       <div className="store-topbar">
@@ -110,7 +100,7 @@ async function CollectionPageContent({ params }: CollectionPageProps) {
         </div>
       </main>
 
-      <SiteFooter settings={footerSettings} />
+      <SiteFooter settings={settings} />
     </div>
   );
 }
