@@ -350,6 +350,9 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
               </ul>
             )}
             {favorites.length > 0 && <button className="move-favorites" type="button" onClick={() => { favorites.forEach(addToCart); }}>أضف المفضلة إلى السلة <ArrowLeft size={15} /></button>}
+            <Link className="wishlist-page-link" href="/wishlist" onClick={() => setPanel(null)}>
+              عرض قائمة الرغبات كاملة <ArrowLeft size={15} aria-hidden="true" />
+            </Link>
             </aside>
           )}
         </div>

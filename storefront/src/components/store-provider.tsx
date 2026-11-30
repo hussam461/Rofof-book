@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 export type CartLine = { bookId: string; quantity: number };
 
 const cartStorageKey = "rofof-store-cart-v1";
+const favoritesStorageKey = "rofof-store-favorites-v1";
 
 function parseStoredCart(value: string): CartLine[] {
   try {
@@ -23,11 +24,23 @@ function parseStoredCart(value: string): CartLine[] {
   }
 }
 
+function parseStoredFavorites(value: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+
+    return [...new Set(parsed.filter((bookId): bookId is string => typeof bookId === "string" && bookId.length > 0))];
+  } catch {
+    return [];
+  }
+}
+
 type StoreContextValue = {
   cart: CartLine[];
   cartReady: boolean;
   cartOpen: boolean;
   favorites: string[];
+  favoritesReady: boolean;
   addToCart: (bookId: string) => void;
   closeCart: () => void;
   toggleCart: () => void;
@@ -42,16 +55,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [cartReady, setCartReady] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoritesReady, setFavoritesReady] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       try {
         const storedCart = window.localStorage.getItem(cartStorageKey);
+        const storedFavorites = window.localStorage.getItem(favoritesStorageKey);
         if (storedCart) setCart(parseStoredCart(storedCart));
+        if (storedFavorites) setFavorites(parseStoredFavorites(storedFavorites));
       } catch {
-        // Keep the in-memory cart available when browser storage is disabled.
+        // Keep in-memory store state available when browser storage is disabled.
       } finally {
         setCartReady(true);
+        setFavoritesReady(true);
       }
     });
 
@@ -66,6 +83,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Cart actions continue to work for the current session without storage.
     }
   }, [cart, cartReady]);
+
+  useEffect(() => {
+    if (!favoritesReady) return;
+    try {
+      window.localStorage.setItem(favoritesStorageKey, JSON.stringify(favorites));
+    } catch {
+      // Favorite actions continue to work for the current session without storage.
+    }
+  }, [favorites, favoritesReady]);
 
   function addToCart(bookId: string) {
     setCart((current) => {
@@ -98,7 +124,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, addToCart, closeCart, toggleCart, toggleFavorite, updateQuantity }}>
+    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, favoritesReady, addToCart, closeCart, toggleCart, toggleFavorite, updateQuantity }}>
       {children}
     </StoreContext.Provider>
   );
