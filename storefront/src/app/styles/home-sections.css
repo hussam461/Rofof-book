@@ -103,6 +103,7 @@
     touch-action: pan-y;
   }
   .shelf-heading {
+    flex-direction: column;
     align-items: flex-start;
     gap: 8px;
     margin-bottom: 18px;
@@ -110,6 +111,7 @@
   .shelf-heading-copy {
     min-width: 0;
     flex: 1 1 auto;
+    width: 100%;
     align-items: flex-start;
     text-align: right;
   }
@@ -120,9 +122,12 @@
     max-width: 100%;
     font-size: 9px;
   }
-  .shelf-heading-actions {
+  .shelf-heading .shelf-heading-actions {
+    width: 100%;
+    flex-direction: row;
     gap: 8px;
-    padding-top: 2px;
+    justify-content: flex-start;
+    padding-top: 0;
   }
   .shelf-carousel-controls {
     gap: 5px;
