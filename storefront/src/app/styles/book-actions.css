@@ -60,7 +60,7 @@
   color: #344c3c;
 }
 
-.book-actions-remove {
+.book-actions.book-actions-remove {
   width: max-content;
 }
 
@@ -243,8 +243,8 @@
     width: 44px;
   }
 
-  .book-actions-remove {
-    width: max-content !important;
+  .book-actions.book-actions-remove {
+    width: max-content;
   }
 
   .book-actions-remove .remove-favorite-book {
@@ -253,7 +253,7 @@
   }
 
   .book-title-row > .book-actions-remove {
-    width: max-content !important;
+    width: max-content;
     height: 44px;
   }
 

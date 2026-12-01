@@ -19,13 +19,18 @@
 .category-controls button {
   width: 36px;
   height: 36px;
+  border-color: #ddcfad;
+  background: #fffaf0;
+  color: #28543d;
 }
-.category-controls > span {
-  min-width: 36px;
-  padding-inline: 2px;
-  color: #68776d;
-  font-size: 10px;
-  text-align: center;
+.category-controls button:hover:not(:disabled) {
+  border-color: var(--store-brand);
+  background: var(--store-brand);
+  color: #fff;
+}
+.category-controls button:disabled {
+  cursor: not-allowed;
+  opacity: .42;
 }
 
 @media (max-width: 600px) {
@@ -39,9 +44,5 @@
   .category-controls button {
     width: 32px;
     height: 32px;
-  }
-  .category-controls > span {
-    min-width: 31px;
-    font-size: 9px;
   }
 }

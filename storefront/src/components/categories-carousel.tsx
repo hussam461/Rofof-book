@@ -26,7 +26,7 @@ export function CategoriesCarousel({ section }: CategoriesCarouselProps) {
         <p>{section.description}</p>
       </div>
 
-      <div className="category-grid-shell">
+      <div>
         <div className="category-toolbar">
           {pageCount > 1 ? (
             <div className="carousel-controls category-controls" aria-label="التنقل بين صفحات الأقسام">

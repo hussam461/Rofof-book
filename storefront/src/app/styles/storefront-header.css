@@ -1,13 +1,18 @@
 /* Header, navigation, home banner, and store popovers. */
 .announcement {
   min-height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
   padding-inline: 12px;
   background: #123c2f;
   color: #f9f3e5;
   font-size: 10px;
+  letter-spacing: .01em;
 }
 .announcement svg {
-  color: #d2a753;
+  color: #d7b868;
 }
 .site-header {
   background: var(--store-surface);
@@ -420,6 +425,10 @@
   .announcement {
     min-height: 29px;
     font-size: 9px;
+    text-align: center;
+  }
+  .announcement svg:last-child {
+    flex: 0 0 auto;
   }
   .header-main {
     height: auto;
