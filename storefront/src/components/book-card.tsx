@@ -2,13 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookActions, BookCartButton } from "@/components/book-actions";
 import type { StoreBook } from "@/lib/storefront/types";
+import { formatPrice } from "@/lib/storefront/format-price";
 
 export type BookCardBook = Pick<StoreBook, "id" | "title" | "author" | "price" | "cover" | "mark" | "coverImage">;
-
-const priceFormatter = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 export function BookCard({ book, layout = "grid", favoriteAction = "favorite" }: { book: BookCardBook; layout?: "grid" | "list"; favoriteAction?: "favorite" | "remove" }) {
   const isListLayout = layout === "list";
@@ -41,7 +37,7 @@ export function BookCard({ book, layout = "grid", favoriteAction = "favorite" }:
         </div>
         {isListLayout && book.author && <p className="book-author">{book.author}</p>}
         <div className="price-row">
-          <strong><small>YER</small> {priceFormatter.format(book.price)}</strong>
+          <strong>{formatPrice(book.price)}</strong>
         </div>
         <BookCartButton bookId={book.id} title={book.title} />
       </div>

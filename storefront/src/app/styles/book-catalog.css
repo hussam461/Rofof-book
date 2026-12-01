@@ -175,12 +175,6 @@
   white-space: nowrap;
 }
 
-.price-row strong small {
-  color: inherit;
-  font-size: inherit;
-  font-weight: 500;
-}
-
 .price-row del {
   color: #a7b0aa;
   font-size: 9px;
