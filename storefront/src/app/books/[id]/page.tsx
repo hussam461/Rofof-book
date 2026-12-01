@@ -6,10 +6,11 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import { BookDetailDescription } from "@/components/book-detail-description";
 import { BookDetailActions } from "@/components/book-detail-actions";
+import { BookBadge } from "@/components/book-badge";
+import { BookPrice } from "@/components/book-price";
 import { SiteFooter } from "@/components/site-footer";
 import { StoreHeader } from "@/components/store-header";
 import { getStoreCollections } from "@/lib/storefront/collections";
-import { formatPrice } from "@/lib/storefront/format-price";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
 
 type BookDetailsPageProps = {
@@ -130,8 +131,9 @@ async function BookDetailsContent({
         </div>
 
         <div className="book-detail-copy">
+          <BookBadge label={book.badge} variant="details" />
           <h1 id="book-detail-title">{book.title}</h1>
-          <p className="book-detail-price">{formatPrice(book.price)}</p>
+          <BookPrice className="book-detail-price" price={book.price} compareAtPrice={book.compareAtPrice} />
 
           {book.author && (
             <p className="book-detail-author">

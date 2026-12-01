@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BookActions, BookCartButton } from "@/components/book-actions";
+import { BookBadge } from "@/components/book-badge";
+import { BookPrice } from "@/components/book-price";
 import type { StoreBook } from "@/lib/storefront/types";
-import { formatPrice } from "@/lib/storefront/format-price";
 
-export type BookCardBook = Pick<StoreBook, "id" | "title" | "author" | "price" | "cover" | "mark" | "coverImage">;
+export type BookCardBook = Pick<StoreBook, "id" | "title" | "author" | "price" | "compareAtPrice" | "badge" | "cover" | "mark" | "coverImage">;
 
 export function BookCard({ book, layout = "grid", favoriteAction = "favorite" }: { book: BookCardBook; layout?: "grid" | "list"; favoriteAction?: "favorite" | "remove" }) {
   const isListLayout = layout === "list";
@@ -28,6 +29,7 @@ export function BookCard({ book, layout = "grid", favoriteAction = "favorite" }:
             </div>
           )}
         </Link>
+        <BookBadge label={book.badge} variant="card" />
         {!isListLayout && <BookActions bookId={book.id} title={book.title} mode={favoriteAction} />}
       </div>
       <div className="book-info">
@@ -36,9 +38,7 @@ export function BookCard({ book, layout = "grid", favoriteAction = "favorite" }:
           {isListLayout && <BookActions bookId={book.id} title={book.title} mode={favoriteAction} />}
         </div>
         {isListLayout && book.author && <p className="book-author">{book.author}</p>}
-        <div className="price-row">
-          <strong>{formatPrice(book.price)}</strong>
-        </div>
+        <BookPrice className="price-row" price={book.price} compareAtPrice={book.compareAtPrice} />
         <BookCartButton bookId={book.id} title={book.title} />
       </div>
     </article>
