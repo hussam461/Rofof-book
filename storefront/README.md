@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ROFOF BOOK
 
-## Getting Started
+An Arabic-language online bookstore storefront built with Next.js, React, and TypeScript, with right-to-left (RTL) layout support.
 
-First, run the development server:
+## Project status
+
+The project is currently focused on storefront development. Book catalog data, homepage content, and storefront settings are supplied by in-repository demo data. The application is not yet connected to a database or a backend service for store management. Cart and wishlist state are persisted locally in the user's browser.
+
+## Prerequisites
+
+- Node.js 20.9 or later.
+- npm. Use the committed `package-lock.json` to install dependencies consistently.
+
+## Run locally
+
+From the `storefront` directory:
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks and production build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+After a successful production build, run it locally with:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+There is currently no dedicated `typecheck` script in `package.json`; use `npx tsc --noEmit` to check TypeScript without emitting build files.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Source structure
 
-## Deploy on Vercel
+- `src/app/` — App Router routes, layouts, and page-specific styles.
+- `src/components/` — Shared and interactive storefront UI components.
+- `src/lib/` — Book data, storefront logic, and the current demo data source.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+For data flow and layer responsibilities, see the [architecture guide](docs/architecture.md).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Configuration and secrets
+
+The current local application does not require app-specific environment variables. `.env*` files are excluded from Git; do not put API keys, passwords, or other secrets in source code or documentation.
