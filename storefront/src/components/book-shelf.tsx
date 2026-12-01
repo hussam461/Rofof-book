@@ -43,6 +43,8 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
   }, [desktopBooksPerPage]);
 
   const pageCount = Math.max(1, Math.ceil(books.length / booksPerPage));
+  const lastPage = pageCount - 1;
+  const activePage = Math.min(page, lastPage);
   const pages = Array.from({ length: pageCount }, (_, pageIndex) =>
     books.slice(pageIndex * booksPerPage, (pageIndex + 1) * booksPerPage),
   );
@@ -57,9 +59,9 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
 
     const swipeDistance = endX - startX;
     if (swipeDistance < -48) {
-      setPage((current) => Math.min(current + 1, pageCount - 1));
+      setPage((current) => Math.min(Math.min(current, lastPage) + 1, lastPage));
     } else if (swipeDistance > 48) {
-      setPage((current) => Math.max(current - 1, 0));
+      setPage((current) => Math.max(Math.min(current, lastPage) - 1, 0));
     }
   }
 
@@ -73,10 +75,10 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
           </div>
           <div className="shelf-heading-actions">
             <div className="carousel-controls shelf-carousel-controls" aria-label={`التنقل بين صفحات ${title}`}>
-              <button type="button" onClick={() => setPage((current) => Math.min(current + 1, pageCount - 1))} aria-label={`التالي: ${title}`} disabled={page >= pageCount - 1}>
+              <button type="button" onClick={() => setPage((current) => Math.min(Math.min(current, lastPage) + 1, lastPage))} aria-label={`التالي: ${title}`} disabled={activePage >= lastPage}>
                 <ArrowLeft size={17} />
               </button>
-              <button type="button" onClick={() => setPage((current) => Math.max(current - 1, 0))} aria-label={`السابق: ${title}`} disabled={page === 0}>
+              <button type="button" onClick={() => setPage((current) => Math.max(Math.min(current, lastPage) - 1, 0))} aria-label={`السابق: ${title}`} disabled={activePage === 0}>
                 <ArrowRight size={17} />
               </button>
             </div>
@@ -97,7 +99,7 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
             className="shelf-carousel-track"
             style={{
               width: `${pageCount * 100}%`,
-              transform: `translateX(${page * (100 / pageCount)}%)`,
+              transform: `translateX(${activePage * (100 / pageCount)}%)`,
             }}
           >
             {pages.map((booksOnPage, pageIndex) => (
@@ -105,8 +107,8 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
                 className="books-grid shelf-carousel-page"
                 key={`${id}-page-${pageIndex}`}
                 style={{ flexBasis: `${100 / pageCount}%` }}
-                aria-hidden={pageIndex !== page}
-                inert={pageIndex !== page}
+                aria-hidden={pageIndex !== activePage}
+                inert={pageIndex !== activePage}
                 role="group"
                 aria-label={`${pageIndex + 1} من ${pageCount}`}
                 aria-roledescription="صفحة كتب"
