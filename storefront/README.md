@@ -44,7 +44,10 @@ There is currently no dedicated `typecheck` script in `package.json`; use `npx t
 - `src/components/` — Shared and interactive storefront UI components.
 - `src/lib/` — Book data, storefront logic, and the current demo data source.
 
-For data flow and layer responsibilities, see the [architecture guide](docs/architecture.md).
+## Documentation
+
+- [Architecture guide](docs/architecture.md) — data flow and layer responsibilities.
+- [Admin requirements](docs/admin-requirements.md) — planned product badge and availability controls.
 
 ## Configuration and secrets
 

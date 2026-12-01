@@ -23,6 +23,9 @@ src/
 │   ├── layout.tsx                  # Root layout and application providers
 │   └── styles/                     # Storefront page styles
 ├── components/                     # Storefront and UI components
+│   ├── book-badge.tsx              # Optional per-book badge
+│   ├── book-price.tsx              # Shared current and comparison price
+│   └── store-provider.tsx          # Client cart and wishlist state
 └── lib/
     ├── books.ts                    # Aggregates the current book lists
     ├── demo-books.ts               # Demo book data
