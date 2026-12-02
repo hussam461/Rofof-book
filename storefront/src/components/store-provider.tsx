@@ -43,6 +43,7 @@ type StoreContextValue = {
   favorites: string[];
   favoritesReady: boolean;
   addToCart: (bookId: string) => void;
+  addQuantityToCart: (bookId: string, quantity: number) => void;
   closeCart: () => void;
   toggleCart: () => void;
   toggleFavorite: (bookId: string) => void;
@@ -106,14 +107,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCart(update);
   }
 
-  function addToCart(bookId: string) {
+  function addQuantityToCart(bookId: string, quantity: number) {
+    if (!Number.isInteger(quantity) || quantity <= 0) return;
+
     updateCart((current) => {
       const existing = current.find((line) => line.bookId === bookId);
       return existing
-        ? current.map((line) => line.bookId === bookId ? { ...line, quantity: line.quantity + 1 } : line)
-        : [...current, { bookId, quantity: 1 }];
+        ? current.map((line) => line.bookId === bookId ? { ...line, quantity: line.quantity + quantity } : line)
+        : [...current, { bookId, quantity }];
     });
     setCartOpen(true);
+  }
+
+  function addToCart(bookId: string) {
+    addQuantityToCart(bookId, 1);
   }
 
   function closeCart() {
@@ -137,7 +144,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, favoritesReady, addToCart, closeCart, toggleCart, toggleFavorite, updateQuantity }}>
+    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, favoritesReady, addToCart, addQuantityToCart, closeCart, toggleCart, toggleFavorite, updateQuantity }}>
       {children}
     </StoreContext.Provider>
   );

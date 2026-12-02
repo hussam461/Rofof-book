@@ -253,10 +253,6 @@
   background: #416b9f;
 }
 
-.book-detail-add.is-added {
-  background: #355f91;
-}
-
 .book-detail-favorite {
   width: 42px;
   height: 42px;

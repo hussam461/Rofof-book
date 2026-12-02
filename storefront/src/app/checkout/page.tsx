@@ -74,8 +74,9 @@ async function CheckoutContents({
   const requestedQuantity = typeof query.quantity === "string" && /^\d+$/.test(query.quantity)
     ? Number(query.quantity)
     : 1;
+  const quantity = Number.isInteger(requestedQuantity) && requestedQuantity > 0 ? requestedQuantity : 1;
   const directItem = directBook
-    ? { bookId: directBook.id, quantity: Math.min(20, Math.max(1, requestedQuantity)) }
+    ? { bookId: directBook.id, quantity }
     : null;
 
   return (

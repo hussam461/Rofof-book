@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Heart, Minus, Plus, ShoppingCart } from "lucide-react";
+import { Heart, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/components/store-provider";
 
@@ -11,22 +11,13 @@ type BookDetailActionsProps = {
 };
 
 export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
-  const { cart, favorites, addToCart, toggleFavorite, updateQuantity } = useStore();
+  const { favorites, addQuantityToCart, toggleFavorite } = useStore();
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
-  const [justAdded, setJustAdded] = useState(false);
   const isFavorite = favorites.includes(bookId);
 
-  function addSelectedQuantity() {
-    const existingQuantity = cart.find((line) => line.bookId === bookId)?.quantity ?? 0;
-    addToCart(bookId);
-    if (quantity > 1) updateQuantity(bookId, existingQuantity + quantity);
-  }
-
   function handleAddToCart() {
-    addSelectedQuantity();
-    setJustAdded(true);
-    window.setTimeout(() => setJustAdded(false), 1800);
+    addQuantityToCart(bookId, quantity);
   }
 
   function handleBuyNow() {
@@ -49,8 +40,7 @@ export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
           <span aria-live="polite">{quantity}</span>
           <button
             type="button"
-            onClick={() => setQuantity((current) => Math.min(20, current + 1))}
-            disabled={quantity >= 20}
+            onClick={() => setQuantity((current) => current + 1)}
             aria-label="زيادة الكمية"
           >
             <Plus size={15} aria-hidden="true" />
@@ -58,12 +48,12 @@ export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
         </div>
 
         <button
-          className={`book-detail-add${justAdded ? " is-added" : ""}`}
+          className="book-detail-add"
           type="button"
           onClick={handleAddToCart}
         >
-          {justAdded ? <Check size={19} aria-hidden="true" /> : <ShoppingCart size={19} aria-hidden="true" />}
-          <span>{justAdded ? "تمت الإضافة للسلة" : "أضف إلى السلة"}</span>
+          <ShoppingCart size={19} aria-hidden="true" />
+          <span>أضف إلى السلة</span>
         </button>
 
         <button
