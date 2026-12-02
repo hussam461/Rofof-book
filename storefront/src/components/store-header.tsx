@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
@@ -97,12 +98,14 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       if (event.key === "Escape") {
         const searchWasOpen = searchOpen;
         const cartWasOpen = cartOpen;
+        const favoritesWereOpen = panel === "favorites";
         setPanel(null);
         closeCartPanel();
         closeMenu();
         setSearchOpen(false);
         if (searchWasOpen) searchButtonRef.current?.focus();
         else if (cartWasOpen) cartButtonRef.current?.focus();
+        else if (favoritesWereOpen) favoritesButtonRef.current?.focus();
         return;
       }
 
@@ -180,7 +183,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       body.style.overflow = previousOverflow;
       body.style.paddingRight = previousPaddingRight;
     };
-  }, [cartOpen, menuOpen, panel, searchOpen]);
+  }, [cartOpen, menuOpen, searchOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -250,6 +253,16 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
     setPanel(null);
     closeCartPanel();
     cartButtonRef.current?.focus();
+  }
+
+  function closeFavorites() {
+    setPanel(null);
+    favoritesButtonRef.current?.focus();
+  }
+
+  function addFavoritesToCart() {
+    favoriteBooks.forEach(({ id: bookId }) => addToCart(bookId));
+    setPanel(null);
   }
 
   function closeSearch() {
@@ -322,7 +335,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
           <button ref={searchButtonRef} className={`search-trigger${searchOpen ? " is-active" : ""}`} type="button" onClick={openSearch} aria-label="فتح البحث" aria-expanded={searchOpen} aria-controls="store-search-dialog">
             <Search size={21} />
           </button>
-          <button className={`favorite-trigger has-action-tooltip${panel === "favorites" ? " is-active" : ""}`} ref={favoritesButtonRef} type="button" onClick={(event) => togglePanel("favorites", event)} aria-label={`المفضلة، ${favorites.length} كتب`} aria-expanded={panel === "favorites"} aria-controls="store-popover">
+          <button className={`favorite-trigger has-action-tooltip${panel === "favorites" ? " is-active" : ""}`} ref={favoritesButtonRef} type="button" onClick={(event) => togglePanel("favorites", event)} aria-label={`المفضلة، ${favorites.length} كتب`} aria-haspopup="dialog" aria-expanded={panel === "favorites"} aria-controls="store-popover">
             <Heart size={22} fill={favorites.length ? "currentColor" : "none"} />
             {favorites.length > 0 && <span className="header-count">{favorites.length}</span>}
             <span className="store-action-tooltip" aria-hidden="true">قائمة الرغبات</span>
@@ -333,10 +346,10 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
           </button>
 
           {panel === "favorites" && (
-            <aside className="store-popover" id="store-popover" ref={panelRef} style={{ top: panelPosition.top, right: panelPosition.right, maxHeight: panelPosition.maxHeight }} aria-label="قائمة الرغبات">
+            <aside className="store-popover" id="store-popover" ref={panelRef} style={{ top: panelPosition.top, right: panelPosition.right, maxHeight: panelPosition.maxHeight }} role="dialog" aria-modal="false" aria-labelledby="store-popover-title">
             <div className="store-popover-heading">
-              <div><span>قائمة الرغبات</span><small>{favoriteBooks.length ? `${favoriteBooks.length} كتب` : "رفوفك تنتظر كتاباً"}</small></div>
-              <button className="popover-close" type="button" onClick={() => setPanel(null)} aria-label="إغلاق"><X size={19} /></button>
+              <div><span id="store-popover-title">قائمة الرغبات</span><small>{favoriteBooks.length ? `${favoriteBooks.length} كتب` : "رفوفك تنتظر كتاباً"}</small></div>
+              <button className="popover-close" type="button" onClick={closeFavorites} aria-label="إغلاق"><X size={19} /></button>
             </div>
             {favoriteBooks.length === 0 ? (
               <p className="store-empty">احفظ الكتب التي أعجبتك لتجدها هنا.</p>
@@ -344,14 +357,21 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
               <ul className="store-lines">
                 {favoriteBooks.map((book) => (
                   <li key={book.id}>
-                    <div className={`mini-cover ${book.cover}`} aria-hidden="true"><BookOpen size={19} /></div>
-                    <div className="store-line-info"><strong>{book.title}</strong><small>{formatPrice(book.price)}</small></div>
+                    <Link className={`mini-cover ${book.cover}`} href={`/books/${book.id}`} aria-label={`عرض ${book.title}`} onClick={() => setPanel(null)}>
+                      {book.coverImage ? <Image src={book.coverImage} alt="" fill sizes="40px" /> : <BookOpen size={19} />}
+                    </Link>
+                    <div className="store-line-info">
+                      <Link className="store-line-link" href={`/books/${book.id}`} onClick={() => setPanel(null)}>
+                        <strong>{book.title}</strong>
+                      </Link>
+                      <small>{formatPrice(book.price)}</small>
+                    </div>
                     <button className="remove-favorite" type="button" onClick={() => toggleFavorite(book.id)} aria-label={`إزالة ${book.title} من الرغبات`}><Trash2 size={16} /></button>
                   </li>
                 ))}
               </ul>
             )}
-            {favorites.length > 0 && <button className="move-favorites" type="button" onClick={() => { favorites.forEach(addToCart); }}>أضف المفضلة إلى السلة <ArrowLeft size={15} /></button>}
+            {favoriteBooks.length > 0 && <button className="move-favorites" type="button" onClick={addFavoritesToCart}>أضف المفضلة إلى السلة <ArrowLeft size={15} /></button>}
             <Link className="wishlist-page-link" href="/wishlist" onClick={() => setPanel(null)}>
               عرض قائمة الرغبات كاملة <ArrowLeft size={15} aria-hidden="true" />
             </Link>
