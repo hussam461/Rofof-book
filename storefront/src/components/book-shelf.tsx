@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type UIEvent } from "react";
 import { BookCard, type BookCardBook } from "@/components/book-card";
 
 type BookShelfProps = {
@@ -15,20 +15,20 @@ type BookShelfProps = {
 };
 
 export function BookShelf({ id, title, accent, description, books, tone }: BookShelfProps) {
-  const desktopBooksPerPage = 6;
-  const [page, setPage] = useState(0);
-  const [booksPerPage, setBooksPerPage] = useState(desktopBooksPerPage);
-  const touchStartX = useRef<number | null>(null);
+  const [activePage, setActivePage] = useState(0);
+  const [booksPerPage, setBooksPerPage] = useState(6);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 600px)");
     const tabletViewport = window.matchMedia("(max-width: 900px)");
     const compactViewport = window.matchMedia("(max-width: 1199px)");
     const updateBooksPerPage = () => {
+      viewportRef.current?.scrollTo({ left: 0, behavior: "instant" });
+      setActivePage(0);
       setBooksPerPage(
-        mobileViewport.matches ? 2 : tabletViewport.matches ? 3 : compactViewport.matches ? 4 : desktopBooksPerPage,
+        mobileViewport.matches ? 2 : tabletViewport.matches ? 3 : compactViewport.matches ? 4 : 6,
       );
-      setPage(0);
     };
 
     updateBooksPerPage();
@@ -40,29 +40,63 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
       tabletViewport.removeEventListener("change", updateBooksPerPage);
       compactViewport.removeEventListener("change", updateBooksPerPage);
     };
-  }, [desktopBooksPerPage]);
+  }, []);
 
   const pageCount = Math.max(1, Math.ceil(books.length / booksPerPage));
   const lastPage = pageCount - 1;
-  const activePage = Math.min(page, lastPage);
-  const pages = Array.from({ length: pageCount }, (_, pageIndex) =>
-    books.slice(pageIndex * booksPerPage, (pageIndex + 1) * booksPerPage),
-  );
 
-  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
-    const startX = touchStartX.current;
-    touchStartX.current = null;
-    if (startX === null) return;
+  function handleScroll(event: UIEvent<HTMLDivElement>) {
+    const viewport = event.currentTarget;
+    const viewportBounds = viewport.getBoundingClientRect();
+    const cards = viewport.querySelectorAll<HTMLElement>(".book-card");
+    const firstCard = cards[0];
+    const lastCard = cards[cards.length - 1];
 
-    const endX = event.changedTouches[0]?.clientX;
-    if (endX === undefined) return;
-
-    const swipeDistance = endX - startX;
-    if (swipeDistance < -48) {
-      setPage((current) => Math.min(Math.min(current, lastPage) + 1, lastPage));
-    } else if (swipeDistance > 48) {
-      setPage((current) => Math.max(Math.min(current, lastPage) - 1, 0));
+    if (!firstCard || cards.length <= booksPerPage) {
+      setActivePage(0);
+      return;
     }
+
+    const isAtStart = Math.abs(firstCard.getBoundingClientRect().right - viewportBounds.right) <= 2;
+    const isAtEnd = lastCard !== undefined
+      && Math.abs(lastCard.getBoundingClientRect().left - viewportBounds.left) <= 2;
+
+    if (isAtStart) {
+      setActivePage(0);
+      return;
+    }
+
+    if (isAtEnd) {
+      setActivePage(lastPage);
+      return;
+    }
+
+    let nearestIndex = 0;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+
+    cards.forEach((card, index) => {
+      const distance = Math.abs(card.getBoundingClientRect().right - viewportBounds.right);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+
+    const nearestPage = Math.round(nearestIndex / booksPerPage);
+    setActivePage(Math.min(Math.max(nearestPage, 0), lastPage));
+  }
+
+  function scrollToPage(nextPage: number) {
+    const viewport = viewportRef.current;
+    const targetCard = viewport?.querySelectorAll<HTMLElement>(".book-card")[nextPage * booksPerPage];
+    if (!targetCard) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    targetCard.scrollIntoView({
+      behavior: reducedMotion ? "instant" : "smooth",
+      block: "nearest",
+      inline: "start",
+    });
   }
 
   return (
@@ -74,11 +108,11 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
             <p>{description}</p>
           </div>
           <div className="shelf-heading-actions">
-            <div className="carousel-controls shelf-carousel-controls" aria-label={`التنقل بين صفحات ${title}`}>
-              <button type="button" onClick={() => setPage((current) => Math.min(Math.min(current, lastPage) + 1, lastPage))} aria-label={`التالي: ${title}`} disabled={activePage >= lastPage}>
+            <div className="carousel-controls shelf-carousel-controls" aria-label={`التنقل بين كتب ${title}`}>
+              <button type="button" onClick={() => scrollToPage(Math.min(activePage + 1, lastPage))} aria-label={`التالي: ${title}`} disabled={activePage >= lastPage}>
                 <ArrowLeft size={17} />
               </button>
-              <button type="button" onClick={() => setPage((current) => Math.max(Math.min(current, lastPage) - 1, 0))} aria-label={`السابق: ${title}`} disabled={activePage === 0}>
+              <button type="button" onClick={() => scrollToPage(Math.max(activePage - 1, 0))} aria-label={`السابق: ${title}`} disabled={activePage === 0}>
                 <ArrowRight size={17} />
               </button>
             </div>
@@ -87,35 +121,16 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
         </div>
         <div
           className="shelf-carousel-viewport"
+          ref={viewportRef}
           id={`${id}-grid`}
           role="region"
           aria-label={`كتب ${title}`}
           aria-roledescription="رف كتب"
-          onTouchStart={(event) => { touchStartX.current = event.changedTouches[0]?.clientX ?? null; }}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={() => { touchStartX.current = null; }}
+          tabIndex={0}
+          onScroll={handleScroll}
         >
-          <div
-            className="shelf-carousel-track"
-            style={{
-              width: `${pageCount * 100}%`,
-              transform: `translateX(${activePage * (100 / pageCount)}%)`,
-            }}
-          >
-            {pages.map((booksOnPage, pageIndex) => (
-              <div
-                className="books-grid shelf-carousel-page"
-                key={`${id}-page-${pageIndex}`}
-                style={{ flexBasis: `${100 / pageCount}%` }}
-                aria-hidden={pageIndex !== activePage}
-                inert={pageIndex !== activePage}
-                role="group"
-                aria-label={`${pageIndex + 1} من ${pageCount}`}
-                aria-roledescription="صفحة كتب"
-              >
-                {booksOnPage.map((book) => <BookCard key={`${id}-${book.id}`} book={book} />)}
-              </div>
-            ))}
+          <div className="shelf-carousel-track">
+            {books.map((book) => <BookCard key={`${id}-${book.id}`} book={book} />)}
           </div>
         </div>
       </div>

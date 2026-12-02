@@ -32,28 +32,34 @@
   font-size: 11px;
   line-height: 1.8;
 }
-.shelf-section .books-grid {
-  margin-inline: auto;
-}
 .shelf-carousel-viewport {
+  --shelf-gap: 40px;
+  --shelf-card-width: calc((100% - 200px) / 6);
   width: 100%;
-  overflow: hidden;
-  touch-action: pan-y;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.shelf-carousel-viewport::-webkit-scrollbar {
+  display: none;
 }
 .shelf-carousel-track {
-  display: flex;
-  align-items: stretch;
+  display: grid;
+  width: 100%;
+  grid-auto-columns: var(--shelf-card-width);
+  grid-auto-flow: column;
+  gap: var(--shelf-gap);
   direction: rtl;
-  transition: transform 480ms cubic-bezier(.22, .61, .36, 1);
-  will-change: transform;
 }
-.shelf-carousel-page {
-  min-width: 0;
-  flex-shrink: 0;
+.shelf-carousel-track > .book-card {
+  scroll-snap-align: start;
 }
 @media (prefers-reduced-motion: reduce) {
-  .shelf-carousel-track {
-    transition-duration: .01ms;
+  .shelf-carousel-viewport {
+    scroll-behavior: auto;
   }
 }
 .shelf-heading-actions {
@@ -87,20 +93,21 @@
   cursor: not-allowed;
   opacity: .42;
 }
+.shelf-carousel-viewport:focus-visible {
+  outline: 3px solid #c49a4f;
+  outline-offset: 4px;
+}
 
 @media (max-width: 600px) {
+  .shelf-carousel-viewport {
+    --shelf-gap: 18px;
+    --shelf-card-width: calc((100% - 18px) / 2);
+  }
   .shelf-section {
     padding-block: 31px 38px;
   }
   .shelf-section .shell {
     width: calc(100% - 24px);
-  }
-  /* Keep the first mobile page stable before the responsive batch size hydrates. */
-  .shelf-section .books-grid > .book-card:nth-child(n + 3) {
-    display: none;
-  }
-  .shelf-section .books-grid {
-    touch-action: pan-y;
   }
   .shelf-heading {
     flex-direction: column;
@@ -179,5 +186,19 @@
   }
   .literary-genres-heading p {
     font-size: 10px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .shelf-carousel-viewport {
+    --shelf-gap: 24px;
+    --shelf-card-width: calc((100% - 48px) / 3);
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1199px) {
+  .shelf-carousel-viewport {
+    --shelf-gap: 30px;
+    --shelf-card-width: calc((100% - 90px) / 4);
   }
 }
