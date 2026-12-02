@@ -8,6 +8,7 @@ import { CollectionBookList } from "@/components/collection-book-list";
 import { SiteFooter } from "@/components/site-footer";
 import { StoreHeader } from "@/components/store-header";
 import { getStoreCollection, getStoreCollections } from "@/lib/storefront/collections";
+import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
 
 type CollectionPageProps = {
@@ -51,11 +52,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     getHomePageData(),
     getStorefrontSettings(),
   ]);
-  const navigation = homePage.navigation.map((item) => ({
-    ...item,
-    href: item.href.startsWith("#") ? `/${item.href}` : item.href,
-    active: false,
-  }));
+  const navigation = getStoreNavigation(homePage.navigation);
 
   return (
     <div className="storefront collection-storefront">

@@ -16,8 +16,8 @@ export const demoHomePageContent: Omit<HomePageData, "books"> = {
     { id: "home", label: "الرئيسية", href: "/", iconKey: "house", active: true },
     { id: "categories", label: "أقسام الكتب", href: "#categories", iconKey: "layout-grid", showChevron: true },
     { id: "best-sellers", label: "الأكثر مبيعاً", href: "#best-sellers", iconKey: "trending-up" },
-    { id: "offers", label: "عروض وخصومات", href: "#books", iconKey: "tag" },
-    { id: "about", label: "من نحن", href: "#footer", iconKey: "circle-help" },
+    { id: "offers", label: "عروض وخصومات", href: "/offers", iconKey: "tag" },
+    { id: "about", label: "من نحن", href: "/about", iconKey: "circle-help" },
   ],
   categorySection: {
     id: "categories",

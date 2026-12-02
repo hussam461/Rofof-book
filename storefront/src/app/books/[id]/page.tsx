@@ -12,6 +12,7 @@ import { BookPrice } from "@/components/book-price";
 import { SiteFooter } from "@/components/site-footer";
 import { StoreHeader } from "@/components/store-header";
 import { getStoreCollections } from "@/lib/storefront/collections";
+import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
 
 type BookDetailsPageProps = {
@@ -51,11 +52,7 @@ export default async function BookDetailsPage({ params }: BookDetailsPageProps) 
     getHomePageData(),
     getStorefrontSettings(),
   ]);
-  const navigation = homePage.navigation.map((item) => ({
-    ...item,
-    href: item.href.startsWith("#") ? `/${item.href}` : item.href,
-    active: false,
-  }));
+  const navigation = getStoreNavigation(homePage.navigation);
 
   return (
     <div className="storefront book-detail-storefront">

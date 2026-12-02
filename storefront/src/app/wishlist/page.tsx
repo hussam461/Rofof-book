@@ -5,6 +5,7 @@ import { ChevronLeft, Sparkles } from "lucide-react";
 import { WishlistBookList } from "@/components/wishlist-book-list";
 import { SiteFooter } from "@/components/site-footer";
 import { StoreHeader } from "@/components/store-header";
+import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
 
 export const metadata: Metadata = {
@@ -17,11 +18,7 @@ export default async function WishlistPage() {
     getHomePageData(),
     getStorefrontSettings(),
   ]);
-  const navigation = homePage.navigation.map((item) => ({
-    ...item,
-    href: item.href.startsWith("#") ? `/${item.href}` : item.href,
-    active: false,
-  }));
+  const navigation = getStoreNavigation(homePage.navigation);
 
   return (
     <div className="storefront collection-storefront wishlist-storefront">

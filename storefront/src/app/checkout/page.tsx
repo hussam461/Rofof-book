@@ -6,6 +6,7 @@ import { ArrowLeft, LockKeyhole } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout-form";
 import { SiteFooter } from "@/components/site-footer";
 import { StoreHeader } from "@/components/store-header";
+import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
 
 export const metadata: Metadata = {
@@ -22,11 +23,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
     getHomePageData(),
     getStorefrontSettings(),
   ]);
-  const navigation = homePage.navigation.map((item) => ({
-    ...item,
-    href: item.href.startsWith("#") ? `/${item.href}` : item.href,
-    active: false,
-  }));
+  const navigation = getStoreNavigation(homePage.navigation);
 
   return (
     <div className="storefront checkout-storefront">
