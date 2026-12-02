@@ -1,3 +1,4 @@
+import "../../styles/collection-page.css";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronLeft, Sparkles } from "lucide-react";

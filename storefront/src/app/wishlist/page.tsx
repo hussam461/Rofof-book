@@ -1,3 +1,4 @@
+import "../styles/collection-page.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, Sparkles } from "lucide-react";

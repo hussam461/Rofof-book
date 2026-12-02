@@ -3,7 +3,6 @@ import "@fontsource-variable/noto-sans-arabic";
 import { DirectionProvider } from "@/components/ui/direction";
 import { StoreProvider } from "@/components/store-provider";
 import "./globals.css";
-import "./styles/collection-page.css";
 
 export const metadata: Metadata = {
   title: "rofof book",
