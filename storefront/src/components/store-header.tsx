@@ -25,6 +25,23 @@ type StoreHeaderProps = {
   navigation: readonly StoreNavigationLink[];
 };
 
+function trapFocusAtBoundaries(event: KeyboardEvent, container: HTMLElement | null, selector: string) {
+  const focusableElements = container?.querySelectorAll<HTMLElement>(selector);
+  if (!focusableElements?.length) return false;
+
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+  if (event.shiftKey && document.activeElement === firstElement) {
+    event.preventDefault();
+    lastElement.focus();
+  } else if (!event.shiftKey && document.activeElement === lastElement) {
+    event.preventDefault();
+    firstElement.focus();
+  }
+
+  return true;
+}
+
 export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   const { cart, cartOpen, favorites, addToCart, closeCart: closeCartPanel, toggleCart, toggleFavorite } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
@@ -110,47 +127,15 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
       }
 
       if (event.key === "Tab" && searchOpen) {
-        const focusableElements = searchDialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), a[href]");
-        if (!focusableElements?.length) return;
-
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-        if (event.shiftKey && document.activeElement === firstElement) {
-          event.preventDefault();
-          lastElement.focus();
-        } else if (!event.shiftKey && document.activeElement === lastElement) {
-          event.preventDefault();
-          firstElement.focus();
-        }
+        if (!trapFocusAtBoundaries(event, searchDialogRef.current, "button:not([disabled]), input:not([disabled]), a[href]")) return;
       }
 
       if (event.key === "Tab" && cartOpen) {
-        const focusableElements = cartDialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]");
-        if (!focusableElements?.length) return;
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-        if (event.shiftKey && document.activeElement === firstElement) {
-          event.preventDefault();
-          lastElement.focus();
-        } else if (!event.shiftKey && document.activeElement === lastElement) {
-          event.preventDefault();
-          firstElement.focus();
-        }
+        if (!trapFocusAtBoundaries(event, cartDialogRef.current, "button:not([disabled]), a[href]")) return;
       }
 
       if (event.key === "Tab" && menuOpen) {
-        const focusableElements = navigationRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
-        if (!focusableElements?.length) return;
-
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-        if (event.shiftKey && document.activeElement === firstElement) {
-          event.preventDefault();
-          lastElement.focus();
-        } else if (!event.shiftKey && document.activeElement === lastElement) {
-          event.preventDefault();
-          firstElement.focus();
-        }
+        if (!trapFocusAtBoundaries(event, navigationRef.current, "a[href], button:not([disabled])")) return;
       }
     }
 
