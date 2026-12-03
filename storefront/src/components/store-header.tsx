@@ -1,27 +1,23 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import {
-  ArrowLeft,
-  BookOpen,
   ChevronDown,
   Heart,
   House,
   Menu,
   Search,
   ShoppingCart,
-  Trash2,
   X,
 } from "lucide-react";
 import { useStore } from "@/components/store-provider";
 import { StoreBrand } from "@/components/store-brand";
 import { CartDrawer } from "@/components/cart-drawer";
 import { StoreSearchDialog } from "@/components/store-search-dialog";
+import { FavoritesPopover, type FavoritesPopoverPosition } from "@/components/store-header/favorites-popover";
 import { navigationIconMap } from "@/lib/storefront/icon-registry";
-import { formatPrice } from "@/lib/storefront/format-price";
 import type { BrandIdentity, StoreBook, StoreNavigationLink } from "@/lib/storefront/types";
 
 type Panel = "cart" | "favorites" | null;
@@ -35,7 +31,7 @@ type StoreHeaderProps = {
 export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   const { cart, cartOpen, favorites, addToCart, closeCart: closeCartPanel, toggleCart, toggleFavorite } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
-  const [panelPosition, setPanelPosition] = useState({ top: 0, right: 16, maxHeight: 540 });
+  const [panelPosition, setPanelPosition] = useState<FavoritesPopoverPosition>({ top: 0, right: 16, maxHeight: 540 });
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMotionEnabled, setMenuMotionEnabled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -346,36 +342,15 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
           </button>
 
           {panel === "favorites" && (
-            <aside className="store-popover" id="store-popover" ref={panelRef} style={{ top: panelPosition.top, right: panelPosition.right, maxHeight: panelPosition.maxHeight }} role="dialog" aria-modal="false" aria-labelledby="store-popover-title">
-            <div className="store-popover-heading">
-              <div><span id="store-popover-title">قائمة الرغبات</span><small>{favoriteBooks.length ? `${favoriteBooks.length} كتب` : "رفوفك تنتظر كتاباً"}</small></div>
-              <button className="popover-close" type="button" onClick={closeFavorites} aria-label="إغلاق"><X size={19} /></button>
-            </div>
-            {favoriteBooks.length === 0 ? (
-              <p className="store-empty">احفظ الكتب التي أعجبتك لتجدها هنا.</p>
-            ) : (
-              <ul className="store-lines">
-                {favoriteBooks.map((book) => (
-                  <li key={book.id}>
-                    <Link className={`mini-cover ${book.cover}`} href={`/books/${book.id}`} aria-label={`عرض ${book.title}`} onClick={() => setPanel(null)}>
-                      {book.coverImage ? <Image src={book.coverImage} alt="" fill sizes="40px" /> : <BookOpen size={19} />}
-                    </Link>
-                    <div className="store-line-info">
-                      <Link className="store-line-link" href={`/books/${book.id}`} onClick={() => setPanel(null)}>
-                        <strong>{book.title}</strong>
-                      </Link>
-                      <small>{formatPrice(book.price)}</small>
-                    </div>
-                    <button className="remove-favorite" type="button" onClick={() => toggleFavorite(book.id)} aria-label={`إزالة ${book.title} من الرغبات`}><Trash2 size={16} /></button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {favoriteBooks.length > 0 && <button className="move-favorites" type="button" onClick={addFavoritesToCart}>أضف المفضلة إلى السلة <ArrowLeft size={15} /></button>}
-            <Link className="wishlist-page-link" href="/wishlist" onClick={() => setPanel(null)}>
-              عرض قائمة الرغبات كاملة <ArrowLeft size={15} aria-hidden="true" />
-            </Link>
-            </aside>
+            <FavoritesPopover
+              books={favoriteBooks}
+              position={panelPosition}
+              popoverRef={panelRef}
+              onClose={closeFavorites}
+              onNavigate={() => setPanel(null)}
+              onRemoveFavorite={toggleFavorite}
+              onAddToCart={addFavoritesToCart}
+            />
           )}
         </div>
       </div>
