@@ -1,12 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, TransitionEvent } from "react";
 import {
-  ChevronDown,
   Heart,
-  House,
   Menu,
   Search,
   ShoppingCart,
@@ -17,7 +14,7 @@ import { StoreBrand } from "@/components/store-brand";
 import { CartDrawer } from "@/components/cart-drawer";
 import { StoreSearchDialog } from "@/components/store-search-dialog";
 import { FavoritesPopover, type FavoritesPopoverPosition } from "@/components/store-header/favorites-popover";
-import { navigationIconMap } from "@/lib/storefront/icon-registry";
+import { MobileNavigation, MobileNavigationBackdrop } from "@/components/store-header/mobile-navigation";
 import type { BrandIdentity, StoreBook, StoreNavigationLink } from "@/lib/storefront/types";
 
 type Panel = "cart" | "favorites" | null;
@@ -72,6 +69,13 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
     enableMenuMotion();
     setMenuOpen((open) => !open);
   }, [enableMenuMotion]);
+
+  function handleNavigationTransitionEnd(event: TransitionEvent<HTMLElement>) {
+    if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+    if (menuMotionTimeoutRef.current !== null) window.clearTimeout(menuMotionTimeoutRef.current);
+    menuMotionTimeoutRef.current = null;
+    setMenuMotionEnabled(false);
+  }
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -276,56 +280,15 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
 
         <StoreBrand brand={brand} iconSize={25} />
 
-        <nav
-          className={`main-navigation${menuOpen ? " is-open" : ""}${menuMotionEnabled ? " has-motion" : ""}`}
-          ref={navigationRef}
-          id="main-navigation"
-          aria-label="التنقل الرئيسي"
-          onTransitionEnd={(event) => {
-            if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
-            if (menuMotionTimeoutRef.current !== null) window.clearTimeout(menuMotionTimeoutRef.current);
-            menuMotionTimeoutRef.current = null;
-            setMenuMotionEnabled(false);
-          }}
-        >
-          <div className="mobile-menu-header">
-            <Link
-              className="mobile-menu-home"
-              href="/"
-              aria-label="الصفحة الرئيسية"
-              onClick={closeMenu}
-            >
-              <House size={23} />
-            </Link>
-            <strong>تصفح المتجر</strong>
-            <button
-              ref={menuCloseButtonRef}
-              className="mobile-menu-close"
-              type="button"
-              onClick={closeMenu}
-              aria-label="إغلاق القائمة"
-            >
-              <X size={23} />
-            </button>
-          </div>
-          <div className="mobile-menu-content">
-            <span className="mobile-menu-section-label">التنقّل</span>
-            {navigation.map((item) => {
-              const Icon = navigationIconMap[item.iconKey];
-              return (
-                <Link className={item.active ? "nav-active" : undefined} href={item.href} key={item.id} onClick={closeMenu}>
-                  <span className="mobile-menu-icon"><Icon size={21} /></span>
-                  <span>{item.label}</span>
-                  {item.showChevron && <ChevronDown className="mobile-menu-chevron" size={17} />}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="mobile-menu-footer">
-            <strong>تسوّق بسهولة</strong>
-            <p>تصفّح منتجاتنا واختر ما يناسبك.</p>
-          </div>
-        </nav>
+        <MobileNavigation
+          isOpen={menuOpen}
+          hasMotion={menuMotionEnabled}
+          navigation={navigation}
+          navigationRef={navigationRef}
+          closeButtonRef={menuCloseButtonRef}
+          onClose={closeMenu}
+          onTransitionEnd={handleNavigationTransitionEnd}
+        />
 
         <div className="header-actions">
           <button ref={searchButtonRef} className={`search-trigger${searchOpen ? " is-active" : ""}`} type="button" onClick={openSearch} aria-label="فتح البحث" aria-expanded={searchOpen} aria-controls="store-search-dialog">
@@ -355,14 +318,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
         </div>
       </div>
 
-      <button
-        className={`mobile-menu-backdrop${menuOpen ? " is-open" : ""}${menuMotionEnabled ? " has-motion" : ""}`}
-        type="button"
-        onClick={closeMenu}
-        aria-label="إغلاق القائمة"
-        aria-hidden={!menuOpen}
-        inert={!menuOpen}
-      />
+      <MobileNavigationBackdrop isOpen={menuOpen} hasMotion={menuMotionEnabled} onClose={closeMenu} />
 
       <StoreSearchDialog
         open={searchOpen}
