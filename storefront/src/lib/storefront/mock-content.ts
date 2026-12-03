@@ -1,7 +1,6 @@
 import type { HomePageData, StorefrontSettings } from "@/lib/storefront/types";
 
 export const demoHomePageContent: Omit<HomePageData, "books"> = {
-  announcement: "تسوّق براحة — الدفع عند الاستلام",
   hero: {
     kicker: "حكايتك القادمة أقرب مما تتخيل",
     titlePrimary: "في رفوف، لكل قارئ",
@@ -112,6 +111,13 @@ export const demoHomePageContent: Omit<HomePageData, "books"> = {
 };
 
 export const demoStorefrontSettings: StorefrontSettings = {
+  announcementBar: {
+    isEnabled: true,
+    messages: [
+      "تسوّق براحة — الدفع عند الاستلام",
+      "اكتشف حكايتك القادمة مع رفوف",
+    ],
+  },
   brand: {
     name: "رفوف",
     wordmark: "ROFOF BOOK",

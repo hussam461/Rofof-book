@@ -77,7 +77,6 @@ export type LiteraryGenreSectionContent = {
 };
 
 export type HomePageData = {
-  announcement: string;
   hero: HomeHeroContent;
   navigation: readonly StoreNavigationLink[];
   categorySection: CategorySectionContent;
@@ -106,7 +105,13 @@ export type FooterContent = {
   tagline: string;
 };
 
+export type AnnouncementBarSettings = {
+  isEnabled: boolean;
+  messages: readonly string[];
+};
+
 export type StorefrontSettings = {
+  announcementBar: AnnouncementBarSettings;
   brand: BrandIdentity;
   footer: FooterContent;
 };

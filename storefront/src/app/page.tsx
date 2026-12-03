@@ -3,8 +3,7 @@ import { ArrowLeft, Sparkles } from "lucide-react";
 import { BookShelf } from "@/components/book-shelf";
 import { CategoriesCarousel } from "@/components/categories-carousel";
 import { CategoryCard } from "@/components/category-card";
-import { SiteFooter } from "@/components/site-footer";
-import { StoreHeader } from "@/components/store-header";
+import { StorefrontShell } from "@/components/storefront-shell";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
 import type { LiteraryGenreSectionContent, StoreBook } from "@/lib/storefront/types";
 
@@ -39,12 +38,11 @@ export default async function Home() {
   const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
 
   return (
-    <div className="storefront">
-      <div className="store-topbar">
-        <div className="announcement"><Sparkles size={14} aria-hidden="true" /><span>{homePage.announcement}</span></div>
-        <StoreHeader brand={settings.brand} books={homePage.books} navigation={homePage.navigation} />
-      </div>
-
+    <StorefrontShell
+      settings={settings}
+      books={homePage.books}
+      navigation={homePage.navigation}
+    >
       <main>
         <section className="home-banner" aria-labelledby="banner-title">
           <div className="home-banner-art" role="img" aria-label={homePage.hero.imageAlt}>
@@ -65,8 +63,6 @@ export default async function Home() {
           <BookShelf key={section.id} {...section} books={resolveShelfBooks(bookIds, booksById)} />
         ))}
       </main>
-
-      <SiteFooter settings={settings} />
-    </div>
+    </StorefrontShell>
   );
 }

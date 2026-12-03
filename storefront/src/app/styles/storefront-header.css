@@ -1,18 +1,73 @@
 /* Header, navigation, home banner, and store popovers. */
 .announcement {
+  position: relative;
+  display: block;
   min-height: 32px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 9px;
-  padding-inline: 12px;
+  overflow: hidden;
   background: #123c2f;
   color: #f9f3e5;
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: .01em;
 }
-.announcement svg {
+.announcement-marquee {
+  position: relative;
+  width: 100%;
+  min-height: 32px;
+  overflow: hidden;
+}
+.announcement-slides {
+  position: relative;
+  width: 100%;
+  min-height: 32px;
+}
+.announcement-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding-inline: 16px;
+  direction: rtl;
+  text-align: center;
+  white-space: nowrap;
+}
+.announcement-slides--transitioning .announcement-slide {
+  transition: transform .62s cubic-bezier(.22,.61,.36,1);
+}
+.announcement-slide[data-position="active"] {
+  transform: translateX(0);
+}
+.announcement-slide[data-position="incoming"] {
+  transform: translateX(100%);
+}
+.announcement-slide[data-position="previous"] {
+  transform: translateX(-100%);
+}
+.announcement-slide[data-position="hidden"] {
+  visibility: hidden;
+  transform: translateX(100%);
+  transition: none;
+}
+.announcement-slide > span {
+  max-width: calc(100% - 40px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.announcement-slide svg {
+  flex: 0 0 auto;
   color: #d7b868;
+}
+@media (prefers-reduced-motion: reduce) {
+  .announcement-slide[data-position="incoming"],
+  .announcement-slide[data-position="previous"],
+  .announcement-slide[data-position="hidden"] {
+    visibility: hidden;
+    transition: none;
+  }
 }
 .site-header {
   background: var(--store-surface);
@@ -444,11 +499,13 @@
 @media (max-width: 600px) {
   .announcement {
     min-height: 29px;
-    font-size: 9px;
+    font-size: 10px;
     text-align: center;
   }
-  .announcement svg:last-child {
-    flex: 0 0 auto;
+  .announcement-marquee,
+  .announcement-slides,
+  .announcement-slide {
+    min-height: 29px;
   }
   .header-main {
     height: auto;

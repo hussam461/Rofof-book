@@ -2,10 +2,9 @@ import "../styles/checkout.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowLeft, LockKeyhole } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout-form";
-import { SiteFooter } from "@/components/site-footer";
-import { StoreHeader } from "@/components/store-header";
+import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
 
@@ -26,12 +25,13 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (
-    <div className="storefront checkout-storefront">
-      <div className="store-topbar">
-        <div className="announcement"><LockKeyhole size={14} aria-hidden="true" /><span>بياناتك لا تُرسل في هذه النسخة التجريبية</span></div>
-        <StoreHeader brand={settings.brand} books={homePage.books} navigation={navigation} />
-      </div>
-
+    <StorefrontShell
+      className="checkout-storefront"
+      settings={settings}
+      books={homePage.books}
+      navigation={navigation}
+      showAnnouncementBar={false}
+    >
       <main className="checkout-main">
         <div className="checkout-shell">
           <nav className="checkout-breadcrumb" aria-label="مسار الصفحة">
@@ -44,9 +44,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
           </Suspense>
         </div>
       </main>
-
-      <SiteFooter settings={settings} />
-    </div>
+    </StorefrontShell>
   );
 }
 

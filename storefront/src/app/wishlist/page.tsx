@@ -1,10 +1,9 @@
 import "../styles/collection-page.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, Sparkles } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { WishlistBookList } from "@/components/wishlist-book-list";
-import { SiteFooter } from "@/components/site-footer";
-import { StoreHeader } from "@/components/store-header";
+import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
 
@@ -21,15 +20,12 @@ export default async function WishlistPage() {
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (
-    <div className="storefront collection-storefront wishlist-storefront">
-      <div className="store-topbar">
-        <div className="announcement">
-          <Sparkles size={14} aria-hidden="true" />
-          <span>{homePage.announcement}</span>
-        </div>
-        <StoreHeader brand={settings.brand} books={homePage.books} navigation={navigation} />
-      </div>
-
+    <StorefrontShell
+      className="collection-storefront wishlist-storefront"
+      settings={settings}
+      books={homePage.books}
+      navigation={navigation}
+    >
       <main className="collection-main wishlist-main">
         <div className="shell collection-shell">
           <nav className="collection-breadcrumb" aria-label="مسار التنقل">
@@ -41,8 +37,6 @@ export default async function WishlistPage() {
           <WishlistBookList books={homePage.books} />
         </div>
       </main>
-
-      <SiteFooter settings={settings} />
-    </div>
+    </StorefrontShell>
   );
 }

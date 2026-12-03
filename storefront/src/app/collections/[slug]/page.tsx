@@ -1,12 +1,11 @@
 import "../../styles/collection-page.css";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronLeft, Sparkles } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CollectionBookList } from "@/components/collection-book-list";
-import { SiteFooter } from "@/components/site-footer";
-import { StoreHeader } from "@/components/store-header";
+import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreCollection, getStoreCollections } from "@/lib/storefront/collections";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
@@ -55,12 +54,12 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (
-    <div className="storefront collection-storefront">
-      <div className="store-topbar">
-        <div className="announcement"><Sparkles size={14} aria-hidden="true" /><span>{homePage.announcement}</span></div>
-        <StoreHeader brand={settings.brand} books={homePage.books} navigation={navigation} />
-      </div>
-
+    <StorefrontShell
+      className="collection-storefront"
+      settings={settings}
+      books={homePage.books}
+      navigation={navigation}
+    >
       <main className="collection-main">
         <div className="shell collection-shell">
           <Suspense fallback={<CollectionLoading />}>
@@ -68,9 +67,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           </Suspense>
         </div>
       </main>
-
-      <SiteFooter settings={settings} />
-    </div>
+    </StorefrontShell>
   );
 }
 

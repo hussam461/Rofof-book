@@ -4,13 +4,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Sparkles } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { BookDetailDescription } from "@/components/book-detail-description";
 import { BookDetailActions } from "@/components/book-detail-actions";
 import { BookBadge } from "@/components/book-badge";
 import { BookPrice } from "@/components/book-price";
-import { SiteFooter } from "@/components/site-footer";
-import { StoreHeader } from "@/components/store-header";
+import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreCollections } from "@/lib/storefront/collections";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
@@ -55,15 +54,12 @@ export default async function BookDetailsPage({ params }: BookDetailsPageProps) 
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (
-    <div className="storefront book-detail-storefront">
-      <div className="store-topbar">
-        <div className="announcement">
-          <Sparkles size={14} aria-hidden="true" />
-          <span>{homePage.announcement}</span>
-        </div>
-        <StoreHeader brand={settings.brand} books={homePage.books} navigation={navigation} />
-      </div>
-
+    <StorefrontShell
+      className="book-detail-storefront"
+      settings={settings}
+      books={homePage.books}
+      navigation={navigation}
+    >
       <main className="book-detail-main">
         <div className="shell book-detail-shell">
           <Suspense fallback={<BookDetailsLoading />}>
@@ -71,9 +67,7 @@ export default async function BookDetailsPage({ params }: BookDetailsPageProps) 
           </Suspense>
         </div>
       </main>
-
-      <SiteFooter settings={settings} />
-    </div>
+    </StorefrontShell>
   );
 }
 
