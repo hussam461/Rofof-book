@@ -15,6 +15,20 @@ type CartDrawerProps = {
   onClose: () => void;
 };
 
+const cartDrawerOverlayClasses = (open: boolean) => [
+  "fixed inset-0 z-[210]",
+  open
+    ? "visible pointer-events-auto opacity-100 [transition:opacity_.55s_ease,visibility_0s]"
+    : "invisible pointer-events-none opacity-0 [transition:opacity_.55s_ease,visibility_0s_linear_.55s]",
+  "[@media(prefers-reduced-motion:reduce)]:transition-none",
+].join(" ");
+
+const cartDrawerClasses = (open: boolean) => [
+  "absolute [inset-block:0] left-0 right-auto flex w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden bg-[#fffdf8] shadow-[18px_0_50px_#101a1430]",
+  open ? "[transform:translateX(0)]" : "[transform:translateX(-105%)]",
+  "[transition:transform_.55s_cubic-bezier(.22,1,.36,1)] [@media(prefers-reduced-motion:reduce)]:transition-none",
+].join(" ");
+
 export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerProps) {
   const { cart, addToCart, updateQuantity } = useStore();
   const productsById = new Map(products.map((product) => [product.id, product] as const));
@@ -25,9 +39,9 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
   const count = cart.reduce((total, line) => total + line.quantity, 0);
   const total = cart.reduce((sum, line) => sum + (productsById.get(line.productId)?.price ?? 0) * line.quantity, 0);
   return (
-    <div className={`cart-drawer-overlay${open ? " is-open" : ""}`} aria-hidden={!open} inert={!open}>
-      <button className="cart-drawer-backdrop" type="button" onClick={onClose} aria-label="إغلاق سلة التسوق" />
-      <aside id="cart-drawer" ref={dialogRef} className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" aria-describedby="cart-drawer-summary">
+    <div className={cartDrawerOverlayClasses(open)} aria-hidden={!open} inert={!open}>
+      <button className="absolute inset-0 h-full w-full cursor-default border-0 bg-[#111712b8]" type="button" onClick={onClose} aria-label="إغلاق سلة التسوق" />
+      <aside id="cart-drawer" ref={dialogRef} className={cartDrawerClasses(open)} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" aria-describedby="cart-drawer-summary">
         <header className="cart-drawer-heading">
           <button className="cart-drawer-close" type="button" onClick={onClose} aria-label="إغلاق السلة"><X size={22} /></button>
           <div>

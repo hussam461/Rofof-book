@@ -1,9 +1,4 @@
-/* Cart drawer: shares the search overlay's quiet backdrop and eased slide-in. */
-.cart-drawer-overlay { position: fixed; z-index: 210; inset: 0; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .55s ease, visibility 0s linear .55s; }
-.cart-drawer-overlay.is-open { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .55s ease, visibility 0s; }
-.cart-drawer-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111712b8; cursor: default; }
-.cart-drawer { position: absolute; inset-block: 0; left: 0; right: auto; display: flex; width: min(400px, calc(100vw - 32px)); flex-direction: column; overflow: hidden; background: #fffdf8; box-shadow: 18px 0 50px #101a1430; transform: translateX(-105%); transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
-.cart-drawer-overlay.is-open .cart-drawer { transform: translateX(0); }
+/* Cart drawer content and item presentation. */
 .cart-drawer-heading { display: grid; min-height: 88px; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 12px; padding: 0 22px; border-bottom: 1px solid #e9e5dd; }
 .cart-drawer-close, .cart-drawer-heading-icon { display: grid; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 50%; background: #f2f4ef; color: #365340; }
 .cart-drawer-close { cursor: pointer; }
@@ -46,7 +41,4 @@
   .cart-drawer-item { grid-template-columns: 64px minmax(0,1fr) 32px; gap: 11px; }
   .cart-drawer-cover { width: 64px; height: 90px; }
   .cart-drawer-footer { padding-inline: 17px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cart-drawer-overlay, .cart-drawer { transition: none; }
 }
