@@ -78,13 +78,13 @@ export function CollectionColumnControls({
   onColumnsChange: (columns: number) => void;
 }) {
   return (
-    <div className="collection-column-controls" role="group" aria-label={`تخطيط شبكة ${itemLabel}`}>
+    <div className="collection-column-controls flex items-center gap-1 [direction:ltr]" role="group" aria-label={`تخطيط شبكة ${itemLabel}`}>
       {Array.from({ length: maxColumns - minColumns + 1 }, (_, index) => maxColumns - index).map((count) => (
         <button
           key={count}
           type="button"
           data-columns={count}
-          className={columns === count ? "is-selected" : undefined}
+          className="grid size-11 cursor-pointer place-items-center rounded-lg border border-transparent bg-transparent font-sans text-base font-normal text-collection-control transition-colors duration-[160ms] hover:border-collection-control-active-border hover:bg-secondary hover:text-collection-control-active aria-pressed:border-collection-control-active-border aria-pressed:bg-secondary aria-pressed:text-collection-control-active focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-collection-control-focus motion-reduce:transition-none"
           onClick={() => onColumnsChange(count)}
           aria-label={`عرض ${itemLabel} في ${getColumnLabel(count)}`}
           aria-pressed={columns === count}

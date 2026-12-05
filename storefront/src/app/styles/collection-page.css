@@ -108,87 +108,6 @@
   line-height: 1.9;
 }
 
-.collection-toolbar {
-  display: flex;
-  min-height: 62px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 20px;
-  padding-block: 10px;
-  border-top: 1px solid #e9e8df;
-  border-bottom: 1px solid #e9e8df;
-}
-
-.collection-result-count {
-  margin: 0;
-  color: #6d7b71;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.collection-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-}
-
-.collection-column-controls {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  direction: ltr;
-}
-
-.collection-column-controls button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: #596d60;
-  font: inherit;
-  cursor: pointer;
-  transition: border-color .16s ease, background-color .16s ease, color .16s ease;
-}
-
-.collection-column-controls button:hover,
-.collection-column-controls button.is-selected {
-  border-color: #d9e3da;
-  background: #edf3ef;
-  color: #28543d;
-}
-
-.collection-column-controls button:focus-visible {
-  outline: 3px solid #c49a4f;
-  outline-offset: 2px;
-}
-
-.collection-sort {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #68776d;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.collection-sort select {
-  min-width: 170px;
-  min-height: 42px;
-  padding: 7px 11px;
-  border: 1px solid #dedfd8;
-  border-radius: 8px;
-  background: #fff;
-  color: #283f32;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
 .books-grid.collection-books-grid {
   --collection-min-columns: 2;
   --collection-max-columns: 6;
@@ -424,11 +343,6 @@
   .collection-column-controls button[data-columns="4"] {
     display: none;
   }
-
-  .collection-toolbar-actions {
-    gap: 12px;
-  }
-
 }
 
 @media (max-width: 600px) {
@@ -462,40 +376,6 @@
     font-size: 12px;
   }
 
-  .collection-toolbar {
-    min-height: 0;
-    align-items: flex-start;
-    flex-direction: column-reverse;
-    gap: 9px;
-    margin-bottom: 16px;
-    padding-block: 11px;
-  }
-
-  .collection-toolbar-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .collection-column-controls button {
-    width: 44px;
-    height: 44px;
-  }
-
-  .collection-sort {
-    gap: 6px;
-    font-size: 11px;
-  }
-
-  .collection-sort select {
-    min-width: 150px;
-    min-height: 40px;
-    font-size: 11px;
-  }
-
-  .collection-result-count {
-    font-size: 11px;
-  }
-
   .books-grid.collection-books-grid {
     --collection-min-columns: 1;
     --collection-max-columns: 2;
@@ -505,7 +385,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .collection-breadcrumb a,
-  .collection-column-controls button,
   .wishlist-empty-action {
     transition: none;
   }

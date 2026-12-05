@@ -43,11 +43,11 @@ export function CollectionProductList({
 
   return (
     <>
-      <div className="collection-toolbar">
-        <p className="collection-result-count" aria-live="polite">
+      <div className="mb-5 flex min-h-[62px] items-center justify-between gap-5 border-y border-collection-toolbar-border py-[10px] max-[600px]:mb-4 max-[600px]:min-h-0 max-[600px]:flex-col-reverse max-[600px]:items-start max-[600px]:gap-[9px] max-[600px]:py-[11px]">
+        <p className="m-0 whitespace-nowrap text-xs font-bold text-collection-result max-[600px]:text-[11px]" aria-live="polite">
           {products.length} {products.length === 1 ? itemLabel.singular : itemLabel.plural}
         </p>
-        <div className="collection-toolbar-actions">
+        <div className="flex items-center gap-[22px] max-[900px]:gap-3 max-[600px]:w-full max-[600px]:justify-between">
           <CollectionColumnControls
             columns={columns ?? maxColumns}
             minColumns={minColumns}

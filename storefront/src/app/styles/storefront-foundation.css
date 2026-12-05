@@ -35,6 +35,15 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-collection-toolbar-border: var(--collection-toolbar-border);
+  --color-collection-result: var(--collection-result);
+  --color-collection-control: var(--collection-control);
+  --color-collection-control-active-border: var(--collection-control-active-border);
+  --color-collection-control-active: var(--collection-control-active);
+  --color-collection-sort-label: var(--collection-sort-label);
+  --color-collection-sort-border: var(--collection-sort-border);
+  --color-collection-sort-foreground: var(--collection-sort-foreground);
+  --color-collection-control-focus: var(--collection-control-focus);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -80,6 +89,15 @@
   --sidebar-accent-foreground: #365340;
   --sidebar-border: #e3e9e5;
   --sidebar-ring: var(--store-brand);
+  --collection-toolbar-border: #e9e8df;
+  --collection-result: #6d7b71;
+  --collection-control: #596d60;
+  --collection-control-active-border: #d9e3da;
+  --collection-control-active: #28543d;
+  --collection-sort-label: #68776d;
+  --collection-sort-border: #dedfd8;
+  --collection-sort-foreground: #283f32;
+  --collection-control-focus: #c49a4f;
 }
 
 @layer base {
