@@ -7,7 +7,7 @@
 - The administrator must be able to control badges per product, including whether a badge is shown and the label displayed.
 - Badges must not be applied globally or automatically to every product. A product without an explicitly enabled badge must show no badge.
 - The administrator may select an appropriate label, such as “New”, “Bestseller”, or a promotional label, and hide or change it later.
-- Badge labels should remain concise enough to fit clearly on product cards and book detail pages.
+- Badge labels should remain concise enough to fit clearly on product cards and product detail pages.
 
 ## Out-of-stock behavior
 
@@ -15,4 +15,4 @@
 
 ## Current implementation boundary
 
-The current `StoreBook` type has a nullable `badge` field (`string | null`) and a nullable `compareAtPrice` field, but no inventory availability field or admin controls. The storefront can display a non-empty demo badge value; a null or blank value produces no badge. These data fields do not constitute an implemented admin feature or inventory workflow.
+The catalog currently uses `StoreProduct` for both books and series. It has a nullable `badge` field (`string | null`) and a nullable `compareAtPrice` field, but no inventory availability field or admin controls. The storefront can display a non-empty demo badge value; a null or blank value produces no badge. These data fields do not constitute an implemented admin feature or inventory workflow.
