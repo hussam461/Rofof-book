@@ -47,6 +47,9 @@
   --color-product-badge-border: var(--product-badge-border);
   --color-product-badge-background: var(--product-badge-background);
   --color-product-badge-foreground: var(--product-badge-foreground);
+  --color-product-price-current: var(--product-price-current);
+  --color-product-price-previous: var(--product-price-previous);
+  --color-detail-price-previous: var(--detail-price-previous);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -104,6 +107,9 @@
   --product-badge-border: #e7d9b8;
   --product-badge-background: #f7efde;
   --product-badge-foreground: #725825;
+  --product-price-current: #159b3b;
+  --product-price-previous: #a7b0aa;
+  --detail-price-previous: #858e87;
 }
 
 @layer base {

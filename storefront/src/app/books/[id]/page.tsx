@@ -132,7 +132,7 @@ async function BookDetailsContent({
         <div className="book-detail-copy">
           <BookBadge label={book.badge} variant="details" />
           <h1 id="book-detail-title">{book.title}</h1>
-          <BookPrice className="book-detail-price" price={book.price} compareAtPrice={book.compareAtPrice} />
+          <BookPrice className="book-detail-price" price={book.price} compareAtPrice={book.compareAtPrice} variant="detail" />
 
           {book.author && (
             <p className="book-detail-author">

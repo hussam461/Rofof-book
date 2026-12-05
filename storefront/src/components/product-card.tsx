@@ -47,7 +47,7 @@ export function ProductCard({ product, layout = "grid", favoriteAction = "favori
           {isListLayout && <ProductActions productId={product.id} title={product.title} mode={favoriteAction} />}
         </div>
         {isListLayout && product.author && <p className="book-author">{product.author}</p>}
-        <BookPrice className="price-row" price={product.price} compareAtPrice={product.compareAtPrice} />
+        <BookPrice className="price-row" price={product.price} compareAtPrice={product.compareAtPrice} variant="catalog" />
         <ProductCartButton productId={product.id} title={product.title} />
       </div>
     </article>

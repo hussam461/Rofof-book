@@ -123,20 +123,6 @@
   text-align: right;
 }
 
-.book-detail-price .book-price-current {
-  margin: 0;
-  color: inherit;
-  font-size: inherit;
-  font-weight: 750;
-}
-
-.book-detail-price .book-price-previous {
-  color: #858e87;
-  font-size: 0.62em;
-  font-weight: 450;
-  white-space: nowrap;
-}
-
 .book-detail-author {
   margin: 22px 0 0;
   color: #252525;

@@ -168,18 +168,6 @@
   direction: ltr;
 }
 
-.price-row strong {
-  color: #159b3b;
-  font-size: 16px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.price-row del {
-  color: #a7b0aa;
-  font-size: 10px;
-}
-
 @media (min-width: 1200px) and (max-width: 1530px) {
   .books-grid {
     gap: 32px clamp(22px, 2.3vw, 36px);
@@ -254,13 +242,5 @@
 
   .book-title-row h3 {
     font-size: 11px;
-  }
-
-  .price-row strong {
-    font-size: 13px;
-  }
-
-  .price-row del {
-    font-size: 9px;
   }
 }
