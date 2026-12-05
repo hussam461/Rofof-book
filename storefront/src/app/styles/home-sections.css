@@ -77,22 +77,6 @@
 .shelf-carousel-controls {
   gap: 7px;
 }
-.shelf-carousel-controls button {
-  width: 36px;
-  height: 36px;
-  border-color: #ddcfad;
-  background: #fffaf0;
-  color: #28543d;
-}
-.shelf-carousel-controls button:hover:not(:disabled) {
-  border-color: var(--store-brand);
-  background: var(--store-brand);
-  color: #fff;
-}
-.shelf-carousel-controls button:disabled {
-  cursor: not-allowed;
-  opacity: .42;
-}
 .shelf-carousel-viewport:focus-visible {
   outline: 3px solid #c49a4f;
   outline-offset: 4px;
@@ -138,10 +122,6 @@
   }
   .shelf-carousel-controls {
     gap: 5px;
-  }
-  .shelf-carousel-controls button {
-    width: 32px;
-    height: 32px;
   }
   .shelf-heading-actions .text-link {
     padding-top: 0;

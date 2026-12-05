@@ -50,6 +50,9 @@
   --color-product-price-current: var(--product-price-current);
   --color-product-price-previous: var(--product-price-previous);
   --color-detail-price-previous: var(--detail-price-previous);
+  --color-carousel-control-border: var(--carousel-control-border);
+  --color-carousel-control-background: var(--carousel-control-background);
+  --color-carousel-control-foreground: var(--carousel-control-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -110,6 +113,9 @@
   --product-price-current: #159b3b;
   --product-price-previous: #a7b0aa;
   --detail-price-previous: #858e87;
+  --carousel-control-border: #ddcfad;
+  --carousel-control-background: #fffaf0;
+  --carousel-control-foreground: #28543d;
 }
 
 @layer base {
@@ -242,24 +248,6 @@
   align-items: center;
   gap: 8px;
 }
-.carousel-controls button {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid #dfe7e2;
-  border-radius: 50%;
-  background: var(--store-surface);
-  color: #45614d;
-  cursor: pointer;
-  transition: color .18s ease, background .18s ease, border-color .18s ease;
-}
-.carousel-controls button:hover {
-  border-color: var(--store-brand);
-  background: var(--store-brand);
-  color: #fff;
-}
-
 @media (max-width: 900px) {
   .shell {
     width: min(100% - 40px, 760px);
@@ -299,10 +287,6 @@
   }
   .carousel-controls {
     gap: 5px;
-  }
-  .carousel-controls button {
-    width: 30px;
-    height: 30px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpenText } from "lucide-react";
+import { BookOpenText } from "lucide-react";
+import { CarouselControlButton } from "@/components/carousel-control-button";
 import { CategoryCard } from "@/components/category-card";
 import type { CategorySectionContent } from "@/lib/storefront/types";
 
 const pageSize = 12;
+const categoryControlsClasses = "flex items-center gap-[7px] [direction:ltr] max-[600px]:gap-[5px]";
 
 type CategoriesCarouselProps = {
   section: CategorySectionContent;
@@ -29,13 +31,19 @@ export function CategoriesCarousel({ section }: CategoriesCarouselProps) {
       <div>
         <div className="category-toolbar">
           {pageCount > 1 ? (
-            <div className="carousel-controls category-controls" aria-label="التنقل بين صفحات الأقسام">
-              <button type="button" onClick={() => setPage((current) => Math.min(Math.min(current, lastPage) + 1, lastPage))} aria-label="التصنيفات التالية" disabled={activePage === lastPage}>
-                <ArrowLeft size={17} />
-              </button>
-              <button type="button" onClick={() => setPage((current) => Math.max(Math.min(current, lastPage) - 1, 0))} aria-label="التصنيفات السابقة" disabled={activePage === 0}>
-                <ArrowRight size={17} />
-              </button>
+            <div className={categoryControlsClasses} aria-label="التنقل بين صفحات الأقسام">
+              <CarouselControlButton
+                direction="next"
+                ariaLabel="التصنيفات التالية"
+                disabled={activePage === lastPage}
+                onClick={() => setPage((current) => Math.min(Math.min(current, lastPage) + 1, lastPage))}
+              />
+              <CarouselControlButton
+                direction="previous"
+                ariaLabel="التصنيفات السابقة"
+                disabled={activePage === 0}
+                onClick={() => setPage((current) => Math.max(Math.min(current, lastPage) - 1, 0))}
+              />
             </div>
           ) : <span />}
         </div>

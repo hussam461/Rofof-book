@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type UIEvent } from "react";
+import { CarouselControlButton } from "@/components/carousel-control-button";
 import { ProductCard, type ProductCardItem } from "@/components/product-card";
 
 type BookShelfProps = {
@@ -109,12 +109,18 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
           </div>
           <div className="shelf-heading-actions">
             <div className="carousel-controls shelf-carousel-controls" aria-label={`التنقل بين كتب ${title}`}>
-              <button type="button" onClick={() => scrollToPage(Math.min(activePage + 1, lastPage))} aria-label={`التالي: ${title}`} disabled={activePage >= lastPage}>
-                <ArrowLeft size={17} />
-              </button>
-              <button type="button" onClick={() => scrollToPage(Math.max(activePage - 1, 0))} aria-label={`السابق: ${title}`} disabled={activePage === 0}>
-                <ArrowRight size={17} />
-              </button>
+              <CarouselControlButton
+                direction="next"
+                ariaLabel={`التالي: ${title}`}
+                disabled={activePage >= lastPage}
+                onClick={() => scrollToPage(Math.min(activePage + 1, lastPage))}
+              />
+              <CarouselControlButton
+                direction="previous"
+                ariaLabel={`السابق: ${title}`}
+                disabled={activePage === 0}
+                onClick={() => scrollToPage(Math.max(activePage - 1, 0))}
+              />
             </div>
             <Link className="text-link" href={`/collections/${id}`}>عرض الكل</Link>
           </div>
