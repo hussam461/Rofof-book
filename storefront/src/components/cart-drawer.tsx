@@ -35,6 +35,33 @@ const cartDrawerHeadingClasses = [
 ].join(" ");
 const cartDrawerHeaderActionClasses = "grid size-10 place-items-center rounded-full border-0 bg-[#f2f4ef]";
 
+const cartDrawerStyles = {
+  itemList: "m-0 flex-1 list-none overflow-y-auto overscroll-contain px-[22px] py-[10px] max-[600px]:px-4",
+  item: "grid grid-cols-[72px_minmax(0,1fr)_34px] items-center gap-[14px] border-b border-[#eee9df] py-[17px] max-[600px]:grid-cols-[64px_minmax(0,1fr)_32px] max-[600px]:gap-[11px]",
+  cover: "relative grid h-[100px] w-[72px] place-items-center overflow-hidden rounded-[4px] shadow-[2px_5px_14px_#1e2b211f] max-[600px]:h-[90px] max-[600px]:w-16",
+  coverFallback: "p-2 text-center text-[13px] leading-[1.7]",
+  itemInfo: "flex min-w-0 flex-col items-start gap-[6px]",
+  itemTitle: "text-[13px] leading-[1.6] text-[#263a2e]",
+  itemAuthor: "text-[11px] text-[#7c877e]",
+  itemPrice: "text-[13px] text-[var(--store-brand)]",
+  quantity: "mt-1 inline-flex h-8 items-center gap-[13px] rounded-md border border-[#e5e7df] px-[7px] text-[#334a3a]",
+  quantityButton: "grid size-7 cursor-pointer place-items-center rounded border-0 bg-transparent text-inherit hover:bg-secondary",
+  quantityValue: "min-w-3 text-center text-xs font-bold",
+  removeButton: "grid size-[34px] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[#9b7169] hover:bg-[#f8ece8] hover:text-[#a3443d]",
+  footer: "border-t border-[#e9e5dd] bg-[#fffdf8] px-6 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] max-[600px]:px-[17px]",
+  total: "flex items-center justify-between text-[15px] font-[750] text-[#283e32]",
+  totalValue: "text-[17px] text-[var(--store-brand)]",
+  footerNote: "mt-2 mb-4 text-[11px] text-[#7c877e]",
+  actionButton: "flex min-h-[46px] cursor-pointer items-center justify-center gap-[9px] rounded-md border-0 font-sans text-[13px] font-[750]",
+  checkoutButton: "w-full bg-primary text-primary-foreground disabled:cursor-not-allowed disabled:bg-[#aab8ad]",
+  continueButton: "mt-[9px] w-full border border-[#e5e7df] bg-transparent text-[#52675a]",
+  emptyState: "flex flex-1 flex-col items-center justify-center p-8 text-center",
+  emptyIcon: "grid size-[66px] place-items-center rounded-full bg-secondary text-primary",
+  emptyTitle: "mt-5 text-[17px] text-[#293d31]",
+  emptyDescription: "mt-2 mb-5 max-w-[270px] text-xs leading-[1.8] text-[#78837a]",
+  emptyButton: "min-w-[190px] w-auto px-[18px] bg-primary text-primary-foreground",
+} as const;
+
 export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerProps) {
   const { cart, addToCart, updateQuantity } = useStore();
   const productsById = new Map(products.map((product) => [product.id, product] as const));
@@ -57,39 +84,39 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
           <span className={`${cartDrawerHeaderActionClasses} justify-self-end text-[var(--store-brand)]`}><ShoppingCart size={20} /></span>
         </header>
         {cart.length === 0 ? (
-          <div className="cart-drawer-empty">
-            <span><BookOpen size={29} /></span>
-            <strong>سلتك فارغة حالياً</strong>
-            <p>أضف كتاباً أو حزمة تعجبك، وستجدها هنا جاهزة للطلب.</p>
-            <button type="button" onClick={onClose}>متابعة تصفح الكتب</button>
+          <div className={cartDrawerStyles.emptyState}>
+            <span className={cartDrawerStyles.emptyIcon}><BookOpen size={29} /></span>
+            <strong className={cartDrawerStyles.emptyTitle}>سلتك فارغة حالياً</strong>
+            <p className={cartDrawerStyles.emptyDescription}>أضف كتاباً أو حزمة تعجبك، وستجدها هنا جاهزة للطلب.</p>
+            <button className={`${cartDrawerStyles.actionButton} ${cartDrawerStyles.emptyButton}`} type="button" onClick={onClose}>متابعة تصفح الكتب</button>
           </div>
         ) : (
           <>
-            <ul className="cart-drawer-items">
+            <ul className={cartDrawerStyles.itemList}>
               {items.map(({ product, quantity }) => (
-                <li className="cart-drawer-item" key={product.id}>
-                  <div className={`cart-drawer-cover ${product.cover}`}>
-                    {product.coverImage ? <Image src={product.coverImage} alt={`غلاف ${product.title}`} fill sizes="84px" /> : <strong>{product.mark ?? product.title}</strong>}
+                <li className={cartDrawerStyles.item} key={product.id}>
+                  <div className={`${cartDrawerStyles.cover} ${product.cover}`}>
+                    {product.coverImage ? <Image className="object-cover" src={product.coverImage} alt={`غلاف ${product.title}`} fill sizes="84px" /> : <strong className={cartDrawerStyles.coverFallback}>{product.mark ?? product.title}</strong>}
                   </div>
-                  <div className="cart-drawer-item-info">
-                    <strong>{product.title}</strong>
-                    {product.author && <span>{product.author}</span>}
-                    <b>{formatPrice(product.price)}</b>
-                    <div className="cart-drawer-quantity" aria-label={`الكمية ${quantity}`}>
-                      <button type="button" onClick={() => updateQuantity(product.id, quantity - 1)} aria-label={`تقليل كمية ${product.title}`}><Minus size={14} /></button>
-                      <span>{quantity}</span>
-                      <button type="button" onClick={() => addToCart(product.id)} aria-label={`زيادة كمية ${product.title}`}><Plus size={14} /></button>
+                  <div className={cartDrawerStyles.itemInfo}>
+                    <strong className={cartDrawerStyles.itemTitle}>{product.title}</strong>
+                    {product.author && <span className={cartDrawerStyles.itemAuthor}>{product.author}</span>}
+                    <b className={cartDrawerStyles.itemPrice}>{formatPrice(product.price)}</b>
+                    <div className={cartDrawerStyles.quantity} aria-label={`الكمية ${quantity}`}>
+                      <button className={cartDrawerStyles.quantityButton} type="button" onClick={() => updateQuantity(product.id, quantity - 1)} aria-label={`تقليل كمية ${product.title}`}><Minus size={14} /></button>
+                      <span className={cartDrawerStyles.quantityValue}>{quantity}</span>
+                      <button className={cartDrawerStyles.quantityButton} type="button" onClick={() => addToCart(product.id)} aria-label={`زيادة كمية ${product.title}`}><Plus size={14} /></button>
                     </div>
                   </div>
-                  <button className="cart-drawer-remove" type="button" onClick={() => updateQuantity(product.id, 0)} aria-label={`حذف ${product.title} من السلة`}><Trash2 size={17} /></button>
+                  <button className={cartDrawerStyles.removeButton} type="button" onClick={() => updateQuantity(product.id, 0)} aria-label={`حذف ${product.title} من السلة`}><Trash2 size={17} /></button>
                 </li>
               ))}
             </ul>
-            <footer className="cart-drawer-footer">
-              <div className="cart-drawer-total"><span>الإجمالي</span><strong>{formatPrice(total)}</strong></div>
-              <p>رسوم التوصيل تُحسب عند إتمام الطلب.</p>
-              <Link className="cart-drawer-checkout" href="/checkout" onClick={onClose}>إتمام الطلب <ArrowLeft size={17} /></Link>
-              <button type="button" className="cart-drawer-continue" onClick={onClose}>متابعة التسوق</button>
+            <footer className={cartDrawerStyles.footer}>
+              <div className={cartDrawerStyles.total}><span>الإجمالي</span><strong className={cartDrawerStyles.totalValue}>{formatPrice(total)}</strong></div>
+              <p className={cartDrawerStyles.footerNote}>رسوم التوصيل تُحسب عند إتمام الطلب.</p>
+              <Link className={`${cartDrawerStyles.actionButton} ${cartDrawerStyles.checkoutButton}`} href="/checkout" onClick={onClose}>إتمام الطلب <ArrowLeft size={17} /></Link>
+              <button type="button" className={`${cartDrawerStyles.actionButton} ${cartDrawerStyles.continueButton}`} onClick={onClose}>متابعة التسوق</button>
             </footer>
           </>
         )}
