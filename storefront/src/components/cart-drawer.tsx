@@ -29,6 +29,12 @@ const cartDrawerClasses = (open: boolean) => [
   "[transition:transform_.55s_cubic-bezier(.22,1,.36,1)] [@media(prefers-reduced-motion:reduce)]:transition-none",
 ].join(" ");
 
+const cartDrawerHeadingClasses = [
+  "grid min-h-[88px] grid-cols-[42px_1fr_42px] items-center gap-3 border-b border-[#e9e5dd] px-[22px]",
+  "[@media(max-width:600px)]:min-h-[74px] [@media(max-width:600px)]:px-[14px]",
+].join(" ");
+const cartDrawerHeaderActionClasses = "grid size-10 place-items-center rounded-full border-0 bg-[#f2f4ef]";
+
 export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerProps) {
   const { cart, addToCart, updateQuantity } = useStore();
   const productsById = new Map(products.map((product) => [product.id, product] as const));
@@ -42,13 +48,13 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
     <div className={cartDrawerOverlayClasses(open)} aria-hidden={!open} inert={!open}>
       <button className="absolute inset-0 h-full w-full cursor-default border-0 bg-[#111712b8]" type="button" onClick={onClose} aria-label="إغلاق سلة التسوق" />
       <aside id="cart-drawer" ref={dialogRef} className={cartDrawerClasses(open)} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" aria-describedby="cart-drawer-summary">
-        <header className="cart-drawer-heading">
-          <button className="cart-drawer-close" type="button" onClick={onClose} aria-label="إغلاق السلة"><X size={22} /></button>
-          <div>
-            <h2 id="cart-drawer-title">سلة التسوق</h2>
-            <p id="cart-drawer-summary">{count ? `${count} منتج في سلتك` : "سلتك بانتظار منتج جديد"}</p>
+        <header className={cartDrawerHeadingClasses}>
+          <button className={`${cartDrawerHeaderActionClasses} cursor-pointer text-[#365340] hover:bg-[#e7eee8]`} type="button" onClick={onClose} aria-label="إغلاق السلة"><X size={22} /></button>
+          <div className="text-center">
+            <h2 id="cart-drawer-title" className="m-0 text-[18px] font-[800] text-[#263d30]">سلة التسوق</h2>
+            <p id="cart-drawer-summary" className="mb-0 mt-[5px] text-[11px] text-[#78837a]">{count ? `${count} منتج في سلتك` : "سلتك بانتظار منتج جديد"}</p>
           </div>
-          <span className="cart-drawer-heading-icon"><ShoppingCart size={20} /></span>
+          <span className={`${cartDrawerHeaderActionClasses} justify-self-end text-[var(--store-brand)]`}><ShoppingCart size={20} /></span>
         </header>
         {cart.length === 0 ? (
           <div className="cart-drawer-empty">

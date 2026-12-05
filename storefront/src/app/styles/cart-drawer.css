@@ -1,12 +1,4 @@
-/* Cart drawer content and item presentation. */
-.cart-drawer-heading { display: grid; min-height: 88px; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 12px; padding: 0 22px; border-bottom: 1px solid #e9e5dd; }
-.cart-drawer-close, .cart-drawer-heading-icon { display: grid; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 50%; background: #f2f4ef; color: #365340; }
-.cart-drawer-close { cursor: pointer; }
-.cart-drawer-close:hover { background: #e7eee8; }
-.cart-drawer-heading > div { text-align: center; }
-.cart-drawer-heading h2 { margin: 0; color: #263d30; font-size: 18px; font-weight: 800; }
-.cart-drawer-heading p { margin: 5px 0 0; color: #78837a; font-size: 11px; }
-.cart-drawer-heading-icon { justify-self: end; color: var(--store-brand); }
+/* Cart drawer item and footer presentation. */
 .cart-drawer-items { flex: 1; overflow-y: auto; margin: 0; padding: 10px 22px; list-style: none; overscroll-behavior: contain; }
 .cart-drawer-item { display: grid; grid-template-columns: 72px minmax(0,1fr) 34px; align-items: center; gap: 14px; padding: 17px 0; border-bottom: 1px solid #eee9df; }
 .cart-drawer-cover { position: relative; display: grid; width: 72px; height: 100px; place-items: center; overflow: hidden; border-radius: 4px; box-shadow: 2px 5px 14px #1e2b211f; }
@@ -36,7 +28,6 @@
 .cart-drawer-empty > p { max-width: 270px; margin: 8px 0 20px; color: #78837a; font-size: 12px; line-height: 1.8; }
 .cart-drawer-empty button { width: auto; min-width: 190px; padding-inline: 18px; background: var(--store-brand); color: white; }
 @media (max-width: 600px) {
-  .cart-drawer-heading { min-height: 74px; padding-inline: 14px; }
   .cart-drawer-items { padding-inline: 16px; }
   .cart-drawer-item { grid-template-columns: 64px minmax(0,1fr) 32px; gap: 11px; }
   .cart-drawer-cover { width: 64px; height: 90px; }
