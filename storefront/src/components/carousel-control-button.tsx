@@ -13,7 +13,7 @@ const carouselControlButtonClasses = [
   "bg-carousel-control-background text-carousel-control-foreground",
   "cursor-pointer transition-[color,background-color,border-color] duration-[180ms] ease-[ease]",
   "[&:hover:not(:disabled)]:border-primary [&:hover:not(:disabled)]:bg-primary [&:hover:not(:disabled)]:text-primary-foreground",
-  "disabled:cursor-not-allowed disabled:opacity-[0.42] max-[600px]:size-8",
+  "disabled:cursor-not-allowed disabled:opacity-[0.42] [@media(max-width:600px)]:size-8",
 ].join(" ");
 
 export function CarouselControlButton({

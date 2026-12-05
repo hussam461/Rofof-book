@@ -7,7 +7,14 @@ import { CategoryCard } from "@/components/category-card";
 import type { CategorySectionContent } from "@/lib/storefront/types";
 
 const pageSize = 12;
-const categoryControlsClasses = "flex items-center gap-[7px] [direction:ltr] max-[600px]:gap-[5px]";
+const categoryToolbarClasses = [
+  "flex min-h-[38px] items-center justify-start gap-3 mb-[14px]",
+  "[direction:ltr] [@media(max-width:600px)]:min-h-[36px] [@media(max-width:600px)]:mb-3",
+].join(" ");
+const categoryControlsClasses = [
+  "flex items-center gap-[7px] [direction:ltr]",
+  "[@media(max-width:600px)]:gap-[5px]",
+].join(" ");
 
 type CategoriesCarouselProps = {
   section: CategorySectionContent;
@@ -29,7 +36,7 @@ export function CategoriesCarousel({ section }: CategoriesCarouselProps) {
       </div>
 
       <div>
-        <div className="category-toolbar">
+        <div className={categoryToolbarClasses}>
           {pageCount > 1 ? (
             <div className={categoryControlsClasses} aria-label="التنقل بين صفحات الأقسام">
               <CarouselControlButton
