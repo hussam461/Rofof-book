@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { StoreHeader } from "@/components/store-header";
-import type { StoreBook, StoreNavigationLink, StorefrontSettings } from "@/lib/storefront/types";
+import type { StoreProduct, StoreNavigationLink, StorefrontSettings } from "@/lib/storefront/types";
 
 type StorefrontShellProps = {
-  books: readonly StoreBook[];
+  products: readonly StoreProduct[];
   children: ReactNode;
   className?: string;
   navigation: readonly StoreNavigationLink[];
@@ -14,7 +14,7 @@ type StorefrontShellProps = {
 };
 
 export function StorefrontShell({
-  books,
+  products,
   children,
   className,
   navigation,
@@ -25,7 +25,7 @@ export function StorefrontShell({
     <div className={className ? `storefront ${className}` : "storefront"}>
       <div className="store-topbar">
         {showAnnouncementBar && <AnnouncementBar settings={settings.announcementBar} />}
-        <StoreHeader brand={settings.brand} books={books} navigation={navigation} />
+        <StoreHeader brand={settings.brand} products={products} navigation={navigation} />
       </div>
       {children}
       <SiteFooter settings={settings} />

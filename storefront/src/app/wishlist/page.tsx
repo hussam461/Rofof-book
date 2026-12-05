@@ -2,10 +2,10 @@ import "../styles/collection-page.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { WishlistBookList } from "@/components/wishlist-book-list";
+import { WishlistProductList } from "@/components/wishlist-product-list";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
+import { getStorefrontPageData } from "@/lib/storefront/repository";
 
 export const metadata: Metadata = {
   title: "قائمة الرغبات | رفوف",
@@ -13,17 +13,14 @@ export const metadata: Metadata = {
 };
 
 export default async function WishlistPage() {
-  const [homePage, settings] = await Promise.all([
-    getHomePageData(),
-    getStorefrontSettings(),
-  ]);
+  const { homePage, settings, products } = await getStorefrontPageData();
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (
     <StorefrontShell
       className="collection-storefront wishlist-storefront"
       settings={settings}
-      books={homePage.books}
+      products={products}
       navigation={navigation}
     >
       <main className="collection-main wishlist-main">
@@ -34,7 +31,7 @@ export default async function WishlistPage() {
             <span aria-current="page">قائمة الرغبات</span>
           </nav>
 
-          <WishlistBookList books={homePage.books} />
+          <WishlistProductList products={products} />
         </div>
       </main>
     </StorefrontShell>

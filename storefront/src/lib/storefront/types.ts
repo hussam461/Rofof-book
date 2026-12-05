@@ -1,15 +1,26 @@
-export type StoreBook = {
+type ProductPresentation = {
   id: string;
   title: string;
-  description?: string | null;
+  description: string | null;
   author: string | null;
   price: number;
   compareAtPrice: number | null;
   badge: string | null;
-  collectionIds: readonly string[];
   cover: string;
   mark: string | null;
   coverImage: string | null;
+};
+
+export type StoreBook = Omit<ProductPresentation, "description"> & {
+  description?: string | null;
+  collectionIds: readonly string[];
+};
+
+export type BookSeries = Omit<ProductPresentation, "description"> & { description: string };
+
+export type StoreProduct = ProductPresentation & {
+  productKind: "book" | "series";
+  collectionIds: readonly string[];
 };
 
 export type BrandIdentity = {
@@ -18,7 +29,7 @@ export type BrandIdentity = {
   logoUrl: string | null;
 };
 
-export type NavigationIconKey = "house" | "layout-grid" | "trending-up" | "tag" | "circle-help";
+export type NavigationIconKey = "house" | "layout-grid" | "book-open" | "trending-up" | "tag" | "circle-help";
 
 export type CategoryCardContent = {
   id: string;
@@ -118,5 +129,6 @@ export type StorefrontSettings = {
 
 export interface StorefrontRepository {
   getHomePageData(): Promise<HomePageData>;
+  getBookSeries(): Promise<readonly BookSeries[]>;
   getStorefrontSettings(): Promise<StorefrontSettings>;
 }

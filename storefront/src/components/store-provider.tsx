@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-export type CartLine = { bookId: string; quantity: number };
+export type CartLine = { productId: string; quantity: number };
 type CartUpdater = (cart: CartLine[]) => CartLine[];
 
 const cartStorageKey = "rofof-store-cart-v1";
@@ -15,9 +15,10 @@ function parseStoredCart(value: string): CartLine[] {
 
     return parsed.flatMap((entry): CartLine[] => {
       if (typeof entry !== "object" || entry === null) return [];
-      const line = entry as Partial<CartLine>;
-      return typeof line.bookId === "string" && line.bookId.length > 0 && Number.isInteger(line.quantity) && Number(line.quantity) > 0
-        ? [{ bookId: line.bookId, quantity: Number(line.quantity) }]
+      const line = entry as { productId?: unknown; bookId?: unknown; quantity?: unknown };
+      const productId = typeof line.productId === "string" ? line.productId : line.bookId;
+      return typeof productId === "string" && productId.length > 0 && Number.isInteger(line.quantity) && Number(line.quantity) > 0
+        ? [{ productId, quantity: Number(line.quantity) }]
         : [];
     });
   } catch {
@@ -30,7 +31,7 @@ function parseStoredFavorites(value: string): string[] {
     const parsed: unknown = JSON.parse(value);
     if (!Array.isArray(parsed)) return [];
 
-    return [...new Set(parsed.filter((bookId): bookId is string => typeof bookId === "string" && bookId.length > 0))];
+    return [...new Set(parsed.filter((productId): productId is string => typeof productId === "string" && productId.length > 0))];
   } catch {
     return [];
   }
@@ -42,12 +43,12 @@ type StoreContextValue = {
   cartOpen: boolean;
   favorites: string[];
   favoritesReady: boolean;
-  addToCart: (bookId: string) => void;
-  addQuantityToCart: (bookId: string, quantity: number) => void;
+  addToCart: (productId: string) => void;
+  addQuantityToCart: (productId: string, quantity: number) => void;
   closeCart: () => void;
   toggleCart: () => void;
-  toggleFavorite: (bookId: string) => void;
-  updateQuantity: (bookId: string, quantity: number) => void;
+  toggleFavorite: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -107,20 +108,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCart(update);
   }
 
-  function addQuantityToCart(bookId: string, quantity: number) {
+  function addQuantityToCart(productId: string, quantity: number) {
     if (!Number.isInteger(quantity) || quantity <= 0) return;
 
     updateCart((current) => {
-      const existing = current.find((line) => line.bookId === bookId);
+      const existing = current.find((line) => line.productId === productId);
       return existing
-        ? current.map((line) => line.bookId === bookId ? { ...line, quantity: line.quantity + quantity } : line)
-        : [...current, { bookId, quantity }];
+        ? current.map((line) => line.productId === productId ? { ...line, quantity: line.quantity + quantity } : line)
+        : [...current, { productId, quantity }];
     });
     setCartOpen(true);
   }
 
-  function addToCart(bookId: string) {
-    addQuantityToCart(bookId, 1);
+  function addToCart(productId: string) {
+    addQuantityToCart(productId, 1);
   }
 
   function closeCart() {
@@ -131,16 +132,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCartOpen((open) => !open);
   }
 
-  function toggleFavorite(bookId: string) {
-    setFavorites((current) => current.includes(bookId)
-      ? current.filter((item) => item !== bookId)
-      : [...current, bookId]);
+  function toggleFavorite(productId: string) {
+    setFavorites((current) => current.includes(productId)
+      ? current.filter((item) => item !== productId)
+      : [...current, productId]);
   }
 
-  function updateQuantity(bookId: string, quantity: number) {
+  function updateQuantity(productId: string, quantity: number) {
     updateCart((current) => quantity <= 0
-      ? current.filter((line) => line.bookId !== bookId)
-      : current.map((line) => line.bookId === bookId ? { ...line, quantity } : line));
+      ? current.filter((line) => line.productId !== productId)
+      : current.map((line) => line.productId === productId ? { ...line, quantity } : line));
   }
 
   return (

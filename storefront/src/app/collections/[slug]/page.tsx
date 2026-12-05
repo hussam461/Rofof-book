@@ -3,12 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { CollectionBookList } from "@/components/collection-book-list";
+import { notFound, redirect } from "next/navigation";
+import { CollectionProductList } from "@/components/collection-product-list";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreCollection, getStoreCollections } from "@/lib/storefront/collections";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
+import { getBookSeries, getHomePageData, getStorefrontPageData } from "@/lib/storefront/repository";
 
 type CollectionPageProps = {
   params: Promise<{ slug: string }>;
@@ -26,7 +26,10 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
-  const [{ slug }, homePage] = await Promise.all([params, getHomePageData()]);
+  const [{ slug }, homePage, series] = await Promise.all([params, getHomePageData(), getBookSeries()]);
+  const seriesProduct = series.find((item) => item.id === slug);
+  if (seriesProduct) return { title: `${seriesProduct.title} | رفوف`, description: seriesProduct.description };
+
   const collection = getStoreCollection(homePage, slug);
 
   if (!collection) return { title: "القسم غير موجود | رفوف", robots: { index: false } };
@@ -47,17 +50,16 @@ function CollectionLoading() {
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
-  const [homePage, settings] = await Promise.all([
-    getHomePageData(),
-    getStorefrontSettings(),
-  ]);
+  const { homePage, settings, series, products } = await getStorefrontPageData();
   const navigation = getStoreNavigation(homePage.navigation);
+  const { slug } = await params;
+  if (series.some((item) => item.id === slug)) redirect(`/books/${slug}`);
 
   return (
     <StorefrontShell
       className="collection-storefront"
       settings={settings}
-      books={homePage.books}
+      products={products}
       navigation={navigation}
     >
       <main className="collection-main">
@@ -74,7 +76,9 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
 async function CollectionPageContent({
   params,
   homePage,
-}: CollectionPageProps & { homePage: Awaited<ReturnType<typeof getHomePageData>> }) {
+}: CollectionPageProps & {
+  homePage: Awaited<ReturnType<typeof getHomePageData>>;
+}) {
   const { slug } = await params;
   const collection = getStoreCollection(homePage, slug);
 
@@ -101,7 +105,11 @@ async function CollectionPageContent({
         <p>{collection.description}</p>
       </header>
 
-      <CollectionBookList books={books} />
+      <CollectionProductList
+        products={books}
+        itemLabel={{ singular: "كتاب", plural: "كتب" }}
+        emptyState={{ title: "لا توجد كتب في هذا القسم", description: "لم تُضف كتب إلى هذا القسم بعد." }}
+      />
     </>
   );
 }

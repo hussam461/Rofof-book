@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type UIEvent } from "react";
-import { BookCard, type BookCardBook } from "@/components/book-card";
+import { ProductCard, type ProductCardItem } from "@/components/product-card";
 
 type BookShelfProps = {
   id: string;
   title: string;
   accent: string;
   description: string;
-  books: BookCardBook[];
+  books: ProductCardItem[];
   tone: string;
 };
 
@@ -130,7 +130,7 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
           onScroll={handleScroll}
         >
           <div className="shelf-carousel-track">
-            {books.map((book) => <BookCard key={`${id}-${book.id}`} book={book} />)}
+            {books.map((book) => <ProductCard key={`${id}-${book.id}`} product={book} />)}
           </div>
         </div>
       </div>

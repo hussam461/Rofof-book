@@ -5,11 +5,11 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Search, X } from "lucide-react";
 import { useEffect, useRef, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import { formatPrice } from "@/lib/storefront/format-price";
-import type { StoreBook } from "@/lib/storefront/types";
+import type { StoreProduct } from "@/lib/storefront/types";
 
 type StoreSearchDialogProps = {
   open: boolean;
-  books: readonly StoreBook[];
+  products: readonly StoreProduct[];
   query: string;
   onQueryChange: (query: string) => void;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -31,11 +31,11 @@ function normalizeSearchText(value: string) {
     .toLocaleLowerCase("ar");
 }
 
-export function StoreSearchDialog({ open, books, query, onQueryChange, inputRef, dialogRef, onClose }: StoreSearchDialogProps) {
+export function StoreSearchDialog({ open, products, query, onQueryChange, inputRef, dialogRef, onClose }: StoreSearchDialogProps) {
   const resultRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const normalizedQuery = normalizeSearchText(query);
   const results = normalizedQuery
-    ? books.filter((book) => normalizeSearchText(`${book.title} ${book.author ?? ""}`).includes(normalizedQuery)).slice(0, 12)
+    ? products.filter((product) => normalizeSearchText(`${product.title} ${product.author ?? ""}`).includes(normalizedQuery)).slice(0, 12)
     : [];
 
   useEffect(() => {

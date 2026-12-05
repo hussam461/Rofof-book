@@ -192,7 +192,7 @@
 .books-grid.collection-books-grid {
   --collection-min-columns: 2;
   --collection-max-columns: 6;
-  grid-template-columns: repeat(var(--collection-columns, 6), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--collection-columns, var(--collection-max-columns)), minmax(0, 1fr));
   align-items: start;
   gap: 35px clamp(18px, 2.4vw, 38px);
 }
@@ -408,12 +408,21 @@
     --collection-max-columns: 4;
     gap: 30px 24px;
   }
+
+  .collection-column-controls button[data-columns="6"],
+  .collection-column-controls button[data-columns="5"] {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
   .books-grid.collection-books-grid {
     --collection-max-columns: 3;
     gap: 25px 16px;
+  }
+
+  .collection-column-controls button[data-columns="4"] {
+    display: none;
   }
 
   .collection-toolbar-actions {
@@ -425,6 +434,10 @@
 @media (max-width: 600px) {
   .collection-main {
     padding-block: 10px 44px;
+  }
+
+  .collection-column-controls button[data-columns="3"] {
+    display: none;
   }
 
   .collection-shell {

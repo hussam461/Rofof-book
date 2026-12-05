@@ -6,11 +6,11 @@ import { ArrowLeft, Check, MapPin, ShieldCheck, ShoppingBag, Truck } from "lucid
 import { useState, type FormEvent } from "react";
 import { useStore } from "@/components/store-provider";
 import { formatPrice } from "@/lib/storefront/format-price";
-import type { StoreBook } from "@/lib/storefront/types";
+import type { StoreProduct } from "@/lib/storefront/types";
 
 type CheckoutFormProps = {
-  books: readonly StoreBook[];
-  directItem?: { bookId: string; quantity: number } | null;
+  products: readonly StoreProduct[];
+  directItem?: { productId: string; quantity: number } | null;
 };
 
 const governorates = [
@@ -37,19 +37,19 @@ const governorates = [
   "أرخبيل سقطرى",
 ];
 
-export function CheckoutForm({ books, directItem = null }: CheckoutFormProps) {
+export function CheckoutForm({ products, directItem = null }: CheckoutFormProps) {
   const { cart, cartReady } = useStore();
   const [submitted, setSubmitted] = useState(false);
-  const booksById = new Map(books.map((book) => [book.id, book] as const));
-  const directBook = directItem ? booksById.get(directItem.bookId) : undefined;
-  const directCheckout = Boolean(directBook);
-  const items = directBook
-    ? [{ book: directBook, quantity: directItem?.quantity ?? 1 }]
-    : cart.flatMap((line) => {
-        const book = booksById.get(line.bookId);
-        return book ? [{ book, quantity: line.quantity }] : [];
+  const productsById = new Map(products.map((product) => [product.id, product] as const));
+  const directProduct = directItem ? productsById.get(directItem.productId) : undefined;
+  const directCheckout = Boolean(directProduct);
+  const items = directProduct
+      ? [{ product: directProduct, quantity: directItem?.quantity ?? 1 }]
+      : cart.flatMap((line) => {
+        const product = productsById.get(line.productId);
+        return product ? [{ product, quantity: line.quantity }] : [];
       });
-  const subtotal = items.reduce((sum, { book, quantity }) => sum + book.price * quantity, 0);
+  const subtotal = items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -71,8 +71,8 @@ export function CheckoutForm({ books, directItem = null }: CheckoutFormProps) {
       <section className="checkout-empty" aria-labelledby="checkout-empty-title">
         <span className="checkout-empty-icon"><ShoppingBag size={28} aria-hidden="true" /></span>
         <h2 id="checkout-empty-title">سلتك فارغة</h2>
-        <p>أضف الكتب التي تريدها إلى السلة، ثم عد لإتمام طلبك.</p>
-        <Link className="checkout-primary-button" href="/">تصفّح الكتب <ArrowLeft size={17} aria-hidden="true" /></Link>
+        <p>أضف المنتجات التي تريدها إلى السلة، ثم عد لإتمام طلبك.</p>
+        <Link className="checkout-primary-button" href="/">تصفّح المنتجات <ArrowLeft size={17} aria-hidden="true" /></Link>
       </section>
     );
   }
@@ -157,28 +157,28 @@ export function CheckoutForm({ books, directItem = null }: CheckoutFormProps) {
         <div className="checkout-summary-heading">
           <div>
             <h2 id="order-summary-heading">ملخص طلبك</h2>
-            <p>{itemCount} {itemCount === 1 ? "كتاب" : "كتب"} {directCheckout ? "في طلبك" : "في السلة"}</p>
+            <p>{itemCount} {itemCount === 1 ? "منتج" : "منتجات"} {directCheckout ? "في طلبك" : "في السلة"}</p>
           </div>
           <ShoppingBag size={20} aria-hidden="true" />
         </div>
 
         <ul className="checkout-items">
-          {items.map(({ book, quantity }) => (
-            <li className="checkout-item" key={book.id}>
-              <div className={`checkout-item-cover ${book.cover}`}>
-                {book.coverImage ? (
-                  <Image src={book.coverImage} alt={`غلاف ${book.title}`} fill sizes="64px" />
+          {items.map(({ product, quantity }) => (
+            <li className="checkout-item" key={product.id}>
+              <div className={`checkout-item-cover ${product.cover}`}>
+                {product.coverImage ? (
+                  <Image src={product.coverImage} alt={`غلاف ${product.title}`} fill sizes="64px" />
                 ) : (
-                  <strong>{book.mark ?? book.title}</strong>
+                  <strong>{product.mark ?? product.title}</strong>
                 )}
                 <span className="checkout-quantity-badge" aria-label={`الكمية ${quantity}`} title={`الكمية ${quantity}`}>
                   {quantity}
                 </span>
               </div>
               <div className="checkout-item-info">
-                <strong>{book.title}</strong>
-                {book.author && <small>{book.author}</small>}
-                <b>{formatPrice(book.price * quantity)}</b>
+                <strong>{product.title}</strong>
+                {product.author && <small>{product.author}</small>}
+                <b>{formatPrice(product.price * quantity)}</b>
               </div>
             </li>
           ))}

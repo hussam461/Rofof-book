@@ -6,34 +6,35 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { BookDetailDescription } from "@/components/book-detail-description";
-import { BookDetailActions } from "@/components/book-detail-actions";
+import { ProductDetailActions } from "@/components/product-detail-actions";
 import { BookBadge } from "@/components/book-badge";
 import { BookPrice } from "@/components/book-price";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreCollections } from "@/lib/storefront/collections";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
+import { getHomePageData, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
+import type { StoreProduct } from "@/lib/storefront/types";
 
 type BookDetailsPageProps = {
   params: Promise<{ id: string }>;
 };
 
 export async function generateStaticParams() {
-  const homePage = await getHomePageData();
-  return homePage.books.map(({ id }) => ({ id }));
+  const products = await getStoreProductCatalog();
+  return products.map(({ id }) => ({ id }));
 }
 
 export async function generateMetadata({ params }: BookDetailsPageProps): Promise<Metadata> {
-  const [{ id }, homePage] = await Promise.all([params, getHomePageData()]);
-  const book = homePage.books.find((item) => item.id === id);
+  const [{ id }, products] = await Promise.all([params, getStoreProductCatalog()]);
+  const product = products.find((item) => item.id === id);
 
-  if (!book) {
-    return { title: "الكتاب غير موجود | رفوف", robots: { index: false } };
+  if (!product) {
+    return { title: "المنتج غير موجود | رفوف", robots: { index: false } };
   }
 
   return {
-    title: `${book.title} | رفوف`,
-    description: book.description ?? `تعرّف على كتاب ${book.title}${book.author ? ` للكاتب ${book.author}` : ""} وسعره في متجر رفوف.`,
+    title: `${product.title} | رفوف`,
+    description: product.description ?? `تعرّف على ${product.productKind === "series" ? "حزمة" : "كتاب"} ${product.title}${product.author ? ` للكاتب ${product.author}` : ""} وسعره في متجر رفوف.`,
   };
 }
 
@@ -41,29 +42,26 @@ function BookDetailsLoading() {
   return (
     <div className="book-detail-loading" role="status" aria-live="polite">
       <span className="book-detail-loading-indicator" aria-hidden="true" />
-      <span className="sr-only">جارٍ تحميل تفاصيل الكتاب...</span>
+      <span className="sr-only">جارٍ تحميل تفاصيل المنتج...</span>
     </div>
   );
 }
 
 export default async function BookDetailsPage({ params }: BookDetailsPageProps) {
-  const [homePage, settings] = await Promise.all([
-    getHomePageData(),
-    getStorefrontSettings(),
-  ]);
+  const { homePage, settings, products } = await getStorefrontPageData();
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (
     <StorefrontShell
       className="book-detail-storefront"
       settings={settings}
-      books={homePage.books}
+      products={products}
       navigation={navigation}
     >
       <main className="book-detail-main">
         <div className="shell book-detail-shell">
           <Suspense fallback={<BookDetailsLoading />}>
-            <BookDetailsContent params={params} homePage={homePage} />
+            <BookDetailsContent params={params} homePage={homePage} products={products} />
           </Suspense>
         </div>
       </main>
@@ -74,14 +72,18 @@ export default async function BookDetailsPage({ params }: BookDetailsPageProps) 
 async function BookDetailsContent({
   params,
   homePage,
-}: BookDetailsPageProps & { homePage: Awaited<ReturnType<typeof getHomePageData>> }) {
+  products,
+}: BookDetailsPageProps & {
+  homePage: Awaited<ReturnType<typeof getHomePageData>>;
+  products: readonly StoreProduct[];
+}) {
   const { id } = await params;
-  const book = homePage.books.find((item) => item.id === id);
+  const book = products.find((item) => item.id === id);
 
   if (!book) notFound();
 
   const collections = getStoreCollections(homePage).filter(
-    (collection) => collection.kind !== "shelf" && book.collectionIds.includes(collection.id),
+    (collection) => collection.kind !== "shelf" && collection.bookIds.includes(book.id),
   );
   const primaryCollection = collections[0] ?? null;
 
@@ -90,7 +92,12 @@ async function BookDetailsContent({
       <nav className="book-detail-breadcrumb" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>
         <ChevronLeft size={15} aria-hidden="true" />
-        {primaryCollection ? (
+        {book.productKind === "series" ? (
+          <>
+            <Link href="/collections">السلاسل والمجموعات</Link>
+            <ChevronLeft size={15} aria-hidden="true" />
+          </>
+        ) : primaryCollection ? (
           <>
             <Link href={`/collections/${primaryCollection.id}`}>{primaryCollection.title}</Link>
             <ChevronLeft size={15} aria-hidden="true" />
@@ -105,13 +112,13 @@ async function BookDetailsContent({
             {book.coverImage ? (
               <Image
                 src={book.coverImage}
-                alt={`غلاف كتاب ${book.title}`}
+                alt={`غلاف ${book.productKind === "series" ? "حزمة" : "كتاب"} ${book.title}`}
                 fill
                 priority
                 sizes="(max-width: 700px) 78vw, 50vw"
               />
             ) : (
-              <div className={`book-cover book-detail-fallback ${book.cover}`} role="img" aria-label={`غلاف كتاب ${book.title}`}>
+              <div className={`book-cover book-detail-fallback ${book.cover}`} role="img" aria-label={`غلاف ${book.productKind === "series" ? "حزمة" : "كتاب"} ${book.title}`}>
                 <strong>
                   {(book.mark ?? book.title).split("\n").map((line, index) => (
                     <span key={`${index}-${line}`}>{line}</span>
@@ -129,7 +136,7 @@ async function BookDetailsContent({
 
           {book.author && (
             <p className="book-detail-author">
-              {book.title} <span aria-hidden="true">—</span> {book.author}
+              {book.productKind === "series" ? `المؤلف: ${book.author}` : <>{book.title} <span aria-hidden="true">—</span> {book.author}</>}
             </p>
           )}
 
@@ -137,7 +144,7 @@ async function BookDetailsContent({
             <BookDetailDescription description={book.description} />
           )}
 
-          <BookDetailActions bookId={book.id} title={book.title} />
+          <ProductDetailActions productId={book.id} title={book.title} />
           <p className="book-detail-order-note">الدفع عند الاستلام في المناطق المشمولة</p>
         </div>
       </section>

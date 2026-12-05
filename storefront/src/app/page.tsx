@@ -4,7 +4,7 @@ import { BookShelf } from "@/components/book-shelf";
 import { CategoriesCarousel } from "@/components/categories-carousel";
 import { CategoryCard } from "@/components/category-card";
 import { StorefrontShell } from "@/components/storefront-shell";
-import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
+import { getStorefrontPageData } from "@/lib/storefront/repository";
 import type { LiteraryGenreSectionContent, StoreBook } from "@/lib/storefront/types";
 
 function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
@@ -31,16 +31,13 @@ function resolveShelfBooks(bookIds: readonly string[], booksById: ReadonlyMap<st
 }
 
 export default async function Home() {
-  const [homePage, settings] = await Promise.all([
-    getHomePageData(),
-    getStorefrontSettings(),
-  ]);
+  const { homePage, settings, products } = await getStorefrontPageData();
   const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
 
   return (
     <StorefrontShell
       settings={settings}
-      books={homePage.books}
+      products={products}
       navigation={homePage.navigation}
     >
       <main>

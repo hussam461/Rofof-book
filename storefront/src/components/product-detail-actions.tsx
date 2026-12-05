@@ -5,23 +5,23 @@ import { Heart, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/components/store-provider";
 
-type BookDetailActionsProps = {
-  bookId: string;
+type ProductDetailActionsProps = {
+  productId: string;
   title: string;
 };
 
-export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
+export function ProductDetailActions({ productId, title }: ProductDetailActionsProps) {
   const { favorites, addQuantityToCart, toggleFavorite } = useStore();
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
-  const isFavorite = favorites.includes(bookId);
+  const isFavorite = favorites.includes(productId);
 
   function handleAddToCart() {
-    addQuantityToCart(bookId, quantity);
+    addQuantityToCart(productId, quantity);
   }
 
   function handleBuyNow() {
-    const search = new URLSearchParams({ buyNow: bookId, quantity: String(quantity) });
+    const search = new URLSearchParams({ buyNow: productId, quantity: String(quantity) });
     router.push(`/checkout?${search.toString()}`);
   }
 
@@ -47,11 +47,7 @@ export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
           </button>
         </div>
 
-        <button
-          className="book-detail-add"
-          type="button"
-          onClick={handleAddToCart}
-        >
+        <button className="book-detail-add" type="button" onClick={handleAddToCart}>
           <ShoppingCart size={19} aria-hidden="true" />
           <span>أضف إلى السلة</span>
         </button>
@@ -59,7 +55,7 @@ export function BookDetailActions({ bookId, title }: BookDetailActionsProps) {
         <button
           className={`book-detail-favorite has-action-tooltip${isFavorite ? " is-favorite" : ""}`}
           type="button"
-          onClick={() => toggleFavorite(bookId)}
+          onClick={() => toggleFavorite(productId)}
           aria-label={isFavorite ? `إزالة ${title} من المفضلة` : `إضافة ${title} إلى المفضلة`}
           aria-pressed={isFavorite}
         >

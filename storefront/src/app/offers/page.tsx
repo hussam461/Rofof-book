@@ -2,10 +2,10 @@ import "../styles/collection-page.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { CollectionBookList } from "@/components/collection-book-list";
+import { CollectionProductList } from "@/components/collection-product-list";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
+import { getStorefrontPageData } from "@/lib/storefront/repository";
 
 export const metadata: Metadata = {
   title: "عروض وخصومات | رفوف",
@@ -13,12 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default async function OffersPage() {
-  const [homePage, settings] = await Promise.all([
-    getHomePageData(),
-    getStorefrontSettings(),
-  ]);
-  const discountedBooks = homePage.books.filter(
-    (book) => book.compareAtPrice !== null && book.compareAtPrice > book.price,
+  const { homePage, settings, products } = await getStorefrontPageData();
+  const discountedProducts = products.filter(
+    (product) => product.compareAtPrice !== null && product.compareAtPrice > product.price,
   );
   const navigation = getStoreNavigation(homePage.navigation, "offers");
 
@@ -26,7 +23,7 @@ export default async function OffersPage() {
     <StorefrontShell
       className="collection-storefront"
       settings={settings}
-      books={homePage.books}
+      products={products}
       navigation={navigation}
     >
       <main className="collection-main">
@@ -43,7 +40,7 @@ export default async function OffersPage() {
             <p>اكتشف الكتب التي انخفض سعرها عن السعر السابق، وتصفّح السعر الحالي بوضوح.</p>
           </header>
 
-          <CollectionBookList books={discountedBooks} />
+          <CollectionProductList products={discountedProducts} />
         </div>
       </main>
     </StorefrontShell>

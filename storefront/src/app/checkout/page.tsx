@@ -6,11 +6,12 @@ import { ArrowLeft } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout-form";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getHomePageData, getStorefrontSettings } from "@/lib/storefront/repository";
+import { getStorefrontPageData } from "@/lib/storefront/repository";
+import type { StoreProduct } from "@/lib/storefront/types";
 
 export const metadata: Metadata = {
   title: "إتمام الطلب | رفوف",
-  description: "أدخل بيانات التوصيل وراجع الكتب في سلتك قبل إتمام الطلب.",
+  description: "أدخل بيانات التوصيل وراجع المنتجات في سلتك قبل إتمام الطلب.",
 };
 
 type CheckoutPageProps = {
@@ -18,17 +19,14 @@ type CheckoutPageProps = {
 };
 
 export default async function CheckoutPage({ searchParams }: CheckoutPageProps) {
-  const [homePage, settings] = await Promise.all([
-    getHomePageData(),
-    getStorefrontSettings(),
-  ]);
+  const { homePage, settings, products } = await getStorefrontPageData();
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (
     <StorefrontShell
       className="checkout-storefront"
       settings={settings}
-      books={homePage.books}
+      products={products}
       navigation={navigation}
       showAnnouncementBar={false}
     >
@@ -40,7 +38,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
             <span aria-current="page">إتمام الطلب</span>
           </nav>
           <Suspense fallback={<CheckoutLoading />}>
-            <CheckoutContents searchParams={searchParams} books={homePage.books} />
+            <CheckoutContents searchParams={searchParams} products={products} />
           </Suspense>
         </div>
       </main>
@@ -59,22 +57,22 @@ function CheckoutLoading() {
 
 async function CheckoutContents({
   searchParams,
-  books,
-}: CheckoutPageProps & { books: Awaited<ReturnType<typeof getHomePageData>>["books"] }) {
+  products,
+}: CheckoutPageProps & { products: readonly StoreProduct[] }) {
   const query = await searchParams;
   const requestedBookId = typeof query.buyNow === "string" ? query.buyNow : null;
-  const directBook = requestedBookId
-    ? books.find((book) => book.id === requestedBookId)
+  const directProduct = requestedBookId
+    ? products.find((product) => product.id === requestedBookId)
     : undefined;
   const requestedQuantity = typeof query.quantity === "string" && /^\d+$/.test(query.quantity)
     ? Number(query.quantity)
     : 1;
   const quantity = Number.isInteger(requestedQuantity) && requestedQuantity > 0 ? requestedQuantity : 1;
-  const directItem = directBook
-    ? { bookId: directBook.id, quantity }
+  const directItem = directProduct
+    ? { productId: directProduct.id, quantity }
     : null;
 
   return (
-    <CheckoutForm books={books} directItem={directItem} />
+    <CheckoutForm products={products} directItem={directItem} />
   );
 }

@@ -6,24 +6,24 @@ import { ArrowLeft, BookOpen, Minus, Plus, ShoppingCart, Trash2, X } from "lucid
 import type { RefObject } from "react";
 import { useStore } from "@/components/store-provider";
 import { formatPrice } from "@/lib/storefront/format-price";
-import type { StoreBook } from "@/lib/storefront/types";
+import type { StoreProduct } from "@/lib/storefront/types";
 
 type CartDrawerProps = {
   open: boolean;
-  books: readonly StoreBook[];
+  products: readonly StoreProduct[];
   dialogRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 };
 
-export function CartDrawer({ open, books, dialogRef, onClose }: CartDrawerProps) {
+export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerProps) {
   const { cart, addToCart, updateQuantity } = useStore();
-  const booksById = new Map(books.map((book) => [book.id, book] as const));
+  const productsById = new Map(products.map((product) => [product.id, product] as const));
   const items = [...cart].reverse().flatMap((line) => {
-    const book = booksById.get(line.bookId);
-    return book ? [{ book, quantity: line.quantity }] : [];
+    const product = productsById.get(line.productId);
+    return product ? [{ product, quantity: line.quantity }] : [];
   });
   const count = cart.reduce((total, line) => total + line.quantity, 0);
-  const total = cart.reduce((sum, line) => sum + (booksById.get(line.bookId)?.price ?? 0) * line.quantity, 0);
+  const total = cart.reduce((sum, line) => sum + (productsById.get(line.productId)?.price ?? 0) * line.quantity, 0);
   return (
     <div className={`cart-drawer-overlay${open ? " is-open" : ""}`} aria-hidden={!open} inert={!open}>
       <button className="cart-drawer-backdrop" type="button" onClick={onClose} aria-label="إغلاق سلة التسوق" />
@@ -32,7 +32,7 @@ export function CartDrawer({ open, books, dialogRef, onClose }: CartDrawerProps)
           <button className="cart-drawer-close" type="button" onClick={onClose} aria-label="إغلاق السلة"><X size={22} /></button>
           <div>
             <h2 id="cart-drawer-title">سلة التسوق</h2>
-            <p id="cart-drawer-summary">{count ? `${count} كتاب في سلتك` : "رفوفك تنتظر كتاباً جديداً"}</p>
+            <p id="cart-drawer-summary">{count ? `${count} منتج في سلتك` : "سلتك بانتظار منتج جديد"}</p>
           </div>
           <span className="cart-drawer-heading-icon"><ShoppingCart size={20} /></span>
         </header>
@@ -40,28 +40,28 @@ export function CartDrawer({ open, books, dialogRef, onClose }: CartDrawerProps)
           <div className="cart-drawer-empty">
             <span><BookOpen size={29} /></span>
             <strong>سلتك فارغة حالياً</strong>
-            <p>أضف كتاباً يعجبك، وستجده هنا جاهزاً للطلب.</p>
+            <p>أضف كتاباً أو حزمة تعجبك، وستجدها هنا جاهزة للطلب.</p>
             <button type="button" onClick={onClose}>متابعة تصفح الكتب</button>
           </div>
         ) : (
           <>
             <ul className="cart-drawer-items">
-              {items.map(({ book, quantity }) => (
-                <li className="cart-drawer-item" key={book.id}>
-                  <div className={`cart-drawer-cover ${book.cover}`}>
-                    {book.coverImage ? <Image src={book.coverImage} alt={`غلاف ${book.title}`} fill sizes="84px" /> : <strong>{book.mark ?? book.title}</strong>}
+              {items.map(({ product, quantity }) => (
+                <li className="cart-drawer-item" key={product.id}>
+                  <div className={`cart-drawer-cover ${product.cover}`}>
+                    {product.coverImage ? <Image src={product.coverImage} alt={`غلاف ${product.title}`} fill sizes="84px" /> : <strong>{product.mark ?? product.title}</strong>}
                   </div>
                   <div className="cart-drawer-item-info">
-                    <strong>{book.title}</strong>
-                    {book.author && <span>{book.author}</span>}
-                    <b>{formatPrice(book.price)}</b>
+                    <strong>{product.title}</strong>
+                    {product.author && <span>{product.author}</span>}
+                    <b>{formatPrice(product.price)}</b>
                     <div className="cart-drawer-quantity" aria-label={`الكمية ${quantity}`}>
-                      <button type="button" onClick={() => updateQuantity(book.id, quantity - 1)} aria-label={`تقليل كمية ${book.title}`}><Minus size={14} /></button>
+                      <button type="button" onClick={() => updateQuantity(product.id, quantity - 1)} aria-label={`تقليل كمية ${product.title}`}><Minus size={14} /></button>
                       <span>{quantity}</span>
-                      <button type="button" onClick={() => addToCart(book.id)} aria-label={`زيادة كمية ${book.title}`}><Plus size={14} /></button>
+                      <button type="button" onClick={() => addToCart(product.id)} aria-label={`زيادة كمية ${product.title}`}><Plus size={14} /></button>
                     </div>
                   </div>
-                  <button className="cart-drawer-remove" type="button" onClick={() => updateQuantity(book.id, 0)} aria-label={`حذف ${book.title} من السلة`}><Trash2 size={17} /></button>
+                  <button className="cart-drawer-remove" type="button" onClick={() => updateQuantity(product.id, 0)} aria-label={`حذف ${product.title} من السلة`}><Trash2 size={17} /></button>
                 </li>
               ))}
             </ul>

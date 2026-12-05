@@ -3,14 +3,18 @@
 import { Heart, ShoppingCart, Trash2 } from "lucide-react";
 import { useStore } from "@/components/store-provider";
 
-type BookActionProps = {
-  bookId: string;
+type ProductActionProps = {
+  productId: string;
   title: string;
 };
 
-export function BookActions({ bookId, title, mode = "favorite" }: BookActionProps & { mode?: "favorite" | "remove" }) {
+type ProductActionsProps = ProductActionProps & {
+  mode?: "favorite" | "remove";
+};
+
+export function ProductActions({ productId, title, mode = "favorite" }: ProductActionsProps) {
   const { favorites, addToCart, toggleFavorite } = useStore();
-  const isFavorite = favorites.includes(bookId);
+  const isFavorite = favorites.includes(productId);
 
   return (
     <div className={`book-actions book-actions-favorite${mode === "remove" ? " book-actions-remove" : ""}`}>
@@ -18,7 +22,7 @@ export function BookActions({ bookId, title, mode = "favorite" }: BookActionProp
         <button
           className="remove-favorite-book has-action-tooltip"
           type="button"
-          onClick={() => toggleFavorite(bookId)}
+          onClick={() => toggleFavorite(productId)}
           aria-label={`إزالة ${title} من الرغبات`}
         >
           <Trash2 size={18} aria-hidden="true" />
@@ -28,7 +32,7 @@ export function BookActions({ bookId, title, mode = "favorite" }: BookActionProp
         <button
           className={`favorite-book has-action-tooltip${isFavorite ? " is-favorite" : ""}`}
           type="button"
-          onClick={() => toggleFavorite(bookId)}
+          onClick={() => toggleFavorite(productId)}
           aria-label={isFavorite ? `إزالة ${title} من الرغبات` : `إضافة ${title} إلى الرغبات`}
           aria-pressed={isFavorite}
         >
@@ -39,7 +43,7 @@ export function BookActions({ bookId, title, mode = "favorite" }: BookActionProp
       <button
         className="desktop-book-add has-action-tooltip"
         type="button"
-        onClick={() => addToCart(bookId)}
+        onClick={() => addToCart(productId)}
         aria-label={`إضافة ${title} إلى السلة`}
       >
         <ShoppingCart size={18} aria-hidden="true" />
@@ -49,14 +53,14 @@ export function BookActions({ bookId, title, mode = "favorite" }: BookActionProp
   );
 }
 
-export function BookCartButton({ bookId, title }: BookActionProps) {
+export function ProductCartButton({ productId, title }: ProductActionProps) {
   const { addToCart } = useStore();
 
   return (
     <button
       className="book-add-to-cart"
       type="button"
-      onClick={() => addToCart(bookId)}
+      onClick={() => addToCart(productId)}
       aria-label={`إضافة ${title} إلى السلة`}
     >
       <ShoppingCart size={18} aria-hidden="true" />

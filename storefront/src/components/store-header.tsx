@@ -15,13 +15,13 @@ import { CartDrawer } from "@/components/cart-drawer";
 import { StoreSearchDialog } from "@/components/store-search-dialog";
 import { FavoritesPopover, type FavoritesPopoverPosition } from "@/components/store-header/favorites-popover";
 import { MobileNavigation, MobileNavigationBackdrop } from "@/components/store-header/mobile-navigation";
-import type { BrandIdentity, StoreBook, StoreNavigationLink } from "@/lib/storefront/types";
+import type { BrandIdentity, StoreProduct, StoreNavigationLink } from "@/lib/storefront/types";
 
 type Panel = "cart" | "favorites" | null;
 
 type StoreHeaderProps = {
   brand: BrandIdentity;
-  books: readonly StoreBook[];
+  products: readonly StoreProduct[];
   navigation: readonly StoreNavigationLink[];
 };
 
@@ -42,7 +42,7 @@ function trapFocusAtBoundaries(event: KeyboardEvent, container: HTMLElement | nu
   return true;
 }
 
-export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
+export function StoreHeader({ brand, products, navigation }: StoreHeaderProps) {
   const { cart, cartOpen, favorites, addToCart, closeCart: closeCartPanel, toggleCart, toggleFavorite } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPosition, setPanelPosition] = useState<FavoritesPopoverPosition>({ top: 0, right: 16, maxHeight: 540 });
@@ -62,9 +62,9 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   const navigationRef = useRef<HTMLElement>(null);
   const menuMotionTimeoutRef = useRef<number | null>(null);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const favoriteBooks = favorites.flatMap((bookId) => {
-    const book = books.find((candidate) => candidate.id === bookId);
-    return book ? [book] : [];
+  const favoriteProducts = favorites.flatMap((productId) => {
+    const product = products.find((candidate) => candidate.id === productId);
+    return product ? [product] : [];
   });
 
   const enableMenuMotion = useCallback(() => {
@@ -246,7 +246,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
   }
 
   function addFavoritesToCart() {
-    favoriteBooks.forEach(({ id: bookId }) => addToCart(bookId));
+    favoriteProducts.forEach(({ id: productId }) => addToCart(productId));
     setPanel(null);
   }
 
@@ -279,7 +279,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
           <button ref={searchButtonRef} className={`search-trigger${searchOpen ? " is-active" : ""}`} type="button" onClick={openSearch} aria-label="فتح البحث" aria-expanded={searchOpen} aria-controls="store-search-dialog">
             <Search size={21} />
           </button>
-          <button className={`favorite-trigger has-action-tooltip${panel === "favorites" ? " is-active" : ""}`} ref={favoritesButtonRef} type="button" onClick={(event) => togglePanel("favorites", event)} aria-label={`المفضلة، ${favorites.length} كتب`} aria-haspopup="dialog" aria-expanded={panel === "favorites"} aria-controls="store-popover">
+          <button className={`favorite-trigger has-action-tooltip${panel === "favorites" ? " is-active" : ""}`} ref={favoritesButtonRef} type="button" onClick={(event) => togglePanel("favorites", event)} aria-label={`المفضلة، ${favorites.length} منتجات`} aria-haspopup="dialog" aria-expanded={panel === "favorites"} aria-controls="store-popover">
             <Heart size={22} fill={favorites.length ? "currentColor" : "none"} />
             {favorites.length > 0 && <span className="header-count">{favorites.length}</span>}
             <span className="store-action-tooltip" aria-hidden="true">قائمة الرغبات</span>
@@ -291,7 +291,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
 
           {panel === "favorites" && (
             <FavoritesPopover
-              books={favoriteBooks}
+              products={favoriteProducts}
               position={panelPosition}
               popoverRef={panelRef}
               onClose={closeFavorites}
@@ -307,7 +307,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
 
       <StoreSearchDialog
         open={searchOpen}
-        books={books}
+        products={products}
         query={searchQuery}
         onQueryChange={setSearchQuery}
         inputRef={searchInputRef}
@@ -315,7 +315,7 @@ export function StoreHeader({ brand, books, navigation }: StoreHeaderProps) {
         onClose={closeSearch}
       />
 
-        <CartDrawer open={cartOpen} books={books} dialogRef={cartDialogRef} onClose={closeCart} />
+        <CartDrawer open={cartOpen} products={products} dialogRef={cartDialogRef} onClose={closeCart} />
 
     </header>
   );
