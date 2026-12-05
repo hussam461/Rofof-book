@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent, TransitionEvent } from "react";
 import {
   Heart,
@@ -43,7 +43,7 @@ function trapFocusAtBoundaries(event: KeyboardEvent, container: HTMLElement | nu
 }
 
 export function StoreHeader({ brand, products, navigation }: StoreHeaderProps) {
-  const { cart, cartOpen, favorites, addToCart, closeCart: closeCartPanel, toggleCart, toggleFavorite } = useStore();
+  const { cart, cartReady, cartOpen, favorites, addToCart, closeCart: closeCartPanel, removeUnavailableProducts, toggleCart, toggleFavorite } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPosition, setPanelPosition] = useState<FavoritesPopoverPosition>({ top: 0, right: 16, maxHeight: 540 });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,11 +61,16 @@ export function StoreHeader({ brand, products, navigation }: StoreHeaderProps) {
   const menuCloseButtonRef = useRef<HTMLButtonElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
   const menuMotionTimeoutRef = useRef<number | null>(null);
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const productIds = useMemo(() => new Set(products.map((product) => product.id)), [products]);
+  const cartCount = cart.reduce((sum, item) => sum + (productIds.has(item.productId) ? item.quantity : 0), 0);
   const favoriteProducts = favorites.flatMap((productId) => {
     const product = products.find((candidate) => candidate.id === productId);
     return product ? [product] : [];
   });
+
+  useEffect(() => {
+    if (cartReady) removeUnavailableProducts(productIds);
+  }, [cartReady, productIds, removeUnavailableProducts]);
 
   const enableMenuMotion = useCallback(() => {
     if (menuMotionTimeoutRef.current !== null) window.clearTimeout(menuMotionTimeoutRef.current);

@@ -69,8 +69,8 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
     const product = productsById.get(line.productId);
     return product ? [{ product, quantity: line.quantity }] : [];
   });
-  const count = cart.reduce((total, line) => total + line.quantity, 0);
-  const total = cart.reduce((sum, line) => sum + (productsById.get(line.productId)?.price ?? 0) * line.quantity, 0);
+  const count = items.reduce((total, item) => total + item.quantity, 0);
+  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   return (
     <div className={cartDrawerOverlayClasses(open)} aria-hidden={!open} inert={!open}>
       <button className="absolute inset-0 h-full w-full cursor-default border-0 bg-[#111712b8]" type="button" onClick={onClose} aria-label="إغلاق سلة التسوق" />
@@ -83,7 +83,7 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
           </div>
           <span className={`${cartDrawerHeaderActionClasses} justify-self-end text-[var(--store-brand)]`}><ShoppingCart size={20} /></span>
         </header>
-        {cart.length === 0 ? (
+        {items.length === 0 ? (
           <div className={cartDrawerStyles.emptyState}>
             <span className={cartDrawerStyles.emptyIcon}><BookOpen size={29} /></span>
             <strong className={cartDrawerStyles.emptyTitle}>سلتك فارغة حالياً</strong>

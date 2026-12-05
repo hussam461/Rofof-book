@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type CartLine = { productId: string; quantity: number };
 type CartUpdater = (cart: CartLine[]) => CartLine[];
@@ -48,6 +48,7 @@ type StoreContextValue = {
   closeCart: () => void;
   toggleCart: () => void;
   toggleFavorite: (productId: string) => void;
+  removeUnavailableProducts: (productIds: ReadonlySet<string>) => void;
   updateQuantity: (productId: string, quantity: number) => void;
 };
 
@@ -138,6 +139,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       : [...current, productId]);
   }
 
+  const removeUnavailableProducts = useCallback((productIds: ReadonlySet<string>) => {
+    setCart((current) => {
+      const availableLines = current.filter((line) => productIds.has(line.productId));
+      return availableLines.length === current.length ? current : availableLines;
+    });
+  }, []);
+
   function updateQuantity(productId: string, quantity: number) {
     updateCart((current) => quantity <= 0
       ? current.filter((line) => line.productId !== productId)
@@ -145,7 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, favoritesReady, addToCart, addQuantityToCart, closeCart, toggleCart, toggleFavorite, updateQuantity }}>
+    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, favoritesReady, addToCart, addQuantityToCart, closeCart, toggleCart, toggleFavorite, removeUnavailableProducts, updateQuantity }}>
       {children}
     </StoreContext.Provider>
   );
