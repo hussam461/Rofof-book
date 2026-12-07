@@ -22,7 +22,7 @@ npm ci
 npm exec supabase -- --version
 ```
 
-Run Supabase CLI commands from the repository root.
+The Supabase project configuration is in `supabase/config.jsonc`. Run Supabase CLI commands from the repository root so the CLI uses this configuration.
 
 ## Run the storefront locally
 
@@ -60,6 +60,7 @@ There is currently no dedicated `typecheck` script in `storefront/package.json`;
 
 - `package.json` and `package-lock.json` — root-level Supabase CLI tooling.
 - `storefront/` — Next.js application, its own dependencies and lockfile, and app-specific source.
+- `supabase/config.jsonc` and `supabase/.gitignore` — Supabase project configuration and local CLI ignore rules.
 - `docs/` — project architecture, requirements, and development documentation.
 - `.github/workflows/` — CI checks, which run from `storefront/`.
 
