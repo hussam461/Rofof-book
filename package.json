@@ -1,0 +1,9 @@
+{
+  "name": "rofof-book",
+  "version": "1.0.0",
+  "description": "An Arabic-language online bookstore built with Next.js, React, and TypeScript, with right-to-left (RTL) layout support.",
+  "private": true,
+  "devDependencies": {
+    "supabase": "3.5.0"
+  }
+}

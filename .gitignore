@@ -1,2 +1,9 @@
 # Private project requirements; keep local and never commit.
 /docs/store-requirements.md
+
+# Root-level tooling dependencies
+/node_modules/
+
+# Environment files and secrets
+.env*
+!.env.example
