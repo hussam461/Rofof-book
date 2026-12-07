@@ -1,12 +1,12 @@
 # ROFOF BOOK Architecture
 
-This document describes the **currently implemented** architecture in the `storefront` directory. It is not a finalized database or admin-panel design; update it when those parts are implemented and their decisions are confirmed.
+This document describes the currently implemented storefront architecture and the boundary between it and the planned Supabase data source. Update it as database integration and the admin panel are implemented.
 
 ## Overview
 
 The application uses the Next.js App Router, React, and TypeScript. Route pages and server components read and prepare storefront data, then pass the required values to presentation components. Client components handle interactions that depend on browser state, such as the cart and wishlist.
 
-At present, catalog data and storefront settings come from demo data in the repository. There is no implemented connection to a database or a backend API for managing products.
+At present, catalog data and storefront settings come from demo data in the repository. The initial Supabase catalog migration is authored under `/supabase/migrations`, but it has not yet been applied or connected to the application.
 
 ## Source map
 
@@ -59,6 +59,12 @@ Dynamic routes use identifiers: collection pages require a value after `/collect
 
 The `StorefrontRepository` interface is defined, but only `demoRepository` is currently wired in. When a real data source is introduced, connect reads through the repository layer and review the data types and mappings there, rather than coupling presentation components directly to the data source.
 
+## Supabase boundary
+
+- Supabase CLI configuration and migration files live in the repository-level `/supabase` directory because the database is shared project infrastructure, not storefront source code.
+- The initial catalog migration defines products, manager-defined hierarchical catalog groups, product-group relationships, access policies, and cover storage.
+- The migration is not yet applied to the development or production project, and the storefront still reads demo data. Apply and verify it in development before connecting the repository layer or deploying it to production.
+
 ## Client state and browser storage
 
 `StoreProvider` in `src/components/store-provider.tsx` manages cart and wishlist state in the browser. The state is stored in `localStorage` under versioned keys and restored when the application starts. This is browser-local persistence; it does not provide user accounts or server synchronization.
@@ -83,6 +89,6 @@ The `StorefrontRepository` interface is defined, but only `demoRepository` is cu
 ## Current scope boundaries
 
 - Catalog data and storefront settings are demo data stored in the codebase.
-- No database, content-management service, or admin panel is currently connected.
+- No database is currently connected to the storefront, and no content-management service or admin panel is implemented.
 - Cart and wishlist data are stored locally in the browser; they are not centralized user records.
 - This document describes the current implementation. Add database schema, security, deployment, and admin-panel details when those areas are implemented and their decisions are confirmed.

@@ -1,6 +1,6 @@
 # Admin Requirements: Product Badges and Availability
 
-**Status:** Planned; no admin interface or inventory backend is currently implemented.
+**Status:** Planned. The catalog migration includes a product availability field, but it has not been applied or connected to the storefront; no admin interface or inventory workflow is implemented.
 
 ## Product badge controls
 
@@ -15,4 +15,4 @@
 
 ## Current implementation boundary
 
-The catalog currently uses `StoreProduct` for both books and series. It has a nullable `badge` field (`string | null`) and a nullable `compareAtPrice` field, but no inventory availability field or admin controls. The storefront can display a non-empty demo badge value; a null or blank value produces no badge. These data fields do not constitute an implemented admin feature or inventory workflow.
+The storefront currently uses `StoreProduct` for both books and series. Its demo model has a nullable `badge` field (`string | null`) and a nullable `compareAtPrice` field, but no inventory availability field or admin controls. The planned database schema has a separate `is_available` field, but the storefront has not integrated it. A non-empty demo badge can be displayed; a null or blank value produces no badge. These data fields do not constitute an implemented admin feature or inventory workflow.
