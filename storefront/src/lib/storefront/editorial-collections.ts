@@ -5,7 +5,9 @@ export type StoreEditorialCollection = {
   slug: string;
   title: string;
   description: string;
-  bookIds: readonly string[];
+  imageUrl: string | null;
+  sortOrder: number;
+  productIds: readonly string[];
 };
 
 export function getStoreEditorialCollections(
@@ -16,14 +18,22 @@ export function getStoreEditorialCollections(
     slug: shelf.slug,
     title: `${shelf.title} ${shelf.accent}`,
     description: shelf.description,
-    bookIds: shelf.bookIds,
+    imageUrl: null,
+    sortOrder: 0,
+    productIds: shelf.bookIds,
   }));
 }
 
-export function getStoreEditorialCollectionBySlug(homePage: HomePageData, slug: string) {
-  return getStoreEditorialCollections(homePage).find((collection) => collection.slug === slug);
+export function findStoreEditorialCollectionBySlug(
+  collections: readonly StoreEditorialCollection[],
+  slug: string,
+) {
+  return collections.find((collection) => collection.slug === slug);
 }
 
-export function getStoreEditorialCollectionById(homePage: HomePageData, id: string) {
-  return getStoreEditorialCollections(homePage).find((collection) => collection.id === id);
+export function findStoreEditorialCollectionById(
+  collections: readonly StoreEditorialCollection[],
+  id: string,
+) {
+  return collections.find((collection) => collection.id === id);
 }

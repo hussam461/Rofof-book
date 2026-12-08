@@ -4,7 +4,7 @@ An Arabic-language online bookstore built with Next.js, React, and TypeScript, w
 
 ## Project status
 
-The storefront uses demo data for homepage editorial content and settings. When Supabase environment variables are configured, published products and the category hierarchy are read from the development or deployment database. Demo categories remain visible until at least one category is published. Cart and wishlist state are persisted in the user's browser.
+The storefront uses demo data for homepage editorial content and settings. When Supabase environment variables are configured, published products, categories, and editorial collections are read from the development or deployment database. Published collections with images appear as image-only links on the homepage, and their detail pages list the assigned products. Demo categories and collections remain available until their corresponding database tables have published rows. Cart and wishlist state are persisted in the user's browser.
 
 ## Prerequisites
 
@@ -36,7 +36,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-To enable the Supabase-backed product detail catalog, copy `storefront/.env.example` to `storefront/.env.local` and set the development project's URL and publishable key. Without those variables, product pages continue to use demo products. Never use a Supabase secret or service-role key in the storefront.
+To enable the Supabase-backed catalog, copy `storefront/.env.example` to `storefront/.env.local` and set the development project's URL and publishable key. Without those variables, product, category, and collection pages use demo data. Never use a Supabase secret or service-role key in the storefront.
 
 ## Checks and production build
 

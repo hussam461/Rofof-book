@@ -1,9 +1,8 @@
 import { cacheLife } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPublishedStoreCategoryProductLinks } from "@/lib/supabase/storefront-categories";
+import { STORE_COVERS_BUCKET } from "@/lib/supabase/storage";
 import type { StoreProduct } from "@/lib/storefront/types";
-
-const COVERS_BUCKET = "rofof-covers";
 
 export async function getPublishedStoreProducts(): Promise<StoreProduct[]> {
   "use cache";
@@ -48,7 +47,7 @@ export async function getPublishedStoreProducts(): Promise<StoreProduct[]> {
       throw new Error(`Unsupported storefront product type: ${row.product_type}`);
     }
 
-    const coverImage = supabase.storage.from(COVERS_BUCKET).getPublicUrl(row.cover_path).data.publicUrl;
+    const coverImage = supabase.storage.from(STORE_COVERS_BUCKET).getPublicUrl(row.cover_path).data.publicUrl;
 
     return {
       id: row.id,

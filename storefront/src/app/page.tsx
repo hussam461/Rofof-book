@@ -3,8 +3,14 @@ import { ArrowLeft, Sparkles } from "lucide-react";
 import { BookShelf } from "@/components/book-shelf";
 import { CategoriesCarousel } from "@/components/categories-carousel";
 import { CatalogLinkCard } from "@/components/catalog-link-card";
+import { FeaturedEditorialCollections } from "@/components/featured-editorial-collections";
 import { StorefrontShell } from "@/components/storefront-shell";
-import { getStoreCategoryCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
+import {
+  getStoreCategoryCatalog,
+  getStoreEditorialCollectionCatalog,
+  getStoreProductCatalog,
+  getStorefrontPageData,
+} from "@/lib/storefront/repository";
 import type { LiteraryGenreSectionContent, StoreBook } from "@/lib/storefront/types";
 
 function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
@@ -31,9 +37,11 @@ function resolveShelfBooks(bookIds: readonly string[], booksById: ReadonlyMap<st
 }
 
 export default async function Home() {
-  const [{ homePage, settings, products }, categoryCatalog] = await Promise.all([
+  const [{ homePage, settings }, categoryCatalog, editorialCollectionCatalog, products] = await Promise.all([
     getStorefrontPageData(),
     getStoreCategoryCatalog(),
+    getStoreEditorialCollectionCatalog(),
+    getStoreProductCatalog(),
   ]);
   const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
   const categorySection = {
@@ -61,6 +69,14 @@ export default async function Home() {
             <a className="banner-button" href={homePage.hero.actionHref}>{homePage.hero.actionLabel} <ArrowLeft size={17} /></a>
           </div>
         </section>
+
+        {editorialCollectionCatalog.source === "database" && (
+          <FeaturedEditorialCollections
+            collections={editorialCollectionCatalog.collections.filter(
+              (collection): collection is typeof collection & { imageUrl: string } => Boolean(collection.imageUrl),
+            )}
+          />
+        )}
 
         {categorySection.categories.length > 0 && <CategoriesCarousel section={categorySection} />}
         {categoryCatalog.source === "demo" && <LiteraryGenres section={homePage.genreSection} />}

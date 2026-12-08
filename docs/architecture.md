@@ -6,7 +6,7 @@ This document describes the current storefront architecture and its boundary wit
 
 The application uses the Next.js App Router, React, and TypeScript. Route pages and server components read and prepare storefront data, then pass the required values to presentation components. Client components handle interactions that depend on browser state, such as the cart and wishlist.
 
-Homepage editorial content and storefront settings currently come from demo data in the repository. When Supabase public environment variables are configured, product details use the `storefront_products` view and the category hierarchy uses `categories` plus `category_products`. Demo categories remain visible until the development database has at least one published category. The migration has been applied to the development database, but not to production.
+Homepage editorial content and storefront settings currently come from demo data in the repository. When Supabase public environment variables are configured, published products, the category hierarchy, and editorial collections are read from the development or deployment database. Demo categories and editorial collections remain available as fallbacks until their respective database tables contain published rows. The migration has been applied to the development database, but not to production.
 
 ## Source map
 
@@ -31,6 +31,7 @@ src/
 ├── components/                               # Storefront and UI components
 │   ├── catalog-link-card.tsx                 # Reusable category/collection navigation card
 │   ├── catalog-products-page.tsx              # Shared category and collection product layout
+│   ├── featured-editorial-collections.tsx    # Image-only homepage links for image-backed collections
 │   ├── product-card.tsx                      # Shared product card
 │   ├── store-header.tsx                      # Shared navigation, search, and cart controls
 │   ├── storefront-shell.tsx                  # Shared announcement, header, and footer
@@ -43,6 +44,7 @@ src/
     │   ├── database.types.ts                 # Generated types for the development schema
     │   ├── server.ts                         # Server-only public Supabase client
     │   ├── storefront-categories.ts           # Published category hierarchy and product links
+    │   ├── storefront-editorial-collections.ts # Published collections and product assignments
     │   └── storefront-products.ts            # Published product query and StoreProduct mapping
     └── storefront/
         ├── categories.ts                     # Derives categories and their book membership
@@ -60,10 +62,10 @@ Public catalog routes use explicit slugs, while `id` values remain internal iden
 
 ## Storefront data flow
 
-1. Server pages use `getStorefrontPageData()` from `src/lib/storefront/repository.ts` for homepage content, settings, series, and the demo product catalog. Product detail pages, metadata, and static parameters use `getStoreProductCatalog()` for the database-backed catalog plus non-conflicting demo products.
-2. Homepage editorial content and settings come from `mock-content.ts`; demo books come from `src/lib/books.ts`, and demo series come from `mock-series.ts`. `getStoreProductCatalog()` combines available published products from the public Supabase view with non-conflicting demo products when configured. `getStoreCategoryCatalog()` reads the published hierarchy and product assignments from Supabase; it uses demo categories if no published database categories exist.
+1. Server pages use `getStorefrontPageData()` from `src/lib/storefront/repository.ts` for homepage content and settings. Product detail pages, collection pages, metadata, and static parameters use `getStoreProductCatalog()` for the database-backed catalog plus non-conflicting demo products.
+2. Homepage editorial content and settings come from `mock-content.ts`; demo books come from `src/lib/books.ts`, and demo series come from `mock-series.ts`. `getStoreProductCatalog()` combines available published products from the public Supabase view with non-conflicting demo products when configured. `getStoreCategoryCatalog()` reads the published hierarchy and product assignments from Supabase; it uses demo categories if no published database categories exist. `getStoreEditorialCollectionCatalog()` reads published editorial collections and their ordered product assignments; it uses demo collections if no published database collections exist.
 3. `buildStoreCatalog()` combines books and series into `StoreProduct` items with separate `id` and `slug` fields plus a `productKind` discriminator. Book-to-taxonomy links use internal `categoryIds`; editorial collection membership is kept separate.
-4. `categories.ts` derives book categories and literary genres from the homepage taxonomy data. `editorial-collections.ts` derives curated collections from homepage shelf definitions. Each model has its own lookup functions and route behavior.
+4. `categories.ts` derives demo categories and literary genres from homepage taxonomy data. `editorial-collections.ts` derives demo collections from homepage shelf definitions; database collections are mapped separately by `storefront-editorial-collections.ts`. Each model has its own lookup functions and route behavior.
 5. `CatalogProductsPage` shares presentation for category and editorial-collection detail pages. `CatalogLinkCard` is reused by category and collection indexes.
 6. `StorefrontShell` composes the shared announcement bar (optional), header, page content, and footer. Server pages pass prepared data to presentation components rather than coupling catalog content to each UI component.
 
@@ -74,7 +76,7 @@ Storefront reads are kept behind `repository.ts`. The database adapter is isolat
 - Supabase CLI configuration and migration files live in the repository-level `/supabase` directory because the database is shared project infrastructure, not storefront source code.
 - The catalog migration defines products, hierarchical `categories`, `category_products`, non-hierarchical `editorial_collections`, `editorial_collection_products`, access policies, and cover storage.
 - Category and editorial-collection slugs share the legacy `/collections/[slug]` namespace with series-product slugs, so the migration coordinates uniqueness across these types with shared transaction-level advisory locks. Book-product slugs use the separate `/books/[slug]` route namespace; product slugs remain unique within `products`.
-- RLS allows public reads of published catalog rows and restricts writes to users in the administrator allowlist. The `server.ts` Supabase client uses only the public URL and publishable key; no service-role key is used. Product details and category pages read published products through `storefront_products`; category pages also read `categories` and `category_products`, including child categories and ordered direct product assignments. Public cover paths use the `rofof-covers` bucket. These reads are cached briefly with Next.js Cache Components. Homepage editorial content, shelves, settings, and editorial collections remain demo-backed. The migration has been applied to development but not production.
+- RLS allows public reads of published catalog rows and restricts writes to users in the administrator allowlist. The `server.ts` Supabase client uses only the public URL and publishable key; no service-role key is used. Product details and category pages read published products through `storefront_products`; category pages also read `categories` and `category_products`, including child categories and ordered direct product assignments. Published editorial collections and their ordered product memberships are read from `editorial_collections` and `editorial_collection_products`. Collection images and product covers use public paths in the `rofof-covers` bucket. These reads are cached briefly with Next.js Cache Components. Homepage image links show published database collections that have an image; the editorial-collection index and detail routes use demo collections only while the database has no published collections. Homepage shelves and settings remain demo-backed. The migration has been applied to development but not production.
 - The development connection currently reads the `public.storefront_products` view successfully. Confirm `public` schema exposure separately when configuring production; schema exposure is separate from SQL grants and RLS ([Supabase changelog](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)).
 
 ## Client state and browser storage
@@ -105,7 +107,7 @@ Legacy category and editorial-collection links resolve by their old identifiers 
 
 ## Current scope boundaries
 
-- Homepage hero, shelves, editorial collections, and storefront settings remain demo data stored in the codebase. The product-detail catalog combines available published database products with demo products that do not collide by slug or id, preserving existing demo links during this migration stage. Published database categories replace the demo category cards; demo categories remain as a fallback until the first category is published.
+- Homepage hero, shelves, and storefront settings remain demo data stored in the codebase. Published database editorial collections with images appear as image-only links on the homepage; their detail pages show the assigned products. The editorial-collection index and detail routes use demo collections only until the first collection is published. The product catalog combines available published database products with demo products that do not collide by slug or id, preserving existing demo links during this migration stage. Published database categories replace the demo category cards; demo categories remain as a fallback until the first category is published.
 - There is no content-management service or admin panel yet.
 - Cart and wishlist data are stored locally in the browser; they are not centralized user records.
 - This document describes the current implementation. Add database integration, schema, deployment, and admin-panel details as those areas are implemented and their decisions are confirmed.

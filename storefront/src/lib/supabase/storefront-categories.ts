@@ -1,8 +1,7 @@
 import { cacheLife } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { STORE_COVERS_BUCKET } from "@/lib/supabase/storage";
 import type { StoreCatalogCategory } from "@/lib/storefront/categories";
-
-const COVERS_BUCKET = "rofof-covers";
 
 export type StoreCategoryProductLink = {
   categoryId: string;
@@ -77,7 +76,7 @@ export async function getPublishedStoreCategories(): Promise<StoreCatalogCategor
         ? category.parent_category_id
         : null,
     imageUrl: category.image_path
-      ? supabase.storage.from(COVERS_BUCKET).getPublicUrl(category.image_path).data.publicUrl
+      ? supabase.storage.from(STORE_COVERS_BUCKET).getPublicUrl(category.image_path).data.publicUrl
       : null,
     sortOrder: category.sort_order,
   }));

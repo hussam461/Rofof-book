@@ -3,7 +3,9 @@ import { demoHomePageContent, demoStorefrontSettings } from "@/lib/storefront/mo
 import { demoBookSeries } from "@/lib/storefront/mock-series";
 import { buildStoreCatalog } from "@/lib/storefront/catalog";
 import { getStoreCategories, type StoreCatalogCategory } from "@/lib/storefront/categories";
+import { getStoreEditorialCollections, type StoreEditorialCollection } from "@/lib/storefront/editorial-collections";
 import { getPublishedStoreCategories } from "@/lib/supabase/storefront-categories";
+import { getPublishedStoreEditorialCollections } from "@/lib/supabase/storefront-editorial-collections";
 import { getPublishedStoreProducts } from "@/lib/supabase/storefront-products";
 import { hasSupabasePublicConfig } from "@/lib/supabase/server";
 import type { BookSeries, HomePageData, StorefrontRepository, StorefrontSettings, StoreProduct } from "@/lib/storefront/types";
@@ -84,6 +86,22 @@ export async function getStoreCategoryCatalog(): Promise<{
   }
 
   return { categories: getStoreCategories(homePage), source: "demo" };
+}
+
+export async function getStoreEditorialCollectionCatalog(): Promise<{
+  collections: StoreEditorialCollection[];
+  source: "database" | "demo";
+}> {
+  const [homePage, databaseCollections] = await Promise.all([
+    getHomePageData(),
+    hasSupabasePublicConfig() ? getPublishedStoreEditorialCollections() : Promise.resolve(null),
+  ]);
+
+  if (databaseCollections?.length) {
+    return { collections: databaseCollections, source: "database" };
+  }
+
+  return { collections: getStoreEditorialCollections(homePage), source: "demo" };
 }
 
 export function getStorefrontPageData() {
