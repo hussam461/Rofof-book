@@ -6,10 +6,13 @@ export type StoreCatalogCategory = {
   name: string;
   description: string;
   kind: "category" | "genre";
-  bookIds: readonly string[];
+  productIds: readonly string[];
+  parentCategoryId: string | null;
+  imageUrl: string | null;
+  sortOrder: number;
 };
 
-function getCategoryBookIds(homePage: HomePageData, categoryId: string): string[] {
+function getCategoryProductIds(homePage: HomePageData, categoryId: string): string[] {
   return homePage.books.flatMap((book) =>
     book.categoryIds.includes(categoryId) ? [book.id] : [],
   );
@@ -22,7 +25,10 @@ export function getStoreCategories(homePage: HomePageData): StoreCatalogCategory
     name: category.name,
     description: homePage.categorySection.description,
     kind: "category" as const,
-    bookIds: getCategoryBookIds(homePage, category.id),
+    productIds: getCategoryProductIds(homePage, category.id),
+    parentCategoryId: null,
+    imageUrl: category.imageUrl ?? null,
+    sortOrder: 0,
   }));
 
   const literaryGenres = homePage.genreSection.genres.map((genre) => ({
@@ -31,7 +37,10 @@ export function getStoreCategories(homePage: HomePageData): StoreCatalogCategory
     name: genre.name,
     description: homePage.genreSection.description,
     kind: "genre" as const,
-    bookIds: getCategoryBookIds(homePage, genre.id),
+    productIds: getCategoryProductIds(homePage, genre.id),
+    parentCategoryId: null,
+    imageUrl: genre.imageUrl ?? null,
+    sortOrder: 0,
   }));
 
   return [...categories, ...literaryGenres];
@@ -43,4 +52,12 @@ export function getStoreCategoryBySlug(homePage: HomePageData, slug: string) {
 
 export function getStoreCategoryById(homePage: HomePageData, id: string) {
   return getStoreCategories(homePage).find((category) => category.id === id);
+}
+
+export function findStoreCategoryBySlug(categories: readonly StoreCatalogCategory[], slug: string) {
+  return categories.find((category) => category.slug === slug);
+}
+
+export function findStoreCategoryById(categories: readonly StoreCatalogCategory[], id: string) {
+  return categories.find((category) => category.id === id);
 }

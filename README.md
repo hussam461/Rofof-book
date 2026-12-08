@@ -4,7 +4,7 @@ An Arabic-language online bookstore built with Next.js, React, and TypeScript, w
 
 ## Project status
 
-The storefront uses in-repository demo data for homepage content, taxonomy, and settings. When Supabase environment variables are configured, published products on the product detail route are read from the development or deployment database through the public `storefront_products` view. Cart and wishlist state are persisted in the user's browser.
+The storefront uses demo data for homepage editorial content and settings. When Supabase environment variables are configured, published products and the category hierarchy are read from the development or deployment database. Demo categories remain visible until at least one category is published. Cart and wishlist state are persisted in the user's browser.
 
 ## Prerequisites
 

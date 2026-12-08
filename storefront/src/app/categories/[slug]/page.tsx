@@ -3,23 +3,31 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { CatalogProductsPage } from "@/components/catalog-products-page";
-import { getStoreCategories, getStoreCategoryById, getStoreCategoryBySlug } from "@/lib/storefront/categories";
+import {
+  findStoreCategoryById,
+  findStoreCategoryBySlug,
+} from "@/lib/storefront/categories";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getHomePageData, getStorefrontPageData } from "@/lib/storefront/repository";
+import { getStoreCategoryCatalog, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 
 type CategoryPageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export async function generateStaticParams() {
-  const homePage = await getHomePageData();
-  return getStoreCategories(homePage).map(({ slug }) => ({ slug }));
+  const { categories } = await getStoreCategoryCatalog();
+  return categories.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
-  const [{ slug }, homePage] = await Promise.all([params, getHomePageData()]);
-  const category = getStoreCategoryBySlug(homePage, slug);
-  const legacyCategory = category ? null : getStoreCategoryById(homePage, slug);
+  const [{ slug }, categoryCatalog] = await Promise.all([
+    params,
+    getStoreCategoryCatalog(),
+  ]);
+  const category = findStoreCategoryBySlug(categoryCatalog.categories, slug);
+  const legacyCategory = category
+    ? null
+    : findStoreCategoryById(categoryCatalog.categories, slug);
   const resolvedCategory = category ?? legacyCategory;
 
   if (!resolvedCategory) return { title: "التصنيف غير موجود | رفوف", robots: { index: false } };
@@ -33,21 +41,34 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
-  const { homePage, settings, products } = await getStorefrontPageData();
-  const { slug } = await params;
-  const category = getStoreCategoryBySlug(homePage, slug);
+  const [{ homePage, settings }, products, categoryCatalog, { slug }] = await Promise.all([
+    getStorefrontPageData(),
+    getStoreProductCatalog(),
+    getStoreCategoryCatalog(),
+    params,
+  ]);
+  const category = findStoreCategoryBySlug(categoryCatalog.categories, slug);
   if (!category) {
-    const legacyCategory = getStoreCategoryById(homePage, slug);
+    const legacyCategory = findStoreCategoryById(categoryCatalog.categories, slug);
     if (legacyCategory) redirect(`/categories/${legacyCategory.slug}`);
   }
 
   if (!category) notFound();
 
-  const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
-  const books = category.bookIds.flatMap((id) => {
-    const book = booksById.get(id);
-    return book ? [book] : [];
+  const productsById = new Map(products.map((product) => [product.id, product] as const));
+  const categoryProducts = category.productIds.flatMap((id) => {
+    const product = productsById.get(id);
+    return product ? [product] : [];
   });
+  const childCategories = categoryCatalog.categories
+    .filter((candidate) => candidate.parentCategoryId === category.id)
+    .map(({ id, slug: categorySlug, name, imageUrl, description }) => ({
+      id,
+      slug: categorySlug,
+      name,
+      imageUrl,
+      description,
+    }));
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (
@@ -60,10 +81,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <CatalogProductsPage
         title={category.name}
         description={category.description}
-        kindLabel={category.kind === "genre" ? "تصنيف أدبي" : "قسم كتب"}
+        kindLabel={category.kind === "genre" ? "تصنيف أدبي" : category.parentCategoryId ? "تصنيف فرعي" : "قسم كتب"}
         parentLabel="أقسام الكتب"
         parentHref="/#categories"
-        products={books}
+        products={categoryProducts}
+        childCategories={childCategories}
       />
     </StorefrontShell>
   );

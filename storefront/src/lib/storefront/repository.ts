@@ -2,6 +2,8 @@ import { allBooks } from "@/lib/books";
 import { demoHomePageContent, demoStorefrontSettings } from "@/lib/storefront/mock-content";
 import { demoBookSeries } from "@/lib/storefront/mock-series";
 import { buildStoreCatalog } from "@/lib/storefront/catalog";
+import { getStoreCategories, type StoreCatalogCategory } from "@/lib/storefront/categories";
+import { getPublishedStoreCategories } from "@/lib/supabase/storefront-categories";
 import { getPublishedStoreProducts } from "@/lib/supabase/storefront-products";
 import { hasSupabasePublicConfig } from "@/lib/supabase/server";
 import type { BookSeries, HomePageData, StorefrontRepository, StorefrontSettings, StoreProduct } from "@/lib/storefront/types";
@@ -66,6 +68,22 @@ export async function getStoreProductCatalog(): Promise<StoreProduct[]> {
     ...publishedProducts,
     ...demoStorefront.products.filter((product) => !databaseSlugs.has(product.slug) && !databaseIds.has(product.id)),
   ];
+}
+
+export async function getStoreCategoryCatalog(): Promise<{
+  categories: StoreCatalogCategory[];
+  source: "database" | "demo";
+}> {
+  const [homePage, databaseCategories] = await Promise.all([
+    getHomePageData(),
+    hasSupabasePublicConfig() ? getPublishedStoreCategories() : Promise.resolve(null),
+  ]);
+
+  if (databaseCategories?.length) {
+    return { categories: databaseCategories, source: "database" };
+  }
+
+  return { categories: getStoreCategories(homePage), source: "demo" };
 }
 
 export function getStorefrontPageData() {

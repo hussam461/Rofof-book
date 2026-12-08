@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPublishedStoreCategoryProductLinks } from "@/lib/supabase/storefront-categories";
 import type { StoreProduct } from "@/lib/storefront/types";
 
 const COVERS_BUCKET = "rofof-covers";
@@ -10,18 +11,28 @@ export async function getPublishedStoreProducts(): Promise<StoreProduct[]> {
   cacheLife("minutes");
 
   const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("storefront_products")
-    .select("*")
-    .eq("is_published", true)
-    .eq("is_available", true)
-    .order("title");
+  const [productResult, categoryLinks] = await Promise.all([
+    supabase
+      .from("storefront_products")
+      .select("*")
+      .eq("is_published", true)
+      .eq("is_available", true)
+      .order("title"),
+    getPublishedStoreCategoryProductLinks(),
+  ]);
 
-  if (error) {
-    throw new Error(`Unable to load published products from Supabase: ${error.message}`);
+  if (productResult.error) {
+    throw new Error(`Unable to load published products from Supabase: ${productResult.error.message}`);
   }
 
-  return (data ?? []).map((row): StoreProduct => {
+  const categoryIdsByProduct = new Map<string, string[]>();
+  for (const { categoryId, productId } of categoryLinks) {
+    const categoryIds = categoryIdsByProduct.get(productId) ?? [];
+    categoryIds.push(categoryId);
+    categoryIdsByProduct.set(productId, categoryIds);
+  }
+
+  return (productResult.data ?? []).map((row): StoreProduct => {
     if (
       !row.id ||
       !row.slug ||
@@ -52,7 +63,7 @@ export async function getPublishedStoreProducts(): Promise<StoreProduct[]> {
       mark: row.title,
       coverImage,
       productKind: row.product_type,
-      categoryIds: [],
+      categoryIds: categoryIdsByProduct.get(row.id) ?? [],
     };
   });
 }

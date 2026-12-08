@@ -12,7 +12,7 @@ import { BookPrice } from "@/components/book-price";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreCategories } from "@/lib/storefront/categories";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getHomePageData, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
+import { getHomePageData, getStoreCategoryCatalog, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 import type { StoreProduct } from "@/lib/storefront/types";
 
 type BookDetailsPageProps = {
@@ -55,9 +55,10 @@ function BookDetailsLoading() {
 }
 
 export default async function BookDetailsPage({ params }: BookDetailsPageProps) {
-  const [{ homePage, settings }, products] = await Promise.all([
+  const [{ homePage, settings }, products, categoryCatalog] = await Promise.all([
     getStorefrontPageData(),
     getStoreProductCatalog(),
+    getStoreCategoryCatalog(),
   ]);
   const navigation = getStoreNavigation(homePage.navigation);
 
@@ -71,7 +72,12 @@ export default async function BookDetailsPage({ params }: BookDetailsPageProps) 
       <main className="book-detail-main">
         <div className="shell book-detail-shell">
           <Suspense fallback={<BookDetailsLoading />}>
-            <BookDetailsContent params={params} homePage={homePage} products={products} />
+            <BookDetailsContent
+              params={params}
+              homePage={homePage}
+              products={products}
+              categories={categoryCatalog.categories}
+            />
           </Suspense>
         </div>
       </main>
@@ -83,9 +89,11 @@ async function BookDetailsContent({
   params,
   homePage,
   products,
+  categories,
 }: BookDetailsPageProps & {
   homePage: Awaited<ReturnType<typeof getHomePageData>>;
   products: readonly StoreProduct[];
+  categories: Awaited<ReturnType<typeof getStoreCategoryCatalog>>["categories"];
 }) {
   const { slug } = await params;
   const book = findProductBySlugOrLegacyId(products, slug);
@@ -93,9 +101,9 @@ async function BookDetailsContent({
   if (!book) notFound();
   if (book.slug !== slug) redirect(`/books/${book.slug}`);
 
-  const primaryCategory = getStoreCategories(homePage).find((category) =>
-    category.bookIds.includes(book.id),
-  ) ?? null;
+  const primaryCategory = categories.find((category) => book.categoryIds.includes(category.id))
+    ?? getStoreCategories(homePage).find((category) => category.productIds.includes(book.id))
+    ?? null;
 
   return (
     <>

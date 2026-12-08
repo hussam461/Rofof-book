@@ -4,7 +4,7 @@ import { BookShelf } from "@/components/book-shelf";
 import { CategoriesCarousel } from "@/components/categories-carousel";
 import { CatalogLinkCard } from "@/components/catalog-link-card";
 import { StorefrontShell } from "@/components/storefront-shell";
-import { getStorefrontPageData } from "@/lib/storefront/repository";
+import { getStoreCategoryCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 import type { LiteraryGenreSectionContent, StoreBook } from "@/lib/storefront/types";
 
 function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
@@ -31,8 +31,17 @@ function resolveShelfBooks(bookIds: readonly string[], booksById: ReadonlyMap<st
 }
 
 export default async function Home() {
-  const { homePage, settings, products } = await getStorefrontPageData();
+  const [{ homePage, settings, products }, categoryCatalog] = await Promise.all([
+    getStorefrontPageData(),
+    getStoreCategoryCatalog(),
+  ]);
   const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
+  const categorySection = {
+    ...homePage.categorySection,
+    categories: categoryCatalog.categories
+      .filter(({ parentCategoryId }) => parentCategoryId === null)
+      .map(({ id, slug, name, imageUrl, description }) => ({ id, slug, name, imageUrl, description })),
+  };
 
   return (
     <StorefrontShell
@@ -53,8 +62,8 @@ export default async function Home() {
           </div>
         </section>
 
-        <CategoriesCarousel section={homePage.categorySection} />
-        <LiteraryGenres section={homePage.genreSection} />
+        {categorySection.categories.length > 0 && <CategoriesCarousel section={categorySection} />}
+        {categoryCatalog.source === "demo" && <LiteraryGenres section={homePage.genreSection} />}
 
         {homePage.shelves.map(({ bookIds, ...section }) => (
           <BookShelf key={section.id} {...section} books={resolveShelfBooks(bookIds, booksById)} />

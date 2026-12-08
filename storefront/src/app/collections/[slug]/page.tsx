@@ -3,19 +3,23 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { CatalogProductsPage } from "@/components/catalog-products-page";
-import { getStoreCategories, getStoreCategoryById, getStoreCategoryBySlug } from "@/lib/storefront/categories";
+import { findStoreCategoryById, findStoreCategoryBySlug } from "@/lib/storefront/categories";
 import { getStoreEditorialCollectionById, getStoreEditorialCollectionBySlug, getStoreEditorialCollections } from "@/lib/storefront/editorial-collections";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getBookSeries, getHomePageData, getStorefrontPageData } from "@/lib/storefront/repository";
+import { getBookSeries, getHomePageData, getStoreCategoryCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 
 type CollectionPageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export async function generateStaticParams() {
-  const [homePage, series] = await Promise.all([getHomePageData(), getBookSeries()]);
+  const [homePage, series, categoryCatalog] = await Promise.all([
+    getHomePageData(),
+    getBookSeries(),
+    getStoreCategoryCatalog(),
+  ]);
   const slugs = [
-    ...getStoreCategories(homePage).flatMap(({ id, slug }) => [slug, id]),
+    ...categoryCatalog.categories.flatMap(({ id, slug }) => [slug, id]),
     ...getStoreEditorialCollections(homePage).flatMap(({ id, slug }) => [slug, id]),
     ...series.flatMap(({ id, slug }) => [slug, id]),
   ];
@@ -24,13 +28,14 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
-  const [{ slug }, homePage, series] = await Promise.all([
+  const [{ slug }, homePage, series, categoryCatalog] = await Promise.all([
     params,
     getHomePageData(),
     getBookSeries(),
+    getStoreCategoryCatalog(),
   ]);
-  const category = getStoreCategoryBySlug(homePage, slug);
-  const legacyCategory = category ? null : getStoreCategoryById(homePage, slug);
+  const category = findStoreCategoryBySlug(categoryCatalog.categories, slug);
+  const legacyCategory = category ? null : findStoreCategoryById(categoryCatalog.categories, slug);
   const resolvedCategory = category ?? legacyCategory;
   if (resolvedCategory) {
     return {
@@ -67,13 +72,16 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
-  const { homePage, settings, series, products } = await getStorefrontPageData();
-  const { slug } = await params;
+  const [{ homePage, settings, series, products }, categoryCatalog, { slug }] = await Promise.all([
+    getStorefrontPageData(),
+    getStoreCategoryCatalog(),
+    params,
+  ]);
 
-  const category = getStoreCategoryBySlug(homePage, slug);
+  const category = findStoreCategoryBySlug(categoryCatalog.categories, slug);
   if (category) redirect(`/categories/${category.slug}`);
 
-  const legacyCategory = getStoreCategoryById(homePage, slug);
+  const legacyCategory = findStoreCategoryById(categoryCatalog.categories, slug);
   if (legacyCategory) redirect(`/categories/${legacyCategory.slug}`);
 
   const collection = getStoreEditorialCollectionBySlug(homePage, slug);

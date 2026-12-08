@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { CollectionProductList } from "@/components/collection-product-list";
+import { CatalogLinkCard } from "@/components/catalog-link-card";
 import type { ProductCardItem } from "@/components/product-card";
+import type { CatalogLinkCardContent } from "@/lib/storefront/types";
 
 type CatalogProductsPageProps = {
   title: string;
@@ -10,6 +12,7 @@ type CatalogProductsPageProps = {
   parentLabel: string;
   parentHref: string;
   products: readonly ProductCardItem[];
+  childCategories?: readonly CatalogLinkCardContent[];
 };
 
 export function CatalogProductsPage({
@@ -19,6 +22,7 @@ export function CatalogProductsPage({
   parentLabel,
   parentHref,
   products,
+  childCategories = [],
 }: CatalogProductsPageProps) {
   return (
     <main className="collection-main">
@@ -36,6 +40,14 @@ export function CatalogProductsPage({
           <h1>{title}</h1>
           <p>{description}</p>
         </header>
+
+        {childCategories.length > 0 && (
+          <section className="catalog-child-categories" aria-label="التصنيفات الفرعية">
+            <div className="category-grid">
+              {childCategories.map((category) => <CatalogLinkCard key={category.id} item={category} />)}
+            </div>
+          </section>
+        )}
 
         <CollectionProductList
           products={products}
