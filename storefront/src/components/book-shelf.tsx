@@ -7,6 +7,7 @@ import { ProductCard, type ProductCardItem } from "@/components/product-card";
 
 type BookShelfProps = {
   id: string;
+  slug: string;
   title: string;
   accent: string;
   description: string;
@@ -14,7 +15,7 @@ type BookShelfProps = {
   tone: string;
 };
 
-export function BookShelf({ id, title, accent, description, books, tone }: BookShelfProps) {
+export function BookShelf({ id, slug, title, accent, description, books, tone }: BookShelfProps) {
   const [activePage, setActivePage] = useState(0);
   const [booksPerPage, setBooksPerPage] = useState(6);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -122,7 +123,7 @@ export function BookShelf({ id, title, accent, description, books, tone }: BookS
                 onClick={() => scrollToPage(Math.max(activePage - 1, 0))}
               />
             </div>
-            <Link className="text-link" href={`/collections/${id}`}>عرض الكل</Link>
+            <Link className="text-link" href={`/collections/${slug}`}>عرض الكل</Link>
           </div>
         </div>
         <div

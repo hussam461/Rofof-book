@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BookOpenText } from "lucide-react";
 import { CarouselControlButton } from "@/components/carousel-control-button";
-import { CategoryCard } from "@/components/category-card";
+import { CatalogLinkCard } from "@/components/catalog-link-card";
 import type { CategorySectionContent } from "@/lib/storefront/types";
 
 const pageSize = 12;
@@ -56,7 +56,7 @@ export function CategoriesCarousel({ section }: CategoriesCarouselProps) {
         </div>
 
         <div className="category-grid">
-          {visibleCategories.map((category) => <CategoryCard key={category.id} category={category} />)}
+          {visibleCategories.map((category) => <CatalogLinkCard key={category.id} item={category} />)}
         </div>
       </div>
     </section>

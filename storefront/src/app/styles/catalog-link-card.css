@@ -1,11 +1,17 @@
-/* Shared category card used by book categories and literary genres. */
+/* Shared catalog navigation cards for categories and editorial collections. */
 .category-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 17px;
 }
 
-.category-card {
+.editorial-collections-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.catalog-link-card {
   display: flex;
   min-width: 0;
   min-height: 178px;
@@ -24,19 +30,19 @@
   transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
 
-.category-card:hover,
-.category-card:focus-visible {
+.catalog-link-card:hover,
+.catalog-link-card:focus-visible {
   transform: translateY(-2px);
   border-color: #d5c49c;
   box-shadow: 0 7px 14px #42371a10;
 }
 
-.category-card:focus-visible {
+.catalog-link-card:focus-visible {
   outline: 2px solid #b88436;
   outline-offset: 2px;
 }
 
-.category-card-art {
+.catalog-link-card-art {
   position: relative;
   display: grid;
   width: clamp(64px, 8vw, 96px);
@@ -52,22 +58,22 @@
   transition: transform .3s ease, box-shadow .3s ease;
 }
 
-.category-card-art-image {
+.catalog-link-card-art-image {
   object-fit: cover;
 }
 
-.category-card-art-icon {
+.catalog-link-card-art-icon {
   width: 42%;
   height: 42%;
 }
 
-.category-card:hover .category-card-art,
-.category-card:focus-visible .category-card-art {
+.catalog-link-card:hover .catalog-link-card-art,
+.catalog-link-card:focus-visible .catalog-link-card-art {
   transform: scale(1.035);
   box-shadow: 0 0 0 1px #ba8c43, 0 8px 17px #253b2c30;
 }
 
-.category-card-bottom {
+.catalog-link-card-bottom {
   position: relative;
   display: flex;
   width: 100%;
@@ -78,7 +84,7 @@
   padding-inline: 25px;
 }
 
-.category-card-name {
+.catalog-link-card-name {
   display: -webkit-box;
   overflow: hidden;
   color: #173e2f;
@@ -90,7 +96,7 @@
   -webkit-line-clamp: 2;
 }
 
-.category-card-arrow {
+.catalog-link-card-arrow {
   position: absolute;
   bottom: 1px;
   left: 0;
@@ -105,15 +111,60 @@
   transition: transform .2s ease, background .2s ease;
 }
 
-.category-card:hover .category-card-arrow,
-.category-card:focus-visible .category-card-arrow {
+.catalog-link-card:hover .catalog-link-card-arrow,
+.catalog-link-card:focus-visible .catalog-link-card-arrow {
   transform: translateX(-3px);
   background: #b88436;
+}
+
+.catalog-link-card--editorial {
+  min-height: 205px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  text-align: right;
+}
+
+.catalog-link-card--editorial .catalog-link-card-art {
+  width: 62px;
+  border-radius: 20px 20px 20px 7px;
+}
+
+.catalog-link-card--editorial .catalog-link-card-bottom {
+  min-height: 30px;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  padding-inline: 0 34px;
+}
+
+.catalog-link-card--editorial .catalog-link-card-name {
+  font-size: 14px;
+  text-align: right;
+  -webkit-line-clamp: 1;
+}
+
+.catalog-link-card--editorial .catalog-link-card-arrow {
+  bottom: 2px;
+}
+
+.catalog-link-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #718078;
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: right;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 @media (max-width: 900px) {
   .category-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .editorial-collections-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -123,30 +174,58 @@
     gap: 10px;
   }
 
-  .category-card {
+  .editorial-collections-grid {
+    gap: 10px;
+  }
+
+  .catalog-link-card {
     min-height: 132px;
     gap: 7px;
     padding: 10px 8px 8px;
     border-radius: 17px;
   }
 
-  .category-card-art {
+  .catalog-link-card-art {
     width: clamp(60px, 14vw, 82px);
     border-width: 3px;
   }
 
-  .category-card-bottom {
+  .catalog-link-card-bottom {
     min-height: 27px;
     padding-inline: 20px;
   }
 
-  .category-card-name {
+  .catalog-link-card-name {
     font-size: 10px;
   }
 
-  .category-card-arrow {
+  .catalog-link-card-arrow {
     width: 22px;
     height: 22px;
+  }
+
+  .catalog-link-card--editorial {
+    min-height: 176px;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .catalog-link-card--editorial .catalog-link-card-art {
+    width: 52px;
+  }
+
+  .catalog-link-card--editorial .catalog-link-card-bottom {
+    min-height: 27px;
+    padding-inline: 0 28px;
+  }
+
+  .catalog-link-card--editorial .catalog-link-card-name {
+    font-size: 12px;
+  }
+
+  .catalog-link-card-description {
+    font-size: 11px;
   }
 }
 
@@ -157,18 +236,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .category-card,
-  .category-card-art,
-  .category-card-arrow {
+  .catalog-link-card,
+  .catalog-link-card-art,
+  .catalog-link-card-arrow {
     transition: none;
   }
 
-  .category-card:hover,
-  .category-card:focus-visible,
-  .category-card:hover .category-card-art,
-  .category-card:focus-visible .category-card-art,
-  .category-card:hover .category-card-arrow,
-  .category-card:focus-visible .category-card-arrow {
+  .catalog-link-card:hover,
+  .catalog-link-card:focus-visible,
+  .catalog-link-card:hover .catalog-link-card-art,
+  .catalog-link-card:focus-visible .catalog-link-card-art,
+  .catalog-link-card:hover .catalog-link-card-arrow,
+  .catalog-link-card:focus-visible .catalog-link-card-arrow {
     transform: none;
   }
 }

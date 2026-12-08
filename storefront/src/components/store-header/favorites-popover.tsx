@@ -58,14 +58,14 @@ export function FavoritesPopover({
             <li key={product.id}>
               <Link
                 className={`mini-cover ${product.cover}`}
-                href={`/books/${product.id}`}
+                href={`/books/${product.slug}`}
                 aria-label={`عرض ${product.title}`}
                 onClick={onNavigate}
               >
                 {product.coverImage ? <Image src={product.coverImage} alt="" fill sizes="40px" /> : <BookOpen size={19} />}
               </Link>
               <div className="store-line-info">
-                <Link className="store-line-link" href={`/books/${product.id}`} onClick={onNavigate}>
+                <Link className="store-line-link" href={`/books/${product.slug}`} onClick={onNavigate}>
                   <strong>{product.title}</strong>
                 </Link>
                 <small>{formatPrice(product.price)}</small>

@@ -1,5 +1,6 @@
 type ProductPresentation = {
   id: string;
+  slug: string;
   title: string;
   description: string | null;
   author: string | null;
@@ -13,14 +14,14 @@ type ProductPresentation = {
 
 export type StoreBook = Omit<ProductPresentation, "description"> & {
   description?: string | null;
-  collectionIds: readonly string[];
+  categoryIds: readonly string[];
 };
 
 export type BookSeries = Omit<ProductPresentation, "description"> & { description: string };
 
 export type StoreProduct = ProductPresentation & {
   productKind: "book" | "series";
-  collectionIds: readonly string[];
+  categoryIds: readonly string[];
 };
 
 export type BrandIdentity = {
@@ -31,16 +32,17 @@ export type BrandIdentity = {
 
 export type NavigationIconKey = "house" | "layout-grid" | "book-open" | "trending-up" | "tag" | "circle-help";
 
-export type CategoryCardContent = {
+export type CatalogLinkCardContent = {
   id: string;
+  slug: string;
   name: string;
-  href: string;
-  /** Public URL or path of the image uploaded for this category. */
+  /** Public URL or path of the uploaded catalog image. */
   imageUrl?: string | null;
+  description?: string;
 };
 
-export type StoreCategory = CategoryCardContent;
-export type LiteraryGenre = CategoryCardContent;
+export type StoreCategory = CatalogLinkCardContent;
+export type LiteraryGenre = CatalogLinkCardContent;
 
 export type StoreNavigationLink = {
   id: string;
@@ -53,6 +55,7 @@ export type StoreNavigationLink = {
 
 export type HomeShelfDefinition = {
   id: string;
+  slug: string;
   title: string;
   accent: string;
   description: string;

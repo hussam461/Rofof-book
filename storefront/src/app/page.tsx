@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { BookShelf } from "@/components/book-shelf";
 import { CategoriesCarousel } from "@/components/categories-carousel";
-import { CategoryCard } from "@/components/category-card";
+import { CatalogLinkCard } from "@/components/catalog-link-card";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStorefrontPageData } from "@/lib/storefront/repository";
 import type { LiteraryGenreSectionContent, StoreBook } from "@/lib/storefront/types";
@@ -16,7 +16,7 @@ function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
           <p>{section.description}</p>
         </div>
         <div className="category-grid">
-          {section.genres.map((genre) => <CategoryCard key={genre.id} category={genre} />)}
+          {section.genres.map((genre) => <CatalogLinkCard key={genre.id} item={genre} />)}
         </div>
       </div>
     </section>

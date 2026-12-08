@@ -103,7 +103,7 @@ export function StoreSearchDialog({ open, products, query, onQueryChange, inputR
               <li key={book.id}>
                 <Link
                   ref={(element) => { resultRefs.current[index] = element; }}
-                  href={`/books/${book.id}`}
+                  href={`/books/${book.slug}`}
                   onClick={onClose}
                   onKeyDown={(event) => handleResultKeyDown(event, index)}
                 >

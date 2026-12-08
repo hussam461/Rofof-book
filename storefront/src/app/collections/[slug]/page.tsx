@@ -1,12 +1,10 @@
 import "../../styles/collection-page.css";
-import Link from "next/link";
-import { Suspense } from "react";
-import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CollectionProductList } from "@/components/collection-product-list";
 import { StorefrontShell } from "@/components/storefront-shell";
-import { getStoreCollection, getStoreCollections } from "@/lib/storefront/collections";
+import { CatalogProductsPage } from "@/components/catalog-products-page";
+import { getStoreCategories, getStoreCategoryById, getStoreCategoryBySlug } from "@/lib/storefront/categories";
+import { getStoreEditorialCollectionById, getStoreEditorialCollectionBySlug, getStoreEditorialCollections } from "@/lib/storefront/editorial-collections";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getBookSeries, getHomePageData, getStorefrontPageData } from "@/lib/storefront/repository";
 
@@ -14,46 +12,87 @@ type CollectionPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const collectionKindLabels = {
-  category: "قسم كتب",
-  genre: "تصنيف أدبي",
-  shelf: "مجموعة رفوف",
-} as const;
-
 export async function generateStaticParams() {
-  const homePage = await getHomePageData();
-  return getStoreCollections(homePage).map(({ id }) => ({ slug: id }));
+  const [homePage, series] = await Promise.all([getHomePageData(), getBookSeries()]);
+  const slugs = [
+    ...getStoreCategories(homePage).flatMap(({ id, slug }) => [slug, id]),
+    ...getStoreEditorialCollections(homePage).flatMap(({ id, slug }) => [slug, id]),
+    ...series.flatMap(({ id, slug }) => [slug, id]),
+  ];
+
+  return [...new Set(slugs)].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
-  const [{ slug }, homePage, series] = await Promise.all([params, getHomePageData(), getBookSeries()]);
-  const seriesProduct = series.find((item) => item.id === slug);
-  if (seriesProduct) return { title: `${seriesProduct.title} | رفوف`, description: seriesProduct.description };
+  const [{ slug }, homePage, series] = await Promise.all([
+    params,
+    getHomePageData(),
+    getBookSeries(),
+  ]);
+  const category = getStoreCategoryBySlug(homePage, slug);
+  const legacyCategory = category ? null : getStoreCategoryById(homePage, slug);
+  const resolvedCategory = category ?? legacyCategory;
+  if (resolvedCategory) {
+    return {
+      title: `${resolvedCategory.name} | رفوف`,
+      alternates: { canonical: `/categories/${resolvedCategory.slug}` },
+      robots: { index: false },
+    };
+  }
 
-  const collection = getStoreCollection(homePage, slug);
+  const collection = getStoreEditorialCollectionBySlug(homePage, slug);
+  const legacyCollection = collection ? null : getStoreEditorialCollectionById(homePage, slug);
+  const resolvedCollection = collection ?? legacyCollection;
+  if (resolvedCollection) {
+    return {
+      title: `${resolvedCollection.title} | رفوف`,
+      description: `${resolvedCollection.description} تصفّح كتب ${resolvedCollection.title} في متجر رفوف.`,
+      alternates: { canonical: `/collections/${resolvedCollection.slug}` },
+      ...(legacyCollection ? { robots: { index: false } } : {}),
+    };
+  }
 
-  if (!collection) return { title: "القسم غير موجود | رفوف", robots: { index: false } };
+  const seriesProduct = series.find((item) => item.slug === slug)
+    ?? series.find((item) => item.id === slug);
+  if (seriesProduct) {
+    return {
+      title: `${seriesProduct.title} | رفوف`,
+      description: seriesProduct.description,
+      alternates: { canonical: `/books/${seriesProduct.slug}` },
+      robots: { index: false },
+    };
+  }
 
-  return {
-    title: `${collection.title} | رفوف`,
-    description: `${collection.description} تصفّح كتب ${collection.title} في متجر رفوف.`,
-  };
-}
-
-function CollectionLoading() {
-  return (
-    <div className="collection-loading" role="status" aria-busy="true" aria-live="polite">
-      <span className="collection-loading-indicator" aria-hidden="true" />
-      <p>جارٍ تحميل الكتب...</p>
-    </div>
-  );
+  return { title: "المجموعة غير موجودة | رفوف", robots: { index: false } };
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { homePage, settings, series, products } = await getStorefrontPageData();
-  const navigation = getStoreNavigation(homePage.navigation);
   const { slug } = await params;
-  if (series.some((item) => item.id === slug)) redirect(`/books/${slug}`);
+
+  const category = getStoreCategoryBySlug(homePage, slug);
+  if (category) redirect(`/categories/${category.slug}`);
+
+  const legacyCategory = getStoreCategoryById(homePage, slug);
+  if (legacyCategory) redirect(`/categories/${legacyCategory.slug}`);
+
+  const collection = getStoreEditorialCollectionBySlug(homePage, slug);
+  if (!collection) {
+    const legacyCollection = getStoreEditorialCollectionById(homePage, slug);
+    if (legacyCollection) redirect(`/collections/${legacyCollection.slug}`);
+
+    const seriesProduct = series.find((item) => item.slug === slug)
+      ?? series.find((item) => item.id === slug);
+    if (seriesProduct) redirect(`/books/${seriesProduct.slug}`);
+    notFound();
+  }
+
+  const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
+  const books = collection.bookIds.flatMap((id) => {
+    const book = booksById.get(id);
+    return book ? [book] : [];
+  });
+  const navigation = getStoreNavigation(homePage.navigation, "editorial-collections");
 
   return (
     <StorefrontShell
@@ -62,54 +101,14 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
       products={products}
       navigation={navigation}
     >
-      <main className="collection-main">
-        <div className="shell collection-shell">
-          <Suspense fallback={<CollectionLoading />}>
-            <CollectionPageContent params={params} homePage={homePage} />
-          </Suspense>
-        </div>
-      </main>
-    </StorefrontShell>
-  );
-}
-
-async function CollectionPageContent({
-  params,
-  homePage,
-}: CollectionPageProps & {
-  homePage: Awaited<ReturnType<typeof getHomePageData>>;
-}) {
-  const { slug } = await params;
-  const collection = getStoreCollection(homePage, slug);
-
-  if (!collection) notFound();
-
-  const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
-  const books = collection.bookIds.flatMap((id) => {
-    const book = booksById.get(id);
-    return book ? [book] : [];
-  });
-  return (
-    <>
-      <nav className="collection-breadcrumb" aria-label="مسار التنقل">
-        <Link href="/">الرئيسية</Link>
-        <ChevronLeft size={15} aria-hidden="true" />
-        <Link href="/#categories">أقسام الكتب</Link>
-        <ChevronLeft size={15} aria-hidden="true" />
-        <span aria-current="page">{collection.title}</span>
-      </nav>
-
-      <header className="collection-heading">
-        <span className="collection-kind">{collectionKindLabels[collection.kind]}</span>
-        <h1>{collection.title}</h1>
-        <p>{collection.description}</p>
-      </header>
-
-      <CollectionProductList
+      <CatalogProductsPage
+        title={collection.title}
+        description={collection.description}
+        kindLabel="مجموعة تحريرية"
+        parentLabel="المجموعات التحريرية"
+        parentHref="/editorial-collections"
         products={books}
-        itemLabel={{ singular: "كتاب", plural: "كتب" }}
-        emptyState={{ title: "لا توجد كتب في هذا القسم", description: "لم تُضف كتب إلى هذا القسم بعد." }}
       />
-    </>
+    </StorefrontShell>
   );
 }

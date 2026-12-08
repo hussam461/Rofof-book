@@ -7,7 +7,7 @@ import type { StoreProduct } from "@/lib/storefront/types";
 
 export type ProductCardItem = Pick<
   StoreProduct,
-  "id" | "title" | "author" | "price" | "compareAtPrice" | "badge" | "cover" | "mark" | "coverImage"
+  "id" | "slug" | "title" | "author" | "price" | "compareAtPrice" | "badge" | "cover" | "mark" | "coverImage"
 >;
 
 type ProductCardProps = {
@@ -18,7 +18,7 @@ type ProductCardProps = {
 
 export function ProductCard({ product, layout = "grid", favoriteAction = "favorite" }: ProductCardProps) {
   const isListLayout = layout === "list";
-  const productHref = `/books/${product.id}`;
+  const productHref = `/books/${product.slug}`;
 
   return (
     <article className={`book-card${isListLayout ? " book-card-list" : ""}`}>

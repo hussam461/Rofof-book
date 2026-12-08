@@ -10,7 +10,7 @@
 @import "./styles/storefront-header.css";
 
 /* Storefront content and interaction layers. */
-@import "./styles/category-card.css";
+@import "./styles/catalog-link-card.css";
 @import "./styles/book-catalog.css";
 @import "./styles/book-actions.css";
 @import "./styles/home-sections.css";

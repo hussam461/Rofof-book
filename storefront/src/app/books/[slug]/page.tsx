@@ -3,30 +3,35 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { BookDetailDescription } from "@/components/book-detail-description";
 import { ProductDetailActions } from "@/components/product-detail-actions";
 import { BookBadge } from "@/components/book-badge";
 import { BookPrice } from "@/components/book-price";
 import { StorefrontShell } from "@/components/storefront-shell";
-import { getStoreCollections } from "@/lib/storefront/collections";
+import { getStoreCategories } from "@/lib/storefront/categories";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
 import { getHomePageData, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 import type { StoreProduct } from "@/lib/storefront/types";
 
 type BookDetailsPageProps = {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 };
+
+function findProductBySlugOrLegacyId(products: readonly StoreProduct[], slug: string) {
+  return products.find((product) => product.slug === slug)
+    ?? products.find((product) => product.id === slug);
+}
 
 export async function generateStaticParams() {
   const products = await getStoreProductCatalog();
-  return products.map(({ id }) => ({ id }));
+  return products.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: BookDetailsPageProps): Promise<Metadata> {
-  const [{ id }, products] = await Promise.all([params, getStoreProductCatalog()]);
-  const product = products.find((item) => item.id === id);
+  const [{ slug }, products] = await Promise.all([params, getStoreProductCatalog()]);
+  const product = findProductBySlugOrLegacyId(products, slug);
 
   if (!product) {
     return { title: "المنتج غير موجود | رفوف", robots: { index: false } };
@@ -35,6 +40,8 @@ export async function generateMetadata({ params }: BookDetailsPageProps): Promis
   return {
     title: `${product.title} | رفوف`,
     description: product.description ?? `تعرّف على ${product.productKind === "series" ? "حزمة" : "كتاب"} ${product.title}${product.author ? ` للكاتب ${product.author}` : ""} وسعره في متجر رفوف.`,
+    alternates: { canonical: `/books/${product.slug}` },
+    ...(product.id === slug && product.slug !== slug ? { robots: { index: false } } : {}),
   };
 }
 
@@ -77,15 +84,15 @@ async function BookDetailsContent({
   homePage: Awaited<ReturnType<typeof getHomePageData>>;
   products: readonly StoreProduct[];
 }) {
-  const { id } = await params;
-  const book = products.find((item) => item.id === id);
+  const { slug } = await params;
+  const book = findProductBySlugOrLegacyId(products, slug);
 
   if (!book) notFound();
+  if (book.slug !== slug) redirect(`/books/${book.slug}`);
 
-  const collections = getStoreCollections(homePage).filter(
-    (collection) => collection.kind !== "shelf" && collection.bookIds.includes(book.id),
-  );
-  const primaryCollection = collections[0] ?? null;
+  const primaryCategory = getStoreCategories(homePage).find((category) =>
+    category.bookIds.includes(book.id),
+  ) ?? null;
 
   return (
     <>
@@ -94,12 +101,12 @@ async function BookDetailsContent({
         <ChevronLeft size={15} aria-hidden="true" />
         {book.productKind === "series" ? (
           <>
-            <Link href="/collections">السلاسل والمجموعات</Link>
+            <Link href="/series">سلاسل الكتب</Link>
             <ChevronLeft size={15} aria-hidden="true" />
           </>
-        ) : primaryCollection ? (
+        ) : primaryCategory ? (
           <>
-            <Link href={`/collections/${primaryCollection.id}`}>{primaryCollection.title}</Link>
+            <Link href={`/categories/${primaryCategory.slug}`}>{primaryCategory.name}</Link>
             <ChevronLeft size={15} aria-hidden="true" />
           </>
         ) : null}

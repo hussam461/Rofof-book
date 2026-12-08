@@ -13,7 +13,7 @@ export function buildStoreCatalog(
   const seriesProducts = series.map((item): StoreProduct => ({
     ...item,
     productKind: "series",
-    collectionIds: [],
+    categoryIds: [],
   }));
 
   const products = [...bookProducts, ...seriesProducts];
