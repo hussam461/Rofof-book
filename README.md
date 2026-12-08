@@ -4,7 +4,7 @@ An Arabic-language online bookstore built with Next.js, React, and TypeScript, w
 
 ## Project status
 
-The storefront currently uses in-repository demo data for its catalog, homepage content, and settings. Cart and wishlist state are persisted in the user's browser. The Supabase CLI is maintained as a repository-level development tool; the application is not connected to Supabase.
+The storefront uses in-repository demo data for homepage content, taxonomy, and settings. When Supabase environment variables are configured, published products on the product detail route are read from the development or deployment database through the public `storefront_products` view. Cart and wishlist state are persisted in the user's browser.
 
 ## Prerequisites
 
@@ -35,6 +35,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+To enable the Supabase-backed product detail catalog, copy `storefront/.env.example` to `storefront/.env.local` and set the development project's URL and publishable key. Without those variables, product pages continue to use demo products. Never use a Supabase secret or service-role key in the storefront.
 
 ## Checks and production build
 
@@ -71,4 +73,4 @@ There is currently no dedicated `typecheck` script in `storefront/package.json`;
 
 ## Configuration and secrets
 
-There is currently no `.env` file, and the storefront does not require environment variables to run locally. Do not put API keys, passwords, or other secrets in source code or documentation.
+The storefront can run with demo data without environment variables. Supabase-backed product details require `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; these public values are intended for the browser-facing Data API and are constrained by database grants and RLS. Do not put database passwords, secret keys, or service-role keys in source code or documentation.

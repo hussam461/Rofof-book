@@ -6,7 +6,7 @@ This document describes the current storefront architecture and its boundary wit
 
 The application uses the Next.js App Router, React, and TypeScript. Route pages and server components read and prepare storefront data, then pass the required values to presentation components. Client components handle interactions that depend on browser state, such as the cart and wishlist.
 
-Catalog data and storefront settings currently come from demo data in the repository. The Supabase catalog migration is stored under `/supabase/migrations` and has been applied to the development database, but not to production. The storefront application is not yet connected to either database.
+Homepage content, taxonomy, and storefront settings currently come from demo data in the repository. When Supabase public environment variables are configured, product details and the product catalog used on those detail routes are read from the `storefront_products` view. The migration has been applied to the development database, but not to production.
 
 ## Source map
 
@@ -39,6 +39,10 @@ src/
     ├── books.ts                              # Aggregates the current book lists
     ├── demo-books.ts                         # Demo book data and category ids
     ├── literary-books.ts                     # Demo literary book data and category ids
+    ├── supabase/
+    │   ├── database.types.ts                 # Generated types for the development schema
+    │   ├── server.ts                         # Server-only public Supabase client
+    │   └── storefront-products.ts            # Published product query and StoreProduct mapping
     └── storefront/
         ├── categories.ts                     # Derives categories and their book membership
         ├── catalog.ts                        # Combines books and series as store products
@@ -55,22 +59,22 @@ Public catalog routes use explicit slugs, while `id` values remain internal iden
 
 ## Storefront data flow
 
-1. Server pages use `getStorefrontPageData()` from `src/lib/storefront/repository.ts` when they need homepage content, settings, series, and the product catalog. Product detail metadata and static parameters use `getStoreProductCatalog()` when only the catalog is needed.
-2. The current implementation uses `demoRepository`: homepage content and settings come from `mock-content.ts`, books come from `src/lib/books.ts`, and series come from `mock-series.ts`.
+1. Server pages use `getStorefrontPageData()` from `src/lib/storefront/repository.ts` for homepage content, settings, series, and the demo product catalog. Product detail pages, metadata, and static parameters use `getStoreProductCatalog()` for the database-backed catalog plus non-conflicting demo products.
+2. Homepage content and settings come from `mock-content.ts`; demo books come from `src/lib/books.ts`, and demo series come from `mock-series.ts`. `getStoreProductCatalog()` combines available published products from the public Supabase view with non-conflicting demo products when its URL and publishable key are configured. Without those variables, it uses the demo catalog.
 3. `buildStoreCatalog()` combines books and series into `StoreProduct` items with separate `id` and `slug` fields plus a `productKind` discriminator. Book-to-taxonomy links use internal `categoryIds`; editorial collection membership is kept separate.
 4. `categories.ts` derives book categories and literary genres from the homepage taxonomy data. `editorial-collections.ts` derives curated collections from homepage shelf definitions. Each model has its own lookup functions and route behavior.
 5. `CatalogProductsPage` shares presentation for category and editorial-collection detail pages. `CatalogLinkCard` is reused by category and collection indexes.
 6. `StorefrontShell` composes the shared announcement bar (optional), header, page content, and footer. Server pages pass prepared data to presentation components rather than coupling catalog content to each UI component.
 
-The `StorefrontRepository` interface is defined, but only `demoRepository` is currently wired in. When a real data source is introduced, connect reads through the repository layer and review the data types and mappings there, rather than coupling presentation components directly to Supabase.
+Storefront reads are kept behind `repository.ts`. The database adapter is isolated under `src/lib/supabase/`, and UI components receive the existing `StoreProduct` contract instead of querying Supabase directly.
 
 ## Supabase boundary
 
 - Supabase CLI configuration and migration files live in the repository-level `/supabase` directory because the database is shared project infrastructure, not storefront source code.
 - The catalog migration defines products, hierarchical `categories`, `category_products`, non-hierarchical `editorial_collections`, `editorial_collection_products`, access policies, and cover storage.
 - Category and editorial-collection slugs share the legacy `/collections/[slug]` namespace with series-product slugs, so the migration coordinates uniqueness across these types with shared transaction-level advisory locks. Book-product slugs use the separate `/books/[slug]` route namespace; product slugs remain unique within `products`.
-- RLS allows public reads of published catalog rows and restricts writes to users in the administrator allowlist. The migration has been applied to development but not production. The storefront repository still reads demo data and is not connected to the development database.
-- Before a future Data API connection, confirm that the `public` schema is exposed in the Supabase Data API settings. New public tables are not automatically exposed by default; schema exposure is separate from SQL grants and RLS ([Supabase changelog](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)).
+- RLS allows public reads of published catalog rows and restricts writes to users in the administrator allowlist. The `server.ts` Supabase client uses only the public URL and publishable key; no service-role key is used. Product detail reads use the `storefront_products` view, map public cover paths through the `rofof-covers` bucket, and are cached briefly with Next.js Cache Components. The homepage, categories, editorial collections, and settings remain demo-backed in this stage. The migration has been applied to development but not production.
+- The development connection currently reads the `public.storefront_products` view successfully. Confirm `public` schema exposure separately when configuring production; schema exposure is separate from SQL grants and RLS ([Supabase changelog](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)).
 
 ## Client state and browser storage
 
@@ -100,7 +104,7 @@ Legacy category and editorial-collection links resolve by their old identifiers 
 
 ## Current scope boundaries
 
-- Catalog data and storefront settings are demo data stored in the codebase.
-- No database is currently connected to the storefront, and no content-management service or admin panel is implemented.
+- Homepage sections, taxonomy, editorial collections, and storefront settings remain demo data stored in the codebase. The product-detail catalog combines available published database products with demo products that do not collide by slug or id, preserving existing demo links during this migration stage.
+- There is no content-management service or admin panel yet.
 - Cart and wishlist data are stored locally in the browser; they are not centralized user records.
 - This document describes the current implementation. Add database integration, schema, deployment, and admin-panel details as those areas are implemented and their decisions are confirmed.

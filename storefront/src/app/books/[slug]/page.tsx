@@ -55,7 +55,10 @@ function BookDetailsLoading() {
 }
 
 export default async function BookDetailsPage({ params }: BookDetailsPageProps) {
-  const { homePage, settings, products } = await getStorefrontPageData();
+  const [{ homePage, settings }, products] = await Promise.all([
+    getStorefrontPageData(),
+    getStoreProductCatalog(),
+  ]);
   const navigation = getStoreNavigation(homePage.navigation);
 
   return (

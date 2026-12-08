@@ -2,6 +2,8 @@ import { allBooks } from "@/lib/books";
 import { demoHomePageContent, demoStorefrontSettings } from "@/lib/storefront/mock-content";
 import { demoBookSeries } from "@/lib/storefront/mock-series";
 import { buildStoreCatalog } from "@/lib/storefront/catalog";
+import { getPublishedStoreProducts } from "@/lib/supabase/storefront-products";
+import { hasSupabasePublicConfig } from "@/lib/supabase/server";
 import type { BookSeries, HomePageData, StorefrontRepository, StorefrontSettings, StoreProduct } from "@/lib/storefront/types";
 
 const demoRepository: StorefrontRepository = {
@@ -33,12 +35,7 @@ export function getBookSeries(): Promise<readonly BookSeries[]> {
   return demoRepository.getBookSeries();
 }
 
-export async function getStoreProductCatalog(): Promise<StoreProduct[]> {
-  const [homePage, series] = await Promise.all([getHomePageData(), getBookSeries()]);
-  return buildStoreCatalog(homePage.books, series);
-}
-
-export async function getStorefrontPageData() {
+async function getDemoStorefrontPageData() {
   const [homePage, settings, series] = await Promise.all([
     getHomePageData(),
     getStorefrontSettings(),
@@ -51,4 +48,26 @@ export async function getStorefrontPageData() {
     series,
     products: buildStoreCatalog(homePage.books, series),
   };
+}
+
+export async function getStoreProductCatalog(): Promise<StoreProduct[]> {
+  if (!hasSupabasePublicConfig()) {
+    return (await getDemoStorefrontPageData()).products;
+  }
+
+  const [publishedProducts, demoStorefront] = await Promise.all([
+    getPublishedStoreProducts(),
+    getDemoStorefrontPageData(),
+  ]);
+  const databaseSlugs = new Set(publishedProducts.map(({ slug }) => slug));
+  const databaseIds = new Set(publishedProducts.map(({ id }) => id));
+
+  return [
+    ...publishedProducts,
+    ...demoStorefront.products.filter((product) => !databaseSlugs.has(product.slug) && !databaseIds.has(product.id)),
+  ];
+}
+
+export function getStorefrontPageData() {
+  return getDemoStorefrontPageData();
 }
