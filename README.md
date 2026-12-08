@@ -8,7 +8,7 @@ The storefront currently uses in-repository demo data for its catalog, homepage 
 
 ## Prerequisites
 
-- Node.js 20.9 or later.
+- Node.js 22 or later.
 - npm.
 
 The repository has separate npm projects and lockfiles: the repository root manages the Supabase CLI, while `storefront/` manages the Next.js application. Run `npm ci` in the directory for the project whose dependencies you need to install.
