@@ -7,3 +7,6 @@
 # Environment files and secrets
 .env*
 !.env.example
+
+# Next.js build output and cache
+.next/
