@@ -6,6 +6,16 @@ An Arabic-language online bookstore built with Next.js, React, and TypeScript, w
 
 The storefront uses demo data for homepage editorial content and settings. When Supabase environment variables are configured, published products, categories, and editorial collections are read from the development or deployment database. Published collections with images appear as image-only links on the homepage, and their detail pages list the assigned products. Demo categories and collections remain available until their corresponding database tables have published rows. Cart and wishlist state are persisted in the user's browser.
 
+The admin authentication foundation uses Supabase Auth and the existing `private.admin_users` allowlist. There is no public admin sign-up. The protected dashboard is a foundation only; catalog management screens are not implemented yet. To test sign-in, apply `supabase/migrations/20261208235600_expose_store_admin_check.sql` to the development project, create an Auth user from the Supabase Dashboard, then allowlist that user's UUID in `private.admin_users`:
+
+```sql
+insert into private.admin_users (user_id)
+values ('<auth-user-uuid>'::uuid)
+on conflict (user_id) do nothing;
+```
+
+Do not add an admin secret or service-role key to the storefront environment.
+
 ## Prerequisites
 
 - Node.js 22 or later.

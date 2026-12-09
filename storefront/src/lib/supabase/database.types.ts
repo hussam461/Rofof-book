@@ -310,7 +310,10 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      is_store_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
