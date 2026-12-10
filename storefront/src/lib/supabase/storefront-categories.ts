@@ -45,7 +45,7 @@ export async function getPublishedStoreCategories(): Promise<StoreCatalogCategor
   const [categoryResult, productLinks] = await Promise.all([
     supabase
       .from("categories")
-      .select("id,slug,name,description,image_path,parent_category_id,sort_order")
+      .select("id,slug,name,image_path,parent_category_id,sort_order")
       .eq("is_published", true)
       .order("sort_order")
       .order("name"),
@@ -71,7 +71,7 @@ export async function getPublishedStoreCategories(): Promise<StoreCatalogCategor
     id: category.id,
     slug: category.slug,
     name: category.name,
-    description: category.description ?? "",
+    description: "",
     kind: "category",
     productIds: productIdsByCategory.get(category.id) ?? [],
     parentCategoryId:

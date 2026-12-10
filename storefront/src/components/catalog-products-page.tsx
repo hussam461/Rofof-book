@@ -38,7 +38,7 @@ export function CatalogProductsPage({
         <header className="collection-heading">
           <span className="collection-kind">{kindLabel}</span>
           <h1>{title}</h1>
-          <p>{description}</p>
+          {description && <p>{description}</p>}
         </header>
 
         {childCategories.length > 0 && (

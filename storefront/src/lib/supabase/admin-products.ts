@@ -68,5 +68,15 @@ export async function getAdminProductById(id: string) {
   const { data, error } = await supabase.from("products").select("*").eq("id", id).maybeSingle();
 
   if (error) throw new Error(`Unable to load admin product: ${error.message}`);
-  return data ? includeCoverUrl(supabase, data) : null;
+  if (!data) return null;
+
+  const { data: categoryLinks, error: categoryError } = await supabase
+    .from("category_products")
+    .select("category_id")
+    .eq("product_id", id)
+    .order("sort_order")
+    .order("category_id");
+
+  if (categoryError) throw new Error(`Unable to load product categories: ${categoryError.message}`);
+  return { ...includeCoverUrl(supabase, data), categoryIds: categoryLinks.map((link) => link.category_id) };
 }

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
+import { AdminDataFallback } from "../../_components/admin-data-fallback";
 import { ProductForm } from "../_components/product-form";
+import { getAdminCategoryOptions } from "@/lib/supabase/admin-categories";
 
 export const metadata: Metadata = {
   title: "إضافة منتج | إدارة رفوف",
@@ -20,7 +24,15 @@ export default function NewAdminProductPage() {
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground">إضافة منتج</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">يُنشأ رابط المنتج تلقائيًا من عنوانه، ويمكن تعديل بياناته لاحقًا.</p>
       </header>
-      <ProductForm />
+      <Suspense fallback={<AdminDataFallback kind="form" label="جارٍ تحميل خيارات المنتج" />}>
+        <NewProductForm />
+      </Suspense>
     </main>
   );
+}
+
+async function NewProductForm() {
+  await connection();
+  const categories = await getAdminCategoryOptions();
+  return <ProductForm categories={categories} />;
 }

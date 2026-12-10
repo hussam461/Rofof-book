@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   return {
     title: `${resolvedCategory.name} | رفوف`,
-    description: `${resolvedCategory.description} تصفّح كتب ${resolvedCategory.name} في متجر رفوف.`,
+    description: `تصفّح كتب ${resolvedCategory.name} في متجر رفوف.`,
     alternates: { canonical: `/categories/${resolvedCategory.slug}` },
     ...(legacyCategory ? { robots: { index: false } } : {}),
   };
@@ -62,12 +62,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   });
   const childCategories = categoryCatalog.categories
     .filter((candidate) => candidate.parentCategoryId === category.id)
-    .map(({ id, slug: categorySlug, name, imageUrl, description }) => ({
+    .map(({ id, slug: categorySlug, name, imageUrl }) => ({
       id,
       slug: categorySlug,
       name,
       imageUrl,
-      description,
+      description: "",
     }));
   const navigation = getStoreNavigation(homePage.navigation);
 
@@ -80,7 +80,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     >
       <CatalogProductsPage
         title={category.name}
-        description={category.description}
+        description=""
         kindLabel={category.kind === "genre" ? "تصنيف أدبي" : category.parentCategoryId ? "تصنيف فرعي" : "قسم كتب"}
         parentLabel="أقسام الكتب"
         parentHref="/#categories"

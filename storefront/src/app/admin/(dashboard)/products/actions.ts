@@ -6,21 +6,21 @@ import { createSupabaseAuthServerClient } from "@/lib/supabase/auth-server";
 import { requireStoreAdmin } from "@/lib/supabase/admin-auth";
 import { STOREFRONT_CACHE_TAGS } from "@/lib/storefront/cache-tags";
 import { STORE_COVERS_BUCKET } from "@/lib/supabase/storage";
+import { removeStoreImageIfUnreferenced } from "@/lib/supabase/storage-cleanup";
+import {
+  getStoreImageExtension,
+  hasValidStoreImageSignature,
+  MAX_STORE_IMAGE_BYTES,
+} from "@/lib/supabase/upload-validation";
 
-const MAX_COVER_BYTES = 2 * 1024 * 1024;
 const MAX_TITLE_LENGTH = 160;
 const MAX_AUTHOR_LENGTH = 120;
 const MAX_DESCRIPTION_LENGTH = 8000;
 const MAX_BADGE_LENGTH = 32;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const COVER_TYPES = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-} as const;
-
 export type ProductSaveState = {
   message: string | null;
+  savedProductId?: string;
 };
 
 function readText(formData: FormData, name: string) {
@@ -48,20 +48,9 @@ function parseDiscount(value: string) {
   return Number.isFinite(discount) && discount >= 0 && discount <= 100 ? discount : null;
 }
 
-async function hasValidCoverSignature(file: File) {
-  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  if (file.type === "image/jpeg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  if (file.type === "image/png") {
-    return bytes.length >= 8
-      && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
-      && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
-  }
-  if (file.type === "image/webp") {
-    return bytes.length >= 12
-      && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF"
-      && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
-  }
-  return false;
+function haveSameIds(left: readonly string[], right: readonly string[]) {
+  const rightIds = new Set(right);
+  return left.length === right.length && rightIds.size === right.length && left.every((id) => rightIds.has(id));
 }
 
 function getProductSaveMessage(errorCode?: string) {
@@ -89,8 +78,15 @@ export async function saveAdminProduct(
   const isAvailable = formData.get("is_available") === "on";
   const coverValue = formData.get("cover");
   const coverFile = coverValue instanceof File && coverValue.size > 0 ? coverValue : null;
+  const rawCategoryIds = formData.getAll("category_ids");
+  if (rawCategoryIds.some((value) => typeof value !== "string")) {
+    return { message: "تتضمن اختيارات التصنيفات قيمة غير صالحة." };
+  }
+  const categoryIds = rawCategoryIds.map((value) => String(value).trim());
 
   if (id && !UUID_PATTERN.test(id)) return { message: "معرّف المنتج غير صالح." };
+  if (categoryIds.some((categoryId) => !UUID_PATTERN.test(categoryId))) return { message: "أحد معرّفات التصنيفات غير صالح." };
+  if (new Set(categoryIds).size !== categoryIds.length) return { message: "لا يمكن اختيار التصنيف نفسه أكثر من مرة." };
   if (!title || title.length > MAX_TITLE_LENGTH) {
     return { message: `أدخل اسمًا للمنتج لا يتجاوز ${MAX_TITLE_LENGTH} حرفًا.` };
   }
@@ -107,14 +103,24 @@ export async function saveAdminProduct(
   }
 
   if (coverFile) {
-    if (coverFile.size > MAX_COVER_BYTES) return { message: "يجب ألا يتجاوز حجم الغلاف 2 ميجابايت." };
-    if (!(coverFile.type in COVER_TYPES)) return { message: "الصيغ المدعومة للغلاف هي JPG وPNG وWebP." };
-    if (!(await hasValidCoverSignature(coverFile))) return { message: "محتوى الملف لا يطابق صيغة صورة مدعومة." };
+    if (coverFile.size > MAX_STORE_IMAGE_BYTES) return { message: "يجب ألا يتجاوز حجم الغلاف 2 ميجابايت." };
+    if (!getStoreImageExtension(coverFile.type)) return { message: "الصيغ المدعومة للغلاف هي JPG وPNG وWebP." };
+    if (!(await hasValidStoreImageSignature(coverFile))) return { message: "محتوى الملف لا يطابق صيغة صورة مدعومة." };
   }
 
   const supabase = await createSupabaseAuthServerClient();
 
+  if (categoryIds.length) {
+    const { data: selectedCategories, error } = await supabase
+      .from("categories")
+      .select("id")
+      .in("id", categoryIds);
+    if (error) return { message: "تعذّر التحقق من التصنيفات المحددة." };
+    if (selectedCategories.length !== categoryIds.length) return { message: "أحد التصنيفات المحددة لم يعد متاحًا." };
+  }
+
   let existingProduct: { id: string; cover_path: string | null } | null = null;
+  let existingCategoryIds: string[] = [];
   if (id) {
     const { data, error } = await supabase
       .from("products")
@@ -125,13 +131,22 @@ export async function saveAdminProduct(
     if (error) return { message: "تعذّر تحميل المنتج قبل التعديل." };
     if (!data) return { message: "لم يتم العثور على المنتج المطلوب." };
     existingProduct = data;
+
+    const { data: categoryLinks, error: categoryError } = await supabase
+      .from("category_products")
+      .select("category_id")
+      .eq("product_id", id)
+      .order("category_id");
+    if (categoryError) return { message: "تعذّر تحميل تصنيفات المنتج قبل التعديل." };
+    existingCategoryIds = categoryLinks.map((link) => link.category_id);
   }
 
   let uploadedCoverPath: string | null = null;
   let coverPath = existingProduct?.cover_path ?? null;
 
   if (coverFile) {
-    const extension = COVER_TYPES[coverFile.type as keyof typeof COVER_TYPES];
+    const extension = getStoreImageExtension(coverFile.type);
+    if (!extension) return { message: "صيغة الغلاف غير مدعومة." };
     uploadedCoverPath = `products/${crypto.randomUUID()}.${extension}`;
     const { error } = await supabase.storage.from(STORE_COVERS_BUCKET).upload(uploadedCoverPath, coverFile, {
       cacheControl: "3600",
@@ -163,6 +178,7 @@ export async function saveAdminProduct(
   };
 
   let saveError: { code?: string } | null = null;
+  let savedProductId: string | null = existingProduct?.id ?? null;
   if (existingProduct) {
     const { data, error } = await supabase
       .from("products")
@@ -173,12 +189,13 @@ export async function saveAdminProduct(
     saveError = error;
     if (!error && !data) saveError = { code: "PGRST116" };
   } else {
-    const { error } = await supabase.from("products").insert({
+    const { data, error } = await supabase.from("products").insert({
       ...productValues,
       slug: "",
       product_type: submittedType,
-    });
+    }).select("id").single();
     saveError = error;
+    savedProductId = data?.id ?? null;
   }
 
   if (saveError) {
@@ -186,8 +203,33 @@ export async function saveAdminProduct(
     return { message: getProductSaveMessage(saveError.code) };
   }
 
+  if (!savedProductId) {
+    if (uploadedCoverPath) await supabase.storage.from(STORE_COVERS_BUCKET).remove([uploadedCoverPath]);
+    return { message: "تم حفظ المنتج لكن تعذّر تأكيد معرّفه. أعد تحميل الصفحة قبل المتابعة." };
+  }
+
+  const categoryAssignmentsChanged = existingProduct
+    ? !haveSameIds(existingCategoryIds, categoryIds)
+    : categoryIds.length > 0;
+  const categoryResult = categoryAssignmentsChanged
+    ? await supabase.rpc("set_product_categories", {
+        p_product_id: savedProductId,
+        p_category_ids: categoryIds,
+      })
+    : { error: null };
+  if (categoryResult.error) {
+    // Keep the previous cover until the category write succeeds too.
+    updateTag(STOREFRONT_CACHE_TAGS.products);
+    updateTag(STOREFRONT_CACHE_TAGS.categories);
+    revalidatePath("/admin/products");
+    return {
+      message: "حُفظت بيانات المنتج، لكن تعذّر تحديث تصنيفاته. أعد المحاولة؛ روابط التصنيفات السابقة بقيت كما هي.",
+      savedProductId,
+    };
+  }
+
   if (uploadedCoverPath && existingProduct?.cover_path) {
-    await supabase.storage.from(STORE_COVERS_BUCKET).remove([existingProduct.cover_path]);
+    await removeStoreImageIfUnreferenced(supabase, existingProduct.cover_path);
   }
 
   updateTag(STOREFRONT_CACHE_TAGS.products);

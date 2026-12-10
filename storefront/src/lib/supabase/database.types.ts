@@ -314,6 +314,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      set_product_categories: {
+        Args: {
+          p_category_ids: string[]
+          p_product_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

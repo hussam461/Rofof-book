@@ -1,26 +1,31 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useActionState, useEffect, useState, type ChangeEvent } from "react";
-import { ImagePlus, Save } from "lucide-react";
+import { FolderTree, ImagePlus, Save } from "lucide-react";
 import { saveAdminProduct, type ProductSaveState } from "../actions";
 import type { Tables } from "@/lib/supabase/database.types";
+import type { AdminCategoryOption } from "@/lib/supabase/admin-categories";
+import { flattenCategoryTree } from "@/lib/storefront/category-tree";
 
-type EditableProduct = Tables<"products"> & { coverUrl: string | null };
+type EditableProduct = Tables<"products"> & { coverUrl: string | null; categoryIds: string[] };
 
 type ProductFormProps = {
   product?: EditableProduct | null;
+  categories: AdminCategoryOption[];
 };
 
 const fieldClassName = "mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-ring";
 const textareaClassName = "mt-1.5 min-h-32 w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm leading-6 text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-ring";
 const initialState: ProductSaveState = { message: null };
 
-export function ProductForm({ product }: ProductFormProps) {
+export function ProductForm({ product, categories }: ProductFormProps) {
   const [state, action, pending] = useActionState(saveAdminProduct, initialState);
   const [coverPreview, setCoverPreview] = useState(product?.coverUrl ?? null);
   const [isPublished, setIsPublished] = useState(product?.is_published ?? false);
   const [isAvailable, setIsAvailable] = useState(product?.is_available ?? true);
+  const categoryOptions = flattenCategoryTree(categories);
 
   useEffect(() => () => {
     if (coverPreview?.startsWith("blob:")) URL.revokeObjectURL(coverPreview);
@@ -32,8 +37,8 @@ export function ProductForm({ product }: ProductFormProps) {
   }
 
   return (
-    <form action={action} className="space-y-7" encType="multipart/form-data">
-      {product && <input name="id" type="hidden" value={product.id} />}
+    <form action={action} className="space-y-7">
+      {(product?.id ?? state.savedProductId) && <input name="id" type="hidden" value={product?.id ?? state.savedProductId} />}
 
       <section className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:grid-cols-2" aria-labelledby="product-content-heading">
         <div className="lg:col-span-2">
@@ -101,6 +106,32 @@ export function ProductForm({ product }: ProductFormProps) {
         </label>
       </section>
 
+      <fieldset className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <legend className="px-2 text-lg font-bold text-foreground">تصنيفات المنتج</legend>
+        <p className="-mt-1 text-sm leading-6 text-muted-foreground">يمكن ربط المنتج بأكثر من تصنيف. تظهر للزوار التصنيفات المنشورة فقط.</p>
+        {categoryOptions.length ? (
+          <ul className="mt-4 grid list-none gap-2 p-0 sm:grid-cols-2">
+            {categoryOptions.map(({ category, depth }) => (
+              <li key={category.id}>
+                <label className="flex min-h-12 items-start gap-3 rounded-xl border border-border p-3" style={{ marginInlineStart: `${Math.min(depth, 4) * 0.5}rem` }}>
+                  <input className="mt-1 size-4 shrink-0 accent-primary" name="category_ids" type="checkbox" value={category.id} defaultChecked={product?.categoryIds.includes(category.id) ?? false} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-foreground">{category.name}</span>
+                    {!category.is_published && <span className="mt-0.5 block text-xs text-muted-foreground">مسودة — لن يظهر التصنيف للزوار بعد</span>}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-4 rounded-xl border border-dashed border-border px-4 py-5 text-center">
+            <FolderTree className="mx-auto text-muted-foreground" size={22} aria-hidden="true" />
+            <p className="mt-2 text-sm font-semibold text-foreground">لم تُنشأ تصنيفات بعد</p>
+            <Link className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-3 text-sm font-semibold text-foreground hover:bg-muted" href="/admin/categories">إدارة التصنيفات</Link>
+          </div>
+        )}
+      </fieldset>
+
       <section className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_240px]" aria-labelledby="product-cover-heading">
         <div>
           <h2 className="text-lg font-bold text-foreground" id="product-cover-heading">غلاف المنتج</h2>
@@ -156,7 +187,7 @@ export function ProductForm({ product }: ProductFormProps) {
           aria-busy={pending}
         >
           <Save size={17} aria-hidden="true" />
-          {pending ? "جارٍ حفظ المنتج…" : product ? "حفظ التعديلات" : "إضافة المنتج"}
+          {pending ? "جارٍ حفظ المنتج…" : product || state.savedProductId ? "حفظ التعديلات" : "إضافة المنتج"}
         </button>
       </div>
     </form>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { BookOpen, Plus, Search } from "lucide-react";
 import { formatPrice } from "@/lib/storefront/format-price";
@@ -56,6 +57,7 @@ function ProductListLoading() {
 }
 
 async function ProductResults({ searchParams }: ProductsPageProps) {
+  await connection();
   const filters = parseFilters(await searchParams);
   const result = await getAdminProducts(filters);
 

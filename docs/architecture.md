@@ -17,7 +17,8 @@ src/
 │   ├── about/page.tsx                        # About page
 │   ├── admin/(auth)/login/page.tsx            # Supabase Auth administrator sign-in
 │   ├── admin/(dashboard)/page.tsx              # Protected admin dashboard
-│   ├── admin/(dashboard)/products/             # Product list, create, and edit screens
+│   ├── admin/(dashboard)/products/             # Product list, create, edit, and category assignment
+│   ├── admin/(dashboard)/categories/           # Category hierarchy, create, edit, and image upload
 │   ├── books/[slug]/page.tsx                 # Book or series details by public slug
 │   ├── categories/[slug]/page.tsx            # Category or literary-genre products
 │   ├── collections/page.tsx                  # Legacy redirect to /series
@@ -48,6 +49,9 @@ src/
     │   ├── database.types.ts                 # Generated types for the development schema
     │   ├── admin-auth.ts                     # Server-side administrator authorization
     │   ├── admin-products.ts                  # Authenticated product-management queries
+    │   ├── admin-categories.ts                # Authenticated category-management queries
+    │   ├── upload-validation.ts               # Shared server-side image validation
+    │   ├── storage-cleanup.ts                 # Deletes unreferenced shared image objects safely
     │   ├── auth-server.ts                    # Cookie-aware Supabase Auth client
     │   ├── server.ts                         # Server-only public Supabase client
     │   ├── storefront-categories.ts           # Published category hierarchy and product links
@@ -55,7 +59,8 @@ src/
     │   ├── storefront-products.ts            # Published product query and StoreProduct mapping
     │   └── update-auth-session.ts            # Refreshes Supabase Auth cookies in Next Proxy
     └── storefront/
-        ├── categories.ts                     # Derives categories and their book membership
+        ├── categories.ts                     # Derives categories and their product membership
+        ├── category-tree.ts                  # Shared hierarchy traversal for admin screens
         ├── catalog.ts                        # Combines books and series as store products
         ├── editorial-collections.ts          # Derives editorial collections from home shelves
         ├── mock-content.ts                   # Demo homepage content and settings
@@ -70,7 +75,7 @@ Public catalog routes use explicit slugs, while `id` values remain internal iden
 
 ## Storefront data flow
 
-1. Server pages use `getStorefrontPageData()` from `src/lib/storefront/repository.ts` for homepage content and settings. Product detail pages, collection pages, metadata, and static parameters use `getStoreProductCatalog()` for the database-backed catalog plus non-conflicting demo products. Admin product screens use server-only functions from `src/lib/supabase/admin-products.ts` and authenticated Server Actions in the route segment.
+1. Server pages use `getStorefrontPageData()` from `src/lib/storefront/repository.ts` for homepage content and settings. Product detail pages, collection pages, metadata, and static parameters use `getStoreProductCatalog()` for the database-backed catalog plus non-conflicting demo products. Admin product and category screens use server-only queries from `src/lib/supabase/admin-products.ts` and `admin-categories.ts`, plus authenticated Server Actions in their route segments.
 2. Homepage editorial content and settings come from `mock-content.ts`; demo books come from `src/lib/books.ts`, and demo series come from `mock-series.ts`. `getStoreProductCatalog()` combines published products, including unavailable products, from the public Supabase view with non-conflicting demo products when configured. `getStoreCategoryCatalog()` reads the published hierarchy and product assignments from Supabase; it uses demo categories if no published database categories exist. `getStoreEditorialCollectionCatalog()` reads published editorial collections and their ordered product assignments; it uses demo collections if no published database collections exist.
 3. `buildStoreCatalog()` combines books and series into `StoreProduct` items with separate `id` and `slug` fields plus a `productKind` discriminator. Book-to-taxonomy links use internal `categoryIds`; editorial collection membership is kept separate.
 4. `categories.ts` derives demo categories and literary genres from homepage taxonomy data. `editorial-collections.ts` derives demo collections from homepage shelf definitions; database collections are mapped separately by `storefront-editorial-collections.ts`. Each model has its own lookup functions and route behavior.
@@ -83,9 +88,9 @@ Storefront reads are kept behind `repository.ts`. The database adapter is isolat
 ## Supabase boundary
 
 - Supabase CLI configuration and migration files live in the repository-level `/supabase` directory because the database is shared project infrastructure, not storefront source code.
-- The catalog migration defines products, hierarchical `categories`, `category_products`, non-hierarchical `editorial_collections`, `editorial_collection_products`, administrator allowlisting, access policies, and cover storage. The follow-up migration adds the authenticated-only `public.is_store_admin()` check used by the app. Both migrations are applied to development.
+- The catalog migration defines products, hierarchical `categories`, `category_products`, non-hierarchical `editorial_collections`, `editorial_collection_products`, administrator allowlisting, access policies, and cover storage. The follow-up migration adds the authenticated-only `public.is_store_admin()` check used by the app. Both migrations are applied to development. The `20261210145807_set_product_categories.sql` migration adds the administrator-only RPC used to replace a product's category assignments atomically and is applied to development.
 - Category and editorial-collection slugs share the legacy `/collections/[slug]` namespace with series-product slugs, so the migration coordinates uniqueness across these types with shared transaction-level advisory locks. Book-product slugs use the separate `/books/[slug]` route namespace; product slugs remain unique within `products`.
-- RLS allows public reads of published catalog rows and restricts writes to users in the administrator allowlist. The storefront data client uses only the public URL and publishable key; the Auth client uses the same publishable key with request-scoped cookies. No service-role key is used. Admin sign-in is restricted to existing Auth accounts present in `private.admin_users`; there is no public sign-up. The protected dashboard verifies claims and queries a no-argument boolean RPC for the current user's admin status, while RLS remains responsible for table and Storage authorization. Product details and category pages read published products through `storefront_products`, including products marked unavailable so the storefront can show their state and disable purchase actions; category pages also read `categories` and `category_products`, including child categories and ordered direct product assignments. Published editorial collections and their ordered product memberships are read from `editorial_collections` and `editorial_collection_products`. Collection images and product covers use public paths in the `rofof-covers` bucket. Product covers accept JPG, PNG, and WebP up to 2 MiB; upload actions enforce this limit before Storage upload. Admin product writes use the cookie-aware authenticated client and are checked by RLS; successful product changes invalidate the tagged storefront product, category, and editorial-collection reads. These reads are cached briefly with Next.js Cache Components. Homepage image links show published database collections that have an image; the editorial-collection index and detail routes use demo collections only while the database has no published collections. Homepage shelves and settings remain demo-backed. The catalog and admin-auth migrations are applied to development but not production.
+- RLS allows public reads of published catalog rows and restricts writes to users in the administrator allowlist. The storefront data client uses only the public URL and publishable key; the Auth client uses the same publishable key with request-scoped cookies. No service-role key is used. Admin sign-in is restricted to existing Auth accounts present in `private.admin_users`; there is no public sign-up. The protected dashboard verifies claims and queries a no-argument boolean RPC for the current user's admin status, while RLS remains responsible for table and Storage authorization. Product details and category pages read published products through `storefront_products`, including products marked unavailable so the storefront can show their state and disable purchase actions; category pages also read `categories` and `category_products`, including child categories and ordered direct product assignments. Published editorial collections and their ordered product memberships are read from `editorial_collections` and `editorial_collection_products`. Collection images, category images, and product covers use public paths in the `rofof-covers` bucket. Product covers and category images accept JPG, PNG, and WebP up to 2 MiB; server actions validate MIME type, size, and file signature before upload, and the bucket also restricts size and MIME types. Category deletion is blocked while child categories or product assignments exist; image objects are removed only after checking that no catalog record references them. Category-assignment replacement uses `public.set_product_categories()` as an invoker-security function with an administrator check, within a single database transaction and under existing RLS policies. Successful product and category changes invalidate the tagged storefront product and category reads. These reads are cached briefly with Next.js Cache Components. Homepage image links show published database collections that have an image; the editorial-collection index and detail routes use demo collections only while the database has no published collections. Homepage shelves and settings remain demo-backed. The catalog, admin-auth, and product-category RPC migrations are applied to development but not production.
 - The development connection currently reads the `public.storefront_products` view successfully. Confirm `public` schema exposure separately when configuring production; schema exposure is separate from SQL grants and RLS ([Supabase changelog](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)).
 
 ## Client state and browser storage
@@ -105,6 +110,9 @@ Storefront reads are kept behind `repository.ts`. The database adapter is isolat
 | `/admin/products` | Product list and filters for books and series |
 | `/admin/products/new` | Create a book or series and upload its cover |
 | `/admin/products/[id]` | Edit a product, cover, price, publication, availability, and badge |
+| `/admin/categories` | List and manage the category hierarchy |
+| `/admin/categories/new` | Create a root or child category with an optional image |
+| `/admin/categories/[id]` | Edit category details, hierarchy, image, order, and publication |
 | `/books/[slug]` | Book or series details by public slug; legacy product-id URLs redirect to the canonical slug |
 | `/categories/[slug]` | Category or literary-genre products |
 | `/collections` | Legacy redirect to `/series` |
@@ -122,6 +130,6 @@ Legacy category and editorial-collection links resolve by their old identifiers 
 ## Current scope boundaries
 
 - Homepage hero, shelves, and storefront settings remain demo data stored in the codebase. Published database editorial collections with images appear as image-only links on the homepage; their detail pages show the assigned products. The editorial-collection index and detail routes use demo collections only until the first collection is published. The product catalog combines published database products with demo products that do not collide by slug or id, preserving existing demo links during this migration stage. Published database categories replace the demo category cards; demo categories remain as a fallback until the first category is published.
-- Product administration is implemented for listing, creating, editing, cover uploads, pricing, badges, publication, and availability. Category and editorial-collection management, inventory quantities, and order processing remain outside the current admin scope. The development project must contain an authorized Auth user in `private.admin_users` for the admin panel to work.
+- Product administration is implemented for listing, creating, editing, cover uploads, pricing, badges, publication, availability, and category assignment. Category administration supports hierarchy, images, ordering, publication, and safe deletion. Editorial-collection management, inventory quantities, and order processing remain outside the current admin scope. Product-category assignment requires applying the local RPC migration to development. The development project must contain an authorized Auth user in `private.admin_users` for the admin panel to work.
 - Cart and wishlist data are stored locally in the browser; they are not centralized user records.
 - This document describes the current implementation. Add database integration, schema, deployment, and admin-panel details as those areas are implemented and their decisions are confirmed.
