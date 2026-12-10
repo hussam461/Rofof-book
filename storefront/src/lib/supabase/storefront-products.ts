@@ -1,13 +1,15 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPublishedStoreCategoryProductLinks } from "@/lib/supabase/storefront-categories";
 import { STORE_COVERS_BUCKET } from "@/lib/supabase/storage";
+import { STOREFRONT_CACHE_TAGS } from "@/lib/storefront/cache-tags";
 import type { StoreProduct } from "@/lib/storefront/types";
 
 export async function getPublishedStoreProducts(): Promise<StoreProduct[]> {
   "use cache";
 
   cacheLife("minutes");
+  cacheTag(STOREFRONT_CACHE_TAGS.products);
 
   const supabase = createSupabaseServerClient();
   const [productResult, categoryLinks] = await Promise.all([
@@ -15,7 +17,6 @@ export async function getPublishedStoreProducts(): Promise<StoreProduct[]> {
       .from("storefront_products")
       .select("*")
       .eq("is_published", true)
-      .eq("is_available", true)
       .order("title"),
     getPublishedStoreCategoryProductLinks(),
   ]);
@@ -61,6 +62,7 @@ export async function getPublishedStoreProducts(): Promise<StoreProduct[]> {
       cover: "",
       mark: row.title,
       coverImage,
+      isAvailable: row.is_available ?? true,
       productKind: row.product_type,
       categoryIds: categoryIdsByProduct.get(row.id) ?? [],
     };

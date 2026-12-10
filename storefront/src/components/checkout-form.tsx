@@ -51,9 +51,11 @@ export function CheckoutForm({ products, directItem = null }: CheckoutFormProps)
       });
   const subtotal = items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const unavailableItems = items.filter(({ product }) => product.isAvailable === false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (unavailableItems.length > 0) return;
     setSubmitted(true);
   }
 
@@ -141,7 +143,16 @@ export function CheckoutForm({ products, directItem = null }: CheckoutFormProps)
 
         <div className="checkout-submit-area">
           <p><ShieldCheck size={16} aria-hidden="true" /> هذه نسخة تجريبية؛ لن تُرسل بياناتك أو تُحفظ كطلب فعلي.</p>
-          <button className="checkout-primary-button checkout-submit-button" type="submit">
+          {unavailableItems.length > 0 && (
+            <p className="rounded-lg bg-destructive/5 px-4 py-3 text-sm leading-6 text-destructive" role="alert">
+              {directCheckout
+                ? <>المنتج «{unavailableItems[0].product.title}» لم يعد متوفرًا. <Link className="font-bold underline" href={`/books/${unavailableItems[0].product.slug}`}>العودة إلى تفاصيله</Link>.</>
+                : unavailableItems.length === 1
+                  ? `المنتج «${unavailableItems[0].product.title}» غير متوفر. احذفه من السلة قبل المتابعة.`
+                  : "توجد منتجات غير متوفرة في طلبك. احذفها قبل المتابعة."}
+            </p>
+          )}
+          <button className="checkout-primary-button checkout-submit-button" type="submit" disabled={unavailableItems.length > 0}>
             تأكيد بيانات الطلب <ArrowLeft size={17} aria-hidden="true" />
           </button>
           {submitted && (

@@ -1,6 +1,7 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { STORE_COVERS_BUCKET } from "@/lib/supabase/storage";
+import { STOREFRONT_CACHE_TAGS } from "@/lib/storefront/cache-tags";
 import type { StoreEditorialCollection } from "@/lib/storefront/editorial-collections";
 
 type EditorialCollectionProductLink = {
@@ -12,6 +13,7 @@ async function getPublishedEditorialCollectionProductLinks(): Promise<EditorialC
   "use cache";
 
   cacheLife("minutes");
+  cacheTag(STOREFRONT_CACHE_TAGS.editorialCollections);
 
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase
@@ -35,6 +37,7 @@ export async function getPublishedStoreEditorialCollections(): Promise<StoreEdit
   "use cache";
 
   cacheLife("minutes");
+  cacheTag(STOREFRONT_CACHE_TAGS.editorialCollections);
 
   const supabase = createSupabaseServerClient();
   const [collectionResult, productLinks] = await Promise.all([

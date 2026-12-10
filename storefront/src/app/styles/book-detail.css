@@ -239,6 +239,15 @@
   background: #416b9f;
 }
 
+.book-detail-add:disabled,
+.book-detail-buy-now:disabled {
+  border-color: #cbd1c9;
+  background: #e5e8e3;
+  color: #68736a;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .book-detail-favorite {
   width: 42px;
   height: 42px;

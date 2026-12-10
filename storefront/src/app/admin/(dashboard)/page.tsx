@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, CheckCircle2, PackagePlus } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "لوحة الإدارة | رفوف",
@@ -15,7 +16,12 @@ export default function AdminDashboardPage() {
           حساب مدير موثّق
         </span>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground">لوحة الإدارة</h1>
-        <p className="mt-3 text-base leading-8 text-muted-foreground">مرحبًا بك في لوحة إدارة رفوف.</p>
+        <p className="mt-3 text-base leading-8 text-muted-foreground">مرحبًا بك في لوحة إدارة رفوف. يمكنك الآن إضافة المنتجات وتعديلها والتحكم في نشرها وتوفرها.</p>
+        <Link className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/admin/products">
+          <PackagePlus size={18} aria-hidden="true" />
+          إدارة المنتجات
+          <ArrowLeft size={16} aria-hidden="true" />
+        </Link>
       </div>
     </main>
   );

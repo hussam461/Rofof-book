@@ -251,7 +251,9 @@ export function StoreHeader({ brand, products, navigation }: StoreHeaderProps) {
   }
 
   function addFavoritesToCart() {
-    favoriteProducts.forEach(({ id: productId }) => addToCart(productId));
+    favoriteProducts
+      .filter((product) => product.isAvailable !== false)
+      .forEach(({ id: productId }) => addToCart(productId));
     setPanel(null);
   }
 

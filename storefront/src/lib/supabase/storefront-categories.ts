@@ -1,6 +1,7 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { STORE_COVERS_BUCKET } from "@/lib/supabase/storage";
+import { STOREFRONT_CACHE_TAGS } from "@/lib/storefront/cache-tags";
 import type { StoreCatalogCategory } from "@/lib/storefront/categories";
 
 export type StoreCategoryProductLink = {
@@ -13,6 +14,7 @@ export async function getPublishedStoreCategoryProductLinks(): Promise<StoreCate
   "use cache";
 
   cacheLife("minutes");
+  cacheTag(STOREFRONT_CACHE_TAGS.categories);
 
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase
@@ -37,6 +39,7 @@ export async function getPublishedStoreCategories(): Promise<StoreCatalogCategor
   "use cache";
 
   cacheLife("minutes");
+  cacheTag(STOREFRONT_CACHE_TAGS.categories);
 
   const supabase = createSupabaseServerClient();
   const [categoryResult, productLinks] = await Promise.all([

@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { BookSeriesGrid } from "@/components/book-series-grid";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getStorefrontPageData } from "@/lib/storefront/repository";
+import { getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 
 export const metadata: Metadata = {
   title: "سلاسل الكتب | رفوف",
@@ -13,7 +13,10 @@ export const metadata: Metadata = {
 };
 
 export default async function SeriesPage() {
-  const { homePage, settings, products } = await getStorefrontPageData();
+  const [{ homePage, settings }, products] = await Promise.all([
+    getStorefrontPageData(),
+    getStoreProductCatalog(),
+  ]);
   const seriesProducts = products.filter((product) => product.productKind === "series");
   const navigation = getStoreNavigation(homePage.navigation, "series");
 

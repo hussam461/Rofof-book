@@ -7,7 +7,7 @@ import type { StoreProduct } from "@/lib/storefront/types";
 
 export type ProductCardItem = Pick<
   StoreProduct,
-  "id" | "slug" | "title" | "author" | "price" | "compareAtPrice" | "badge" | "cover" | "mark" | "coverImage"
+  "id" | "slug" | "title" | "author" | "price" | "compareAtPrice" | "badge" | "cover" | "mark" | "coverImage" | "isAvailable"
 >;
 
 type ProductCardProps = {
@@ -39,16 +39,16 @@ export function ProductCard({ product, layout = "grid", favoriteAction = "favori
           )}
         </Link>
         <BookBadge label={product.badge} variant="card" />
-        {!isListLayout && <ProductActions productId={product.id} title={product.title} mode={favoriteAction} />}
+        {!isListLayout && <ProductActions productId={product.id} title={product.title} isAvailable={product.isAvailable} mode={favoriteAction} />}
       </div>
       <div className="book-info">
         <div className="book-title-row">
           <h3><Link className="book-title-link" href={productHref}>{product.title}</Link></h3>
-          {isListLayout && <ProductActions productId={product.id} title={product.title} mode={favoriteAction} />}
+          {isListLayout && <ProductActions productId={product.id} title={product.title} isAvailable={product.isAvailable} mode={favoriteAction} />}
         </div>
         {isListLayout && product.author && <p className="book-author">{product.author}</p>}
         <BookPrice className="price-row" price={product.price} compareAtPrice={product.compareAtPrice} variant="catalog" />
-        <ProductCartButton productId={product.id} title={product.title} />
+        <ProductCartButton productId={product.id} title={product.title} isAvailable={product.isAvailable} />
       </div>
     </article>
   );

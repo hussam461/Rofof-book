@@ -6,13 +6,14 @@ import { useStore } from "@/components/store-provider";
 type ProductActionProps = {
   productId: string;
   title: string;
+  isAvailable?: boolean;
 };
 
 type ProductActionsProps = ProductActionProps & {
   mode?: "favorite" | "remove";
 };
 
-export function ProductActions({ productId, title, mode = "favorite" }: ProductActionsProps) {
+export function ProductActions({ productId, title, isAvailable = true, mode = "favorite" }: ProductActionsProps) {
   const { favorites, addToCart, toggleFavorite } = useStore();
   const isFavorite = favorites.includes(productId);
 
@@ -41,30 +42,32 @@ export function ProductActions({ productId, title, mode = "favorite" }: ProductA
         </button>
       )}
       <button
-        className="desktop-book-add has-action-tooltip"
+        className={`desktop-book-add has-action-tooltip${isAvailable ? "" : " is-unavailable"}`}
         type="button"
         onClick={() => addToCart(productId)}
-        aria-label={`إضافة ${title} إلى السلة`}
+        disabled={!isAvailable}
+        aria-label={isAvailable ? `إضافة ${title} إلى السلة` : `${title} غير متوفر حاليًا`}
       >
         <ShoppingCart size={18} aria-hidden="true" />
-        <span className="store-action-tooltip" aria-hidden="true">أضف إلى السلة</span>
+        <span className="store-action-tooltip" aria-hidden="true">{isAvailable ? "أضف إلى السلة" : "غير متوفر حاليًا"}</span>
       </button>
     </div>
   );
 }
 
-export function ProductCartButton({ productId, title }: ProductActionProps) {
+export function ProductCartButton({ productId, title, isAvailable = true }: ProductActionProps) {
   const { addToCart } = useStore();
 
   return (
     <button
-      className="book-add-to-cart"
+      className={`book-add-to-cart${isAvailable ? "" : " is-unavailable"}`}
       type="button"
       onClick={() => addToCart(productId)}
-      aria-label={`إضافة ${title} إلى السلة`}
+      disabled={!isAvailable}
+      aria-label={isAvailable ? `إضافة ${title} إلى السلة` : `${title} غير متوفر حاليًا`}
     >
       <ShoppingCart size={18} aria-hidden="true" />
-      <span>أضف إلى السلة</span>
+      <span>{isAvailable ? "أضف إلى السلة" : "غير متوفر حاليًا"}</span>
     </button>
   );
 }

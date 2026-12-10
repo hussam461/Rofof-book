@@ -22,6 +22,8 @@ export type BookSeries = Omit<ProductPresentation, "description"> & { descriptio
 export type StoreProduct = ProductPresentation & {
   productKind: "book" | "series";
   categoryIds: readonly string[];
+  /** Demo products omit this and remain available; database products set it explicitly. */
+  isAvailable?: boolean;
 };
 
 export type BrandIdentity = {

@@ -45,7 +45,7 @@ const cartDrawerStyles = {
   itemAuthor: "text-[11px] text-[#7c877e]",
   itemPrice: "text-[13px] text-[var(--store-brand)]",
   quantity: "mt-1 inline-flex h-8 items-center gap-[13px] rounded-md border border-[#e5e7df] px-[7px] text-[#334a3a]",
-  quantityButton: "grid size-7 cursor-pointer place-items-center rounded border-0 bg-transparent text-inherit hover:bg-secondary",
+  quantityButton: "grid size-7 cursor-pointer place-items-center rounded border-0 bg-transparent text-inherit hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40",
   quantityValue: "min-w-3 text-center text-xs font-bold",
   removeButton: "grid size-[34px] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[#9b7169] hover:bg-[#f8ece8] hover:text-[#a3443d]",
   footer: "border-t border-[#e9e5dd] bg-[#fffdf8] px-6 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] max-[600px]:px-[17px]",
@@ -71,6 +71,7 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
   });
   const count = items.reduce((total, item) => total + item.quantity, 0);
   const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const hasUnavailableItems = items.some(({ product }) => product.isAvailable === false);
   return (
     <div className={cartDrawerOverlayClasses(open)} aria-hidden={!open} inert={!open}>
       <button className="absolute inset-0 h-full w-full cursor-default border-0 bg-[#111712b8]" type="button" onClick={onClose} aria-label="إغلاق سلة التسوق" />
@@ -101,11 +102,12 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
                   <div className={cartDrawerStyles.itemInfo}>
                     <strong className={cartDrawerStyles.itemTitle}>{product.title}</strong>
                     {product.author && <span className={cartDrawerStyles.itemAuthor}>{product.author}</span>}
+                    {product.isAvailable === false && <span className="text-xs font-semibold text-destructive">غير متوفر حاليًا</span>}
                     <b className={cartDrawerStyles.itemPrice}>{formatPrice(product.price)}</b>
                     <div className={cartDrawerStyles.quantity} aria-label={`الكمية ${quantity}`}>
                       <button className={cartDrawerStyles.quantityButton} type="button" onClick={() => updateQuantity(product.id, quantity - 1)} aria-label={`تقليل كمية ${product.title}`}><Minus size={14} /></button>
                       <span className={cartDrawerStyles.quantityValue}>{quantity}</span>
-                      <button className={cartDrawerStyles.quantityButton} type="button" onClick={() => addToCart(product.id)} aria-label={`زيادة كمية ${product.title}`}><Plus size={14} /></button>
+                      <button className={cartDrawerStyles.quantityButton} type="button" onClick={() => addToCart(product.id)} aria-label={`زيادة كمية ${product.title}`} disabled={product.isAvailable === false}><Plus size={14} /></button>
                     </div>
                   </div>
                   <button className={cartDrawerStyles.removeButton} type="button" onClick={() => updateQuantity(product.id, 0)} aria-label={`حذف ${product.title} من السلة`}><Trash2 size={17} /></button>
@@ -115,7 +117,13 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
             <footer className={cartDrawerStyles.footer}>
               <div className={cartDrawerStyles.total}><span>الإجمالي</span><strong className={cartDrawerStyles.totalValue}>{formatPrice(total)}</strong></div>
               <p className={cartDrawerStyles.footerNote}>رسوم التوصيل تُحسب عند إتمام الطلب.</p>
-              <Link className={`${cartDrawerStyles.actionButton} ${cartDrawerStyles.checkoutButton}`} href="/checkout" onClick={onClose}>إتمام الطلب <ArrowLeft size={17} /></Link>
+              {hasUnavailableItems ? (
+                <p className="mb-3 rounded-lg bg-destructive/5 px-3 py-2 text-xs leading-5 text-destructive" role="status">
+                  احذف المنتجات غير المتوفرة قبل المتابعة إلى إتمام الطلب.
+                </p>
+              ) : (
+                <Link className={`${cartDrawerStyles.actionButton} ${cartDrawerStyles.checkoutButton}`} href="/checkout" onClick={onClose}>إتمام الطلب <ArrowLeft size={17} /></Link>
+              )}
               <button type="button" className={`${cartDrawerStyles.actionButton} ${cartDrawerStyles.continueButton}`} onClick={onClose}>متابعة التسوق</button>
             </footer>
           </>

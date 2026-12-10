@@ -327,6 +327,12 @@
   width: 100%;
 }
 
+.checkout-submit-button:disabled {
+  background: #aab8ad;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
 .checkout-demo-status {
   display: flex;
   align-items: flex-start;

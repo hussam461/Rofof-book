@@ -208,6 +208,15 @@
   transform: translateY(1px);
 }
 
+.book-card .book-add-to-cart:disabled,
+.book-actions-favorite .desktop-book-add:disabled {
+  border-color: #cbd1c9;
+  background: #e5e8e3;
+  color: #68736a;
+  cursor: not-allowed;
+  transform: none;
+}
+
 @media (hover: none) {
   .book-cover-wrap:hover .book-cover,
   .book-cover-wrap:focus-within .book-cover,

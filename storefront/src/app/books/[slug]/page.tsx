@@ -162,7 +162,7 @@ async function BookDetailsContent({
             <BookDetailDescription description={book.description} />
           )}
 
-          <ProductDetailActions productId={book.id} title={book.title} />
+          <ProductDetailActions productId={book.id} title={book.title} isAvailable={book.isAvailable} />
           <p className="book-detail-order-note">الدفع عند الاستلام في المناطق المشمولة</p>
         </div>
       </section>
