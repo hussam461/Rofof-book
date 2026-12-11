@@ -321,6 +321,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_editorial_collection_products: {
+        Args: {
+          p_collection_id: string
+          p_product_ids: string[]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

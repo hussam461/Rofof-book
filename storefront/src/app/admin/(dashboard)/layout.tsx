@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { BookOpen, FolderTree, LogOut } from "lucide-react";
+import { BookOpen, FolderTree, Layers, LogOut } from "lucide-react";
 import { logoutStoreAdmin } from "@/app/admin/actions";
 import { requireStoreAdmin } from "@/lib/supabase/admin-auth";
 
@@ -35,6 +35,10 @@ async function AdminDashboardContent({ children }: { children: ReactNode }) {
             <Link className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/admin/categories">
               <FolderTree size={17} aria-hidden="true" />
               التصنيفات
+            </Link>
+            <Link className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/admin/collections">
+              <Layers size={17} aria-hidden="true" />
+              المجموعات
             </Link>
           </div>
           <form action={logoutStoreAdmin}>
