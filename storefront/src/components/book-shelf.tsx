@@ -9,13 +9,14 @@ type BookShelfProps = {
   id: string;
   slug: string;
   title: string;
-  accent: string;
-  description: string;
+  accent?: string;
+  description?: string;
   books: ProductCardItem[];
   tone: string;
+  viewAllHref?: string;
 };
 
-export function BookShelf({ id, slug, title, accent, description, books, tone }: BookShelfProps) {
+export function BookShelf({ id, slug, title, accent, description, books, tone, viewAllHref }: BookShelfProps) {
   const [activePage, setActivePage] = useState(0);
   const [booksPerPage, setBooksPerPage] = useState(6);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -45,6 +46,7 @@ export function BookShelf({ id, slug, title, accent, description, books, tone }:
 
   const pageCount = Math.max(1, Math.ceil(books.length / booksPerPage));
   const lastPage = pageCount - 1;
+  const collectionHref = viewAllHref ?? `/collections/${slug}`;
 
   function handleScroll(event: UIEvent<HTMLDivElement>) {
     const viewport = event.currentTarget;
@@ -105,8 +107,10 @@ export function BookShelf({ id, slug, title, accent, description, books, tone }:
       <div className="shell">
         <div className="section-heading shelf-heading">
           <div className="shelf-heading-copy">
-            <h2 id={`${id}-heading`}>{title} <em>{accent}</em></h2>
-            <p>{description}</p>
+            <h2 id={`${id}-heading`}>
+              {title}{accent ? <>{" "}<em>{accent}</em></> : null}
+            </h2>
+            {description ? <p>{description}</p> : null}
           </div>
           <div className="shelf-heading-actions">
             <div className="carousel-controls shelf-carousel-controls" aria-label={`التنقل بين كتب ${title}`}>
@@ -123,7 +127,7 @@ export function BookShelf({ id, slug, title, accent, description, books, tone }:
                 onClick={() => scrollToPage(Math.max(activePage - 1, 0))}
               />
             </div>
-            <Link className="text-link" href={`/collections/${slug}`}>عرض الكل</Link>
+            <Link className="text-link" href={collectionHref}>عرض الكل</Link>
           </div>
         </div>
         <div

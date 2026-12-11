@@ -20,11 +20,15 @@ const initialState: CategoryActionState = { message: null };
 
 export function CategoryForm({ categories, category }: CategoryFormProps) {
   const [state, action, pending] = useActionState(saveAdminCategory, initialState);
-  const [imagePreview, setImagePreview] = useState(category?.imageUrl ?? null);
+  const [parentCategoryId, setParentCategoryId] = useState(category?.parent_category_id ?? "");
+  const [imagePreview, setImagePreview] = useState(category?.parent_category_id ? category.imageUrl : null);
   const [removeImage, setRemoveImage] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const descendantIds = category ? getCategoryDescendantIds(categories, category.id) : new Set<string>();
-  const parentOptions = flattenCategoryTree(categories, new Set([...(category ? [category.id] : []), ...descendantIds]));
+  const parentOptions = flattenCategoryTree(categories, new Set([...(category ? [category.id] : []), ...descendantIds]))
+    .filter(({ depth }) => depth === 0);
+  const hasDescendants = descendantIds.size > 0;
+  const canChooseParent = !(category && !category.parent_category_id && hasDescendants);
 
   useEffect(() => () => {
     if (imagePreview?.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
@@ -36,6 +40,22 @@ export function CategoryForm({ categories, category }: CategoryFormProps) {
     setImagePreview(file ? URL.createObjectURL(file) : category?.imageUrl ?? null);
   }
 
+  function handleParentCategoryChange(event: ChangeEvent<HTMLSelectElement>) {
+    const nextParentCategoryId = event.currentTarget.value;
+    setParentCategoryId(nextParentCategoryId);
+    if (!nextParentCategoryId) {
+      if (imageInputRef.current) imageInputRef.current.value = "";
+      setImagePreview(null);
+      setRemoveImage(false);
+      return;
+    }
+
+    if (nextParentCategoryId === category?.parent_category_id) {
+      setImagePreview(category.imageUrl);
+      setRemoveImage(false);
+    }
+  }
+
   return (
     <form action={action} className="space-y-6">
       {category && <input name="id" type="hidden" value={category.id} />}
@@ -43,7 +63,7 @@ export function CategoryForm({ categories, category }: CategoryFormProps) {
       <section className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:grid-cols-2" aria-labelledby="category-content-heading">
         <div className="lg:col-span-2">
           <h2 className="text-lg font-bold text-foreground" id="category-content-heading">بيانات التصنيف</h2>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">أنشئ قسمًا رئيسيًا أو تصنيفًا فرعيًا. يمكن ربط المنتجات به من نموذج المنتج.</p>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">أنشئ قسمًا رئيسيًا أو تصنيفًا فرعيًا تحته. يسمح النظام بمستويين فقط.</p>
         </div>
 
         <label className="block text-sm font-semibold text-foreground lg:col-span-2">
@@ -53,14 +73,17 @@ export function CategoryForm({ categories, category }: CategoryFormProps) {
 
         <label className="block text-sm font-semibold text-foreground">
           التصنيف الأب
-          <select className={fieldClassName} name="parent_category_id" defaultValue={category?.parent_category_id ?? ""}>
+          <select className={fieldClassName} name="parent_category_id" value={parentCategoryId} onChange={handleParentCategoryChange} disabled={!canChooseParent}>
             <option value="">قسم رئيسي</option>
-            {parentOptions.map(({ category: option, depth }) => (
+            {parentOptions.map(({ category: option }) => (
               <option key={option.id} value={option.id}>
-                {"　".repeat(Math.min(depth, 6))}{option.name}{option.is_published ? "" : " — مسودة"}
+                {option.name}{option.is_published ? "" : " — مسودة"}
               </option>
             ))}
           </select>
+          <span className="mt-1 block text-xs font-normal leading-5 text-muted-foreground">
+            {canChooseParent ? "يمكن اختيار قسم رئيسي فقط؛ لا يمكن إضافة تصنيف داخل تصنيف فرعي." : "لا يمكن تحويل قسم يحتوي تصنيفات فرعية إلى تصنيف فرعي."}
+          </span>
         </label>
 
         <label className="block text-sm font-semibold text-foreground">
@@ -71,42 +94,44 @@ export function CategoryForm({ categories, category }: CategoryFormProps) {
 
       </section>
 
-      <section className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_220px]" aria-labelledby="category-image-heading">
-        <div>
-          <h2 className="text-lg font-bold text-foreground" id="category-image-heading">صورة التصنيف</h2>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">JPG أو PNG أو WebP، بحد أقصى 2 ميجابايت.</p>
-          <label className="mt-4 flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
-            <ImagePlus size={17} aria-hidden="true" />
-            <span>{imagePreview ? "اختيار صورة أخرى" : "اختيار صورة"}</span>
-            <input ref={imageInputRef} className="sr-only" name="image" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={handleImageChange} />
-          </label>
-          {category?.imageUrl && (
-            <label className="mt-3 flex w-fit items-center gap-2 text-sm text-muted-foreground">
-              <input className="size-4 accent-primary" name="remove_image" type="checkbox" checked={removeImage} onChange={(event) => {
-                setRemoveImage(event.currentTarget.checked);
-                if (event.currentTarget.checked) {
-                  if (imageInputRef.current) imageInputRef.current.value = "";
-                  setImagePreview(null);
-                }
-                else setImagePreview(category.imageUrl);
-              }} />
-              إزالة الصورة الحالية
+      {parentCategoryId && (
+        <section className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_220px]" aria-labelledby="category-image-heading">
+          <div>
+            <h2 className="text-lg font-bold text-foreground" id="category-image-heading">صورة التصنيف الفرعي</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">تظهر الصورة في بطاقة التصنيف الفرعي. JPG أو PNG أو WebP، بحد أقصى 2 ميجابايت.</p>
+            <label className="mt-4 flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
+              <ImagePlus size={17} aria-hidden="true" />
+              <span>{imagePreview ? "اختيار صورة أخرى" : "اختيار صورة"}</span>
+              <input ref={imageInputRef} className="sr-only" name="image" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={handleImageChange} />
             </label>
-          )}
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">الصورة اختيارية. إزالة الصورة لا تحذف ملفًا تستخدمه عناصر أخرى.</p>
-        </div>
+            {category?.parent_category_id && category.imageUrl && (
+              <label className="mt-3 flex w-fit items-center gap-2 text-sm text-muted-foreground">
+                <input className="size-4 accent-primary" name="remove_image" type="checkbox" checked={removeImage} onChange={(event) => {
+                  setRemoveImage(event.currentTarget.checked);
+                  if (event.currentTarget.checked) {
+                    if (imageInputRef.current) imageInputRef.current.value = "";
+                    setImagePreview(null);
+                  }
+                  else setImagePreview(category.imageUrl);
+                }} />
+                إزالة الصورة الحالية
+              </label>
+            )}
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">الصورة اختيارية. إزالة الصورة لا تحذف ملفًا تستخدمه عناصر أخرى.</p>
+          </div>
 
-        <div className="relative mx-auto aspect-[4/3] w-full max-w-56 overflow-hidden rounded-xl border border-border bg-muted" aria-label="معاينة صورة التصنيف">
-          {imagePreview ? (
-            <Image className="object-cover" src={imagePreview} alt="معاينة صورة التصنيف" fill sizes="224px" unoptimized />
-          ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
-              <ImagePlus size={28} aria-hidden="true" />
-              <span className="text-xs">لا توجد صورة</span>
-            </div>
-          )}
-        </div>
-      </section>
+          <div className="relative mx-auto aspect-[4/3] w-full max-w-56 overflow-hidden rounded-xl border border-border bg-muted" aria-label="معاينة صورة التصنيف الفرعي">
+            {imagePreview ? (
+              <Image className="object-cover" src={imagePreview} alt="معاينة صورة التصنيف الفرعي" fill sizes="224px" unoptimized />
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+                <ImagePlus size={28} aria-hidden="true" />
+                <span className="text-xs">لا توجد صورة</span>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6" aria-label="حالة التصنيف">
         <label className="flex min-h-12 items-start gap-3 rounded-xl border border-border p-4">

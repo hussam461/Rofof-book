@@ -32,7 +32,7 @@ function readSortOrder(value: string) {
 
 function categorySaveMessage(code?: string) {
   if (code === "23505") return "تعذّر الحفظ لأن هذا الرابط مستخدم في عنصر آخر.";
-  if (code === "23514") return "تعذّر الحفظ لأن ترتيب التصنيفات غير صالح أو توجد علاقة هرمية غير مسموحة.";
+  if (code === "23514") return "تعذّر الحفظ لأن ترتيب التصنيفات غير صالح أو تجاوزت الشجرة مستويين.";
   return "تعذّر حفظ التصنيف. تحقق من الاتصال بقاعدة التطوير وحاول مجددًا.";
 }
 
@@ -49,13 +49,13 @@ export async function saveAdminCategory(
   const isPublished = formData.get("is_published") === "on";
   const removeImage = formData.get("remove_image") === "on";
   const imageValue = formData.get("image");
-  const imageFile = imageValue instanceof File && imageValue.size > 0 ? imageValue : null;
+  const submittedImageFile = imageValue instanceof File && imageValue.size > 0 ? imageValue : null;
+  const imageFile = requestedParentId ? submittedImageFile : null;
 
   if (id && !UUID_PATTERN.test(id)) return { message: "معرّف التصنيف غير صالح." };
   if (requestedParentId && !UUID_PATTERN.test(requestedParentId)) return { message: "التصنيف الأب غير صالح." };
   if (!name || name.length > MAX_NAME_LENGTH) return { message: `أدخل اسمًا لا يتجاوز ${MAX_NAME_LENGTH} حرفًا.` };
   if (sortOrder === null) return { message: "أدخل ترتيبًا صحيحًا يبدأ من صفر." };
-
   if (imageFile) {
     if (imageFile.size > MAX_STORE_IMAGE_BYTES) return { message: "يجب ألا يتجاوز حجم الصورة 2 ميجابايت." };
     if (!getStoreImageExtension(imageFile.type)) return { message: "الصيغ المدعومة للصورة هي JPG وPNG وWebP." };
@@ -66,7 +66,7 @@ export async function saveAdminCategory(
   const [categoryResult, existingResult] = await Promise.all([
     supabase.from("categories").select("id,name,parent_category_id,is_published,sort_order"),
     id
-      ? supabase.from("categories").select("id,image_path").eq("id", id).maybeSingle()
+      ? supabase.from("categories").select("id,image_path,parent_category_id").eq("id", id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
 
@@ -76,19 +76,26 @@ export async function saveAdminCategory(
 
   const categories = categoryResult.data;
   const current = existingResult.data;
-  const categoryIds = new Set(categories.map((category) => category.id));
-  if (requestedParentId && !categoryIds.has(requestedParentId)) return { message: "التصنيف الأب المحدد غير موجود." };
+  const categoriesById = new Map(categories.map((category) => [category.id, category]));
+  if (requestedParentId && !categoriesById.has(requestedParentId)) return { message: "التصنيف الأب المحدد غير موجود." };
   if (id && requestedParentId === id) return { message: "لا يمكن جعل التصنيف أبًا لنفسه." };
 
+  const requestedParent = requestedParentId ? categoriesById.get(requestedParentId) : null;
+  if (requestedParent?.parent_category_id) {
+    return { message: "يمكن إضافة التصنيف تحت قسم رئيسي فقط، ولا يمكن إنشاء مستوى ثالث." };
+  }
+
+  const descendants = id ? getCategoryDescendantIds(categories, id) : new Set<string>();
   if (id) {
-    const descendants = getCategoryDescendantIds(categories, id);
     if (requestedParentId && descendants.has(requestedParentId)) {
       return { message: "لا يمكن نقل التصنيف إلى أحد تصنيفاته الفرعية." };
     }
+    if (requestedParentId && descendants.size > 0) {
+      return { message: "انقل التصنيفات الفرعية أولًا؛ لا يمكن وضع قسم يحتوي تصنيفات تحت قسم آخر." };
+    }
   }
 
-  const candidateParents = new Map(categories.map((category) => [category.id, category]));
-  const descendants = id ? getCategoryDescendantIds(categories, id) : new Set<string>();
+  const candidateParents = categoriesById;
   const hasPublishedDescendant = categories.some((category) => category.is_published && descendants.has(category.id));
   if (!isPublished && hasPublishedDescendant) {
     return { message: "انشر التصنيفات الفرعية أو انقلها قبل إلغاء نشر هذا التصنيف." };
@@ -110,7 +117,7 @@ export async function saveAdminCategory(
   }
 
   let uploadedImagePath: string | null = null;
-  let imagePath = current?.image_path ?? null;
+  let imagePath = requestedParentId && current?.parent_category_id ? current.image_path : null;
   if (imageFile) {
     const extension = getStoreImageExtension(imageFile.type);
     if (!extension) return { message: "صيغة الصورة غير مدعومة." };

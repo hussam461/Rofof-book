@@ -5,13 +5,15 @@ import type { CatalogLinkCardContent } from "@/lib/storefront/types";
 
 type CatalogLinkCardProps = {
   item: CatalogLinkCardContent;
-  variant?: "category" | "editorial";
+  variant?: "category" | "editorial" | "subcategory";
 };
 
 export function CatalogLinkCard({ item, variant = "category" }: CatalogLinkCardProps) {
   const cardClassName = variant === "editorial"
     ? "catalog-link-card catalog-link-card--editorial"
-    : "catalog-link-card";
+    : variant === "subcategory"
+      ? "catalog-link-card catalog-link-card--subcategory"
+      : "catalog-link-card";
   const href = variant === "editorial"
     ? `/collections/${item.slug}`
     : `/categories/${item.slug}`;
@@ -34,7 +36,9 @@ export function CatalogLinkCard({ item, variant = "category" }: CatalogLinkCardP
       </span>
       <span className="catalog-link-card-bottom">
         <span className="catalog-link-card-name">{item.name}</span>
-        <span className="catalog-link-card-arrow"><ArrowLeft size={14} aria-hidden="true" /></span>
+        {variant !== "subcategory" && (
+          <span className="catalog-link-card-arrow"><ArrowLeft size={14} aria-hidden="true" /></span>
+        )}
       </span>
       {item.description && (
         <span className="catalog-link-card-description">{item.description}</span>

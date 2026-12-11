@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { BookShelf } from "@/components/book-shelf";
 import { CategoriesCarousel } from "@/components/categories-carousel";
+import { CategoryGroups } from "@/components/category-groups";
 import { CatalogLinkCard } from "@/components/catalog-link-card";
 import { FeaturedEditorialCollections } from "@/components/featured-editorial-collections";
 import { StorefrontShell } from "@/components/storefront-shell";
@@ -11,7 +12,9 @@ import {
   getStoreProductCatalog,
   getStorefrontPageData,
 } from "@/lib/storefront/repository";
-import type { LiteraryGenreSectionContent, StoreBook } from "@/lib/storefront/types";
+import type { LiteraryGenreSectionContent, StoreProduct } from "@/lib/storefront/types";
+
+const categoryShelfTones = ["shelf-section--ivory", "shelf-section--sage", "shelf-section--cream"] as const;
 
 function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
   return (
@@ -29,7 +32,7 @@ function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
   );
 }
 
-function resolveShelfBooks(bookIds: readonly string[], booksById: ReadonlyMap<string, StoreBook>) {
+function resolveShelfBooks(bookIds: readonly string[], booksById: ReadonlyMap<string, StoreProduct>) {
   return bookIds.flatMap((bookId) => {
     const book = booksById.get(bookId);
     return book ? [book] : [];
@@ -43,13 +46,52 @@ export default async function Home() {
     getStoreEditorialCollectionCatalog(),
     getStoreProductCatalog(),
   ]);
-  const booksById = new Map(homePage.books.map((book) => [book.id, book] as const));
+  const rootCategories = categoryCatalog.categories.filter(({ parentCategoryId }) => parentCategoryId === null);
+  const childrenByParentId = new Map<string, typeof categoryCatalog.categories>();
+
+  for (const category of categoryCatalog.categories) {
+    if (!category.parentCategoryId) continue;
+    const children = childrenByParentId.get(category.parentCategoryId) ?? [];
+    children.push(category);
+    childrenByParentId.set(category.parentCategoryId, children);
+  }
+
+  const categoryGroups = rootCategories.flatMap((category) => {
+    const children = childrenByParentId.get(category.id) ?? [];
+    if (children.length === 0) return [];
+
+    return [{
+      id: category.id,
+      slug: category.slug,
+      name: category.name,
+      children: children.map(({ id, slug, name, imageUrl }) => ({ id, slug, name, imageUrl })),
+    }];
+  });
+  const groupedRootIds = new Set(categoryGroups.map(({ id }) => id));
   const categorySection = {
     ...homePage.categorySection,
-    categories: categoryCatalog.categories
-      .filter(({ parentCategoryId }) => parentCategoryId === null)
+    categories: rootCategories
+      .filter(({ id }) => !groupedRootIds.has(id))
       .map(({ id, slug, name, imageUrl, description }) => ({ id, slug, name, imageUrl, description })),
   };
+  const productsById = new Map(products.map((product) => [product.id, product] as const));
+  const databaseCategoryShelves = categoryCatalog.source === "database"
+    ? rootCategories.flatMap((category, index) => {
+        if ((childrenByParentId.get(category.id)?.length ?? 0) > 0) return [];
+
+        const books = resolveShelfBooks(category.productIds, productsById);
+        if (books.length === 0) return [];
+
+        return [{
+          id: `category-${category.id}`,
+          slug: category.slug,
+          title: category.name,
+          books,
+          tone: categoryShelfTones[index % categoryShelfTones.length],
+          viewAllHref: `/categories/${category.slug}`,
+        }];
+      })
+    : [];
 
   return (
     <StorefrontShell
@@ -78,11 +120,20 @@ export default async function Home() {
           />
         )}
 
-        {categorySection.categories.length > 0 && <CategoriesCarousel section={categorySection} />}
-        {categoryCatalog.source === "demo" && <LiteraryGenres section={homePage.genreSection} />}
+        {categoryCatalog.source === "database" ? (
+          <div id={categorySection.id}>
+            <CategoryGroups groups={categoryGroups} />
+            {databaseCategoryShelves.map((shelf) => <BookShelf key={shelf.id} {...shelf} />)}
+          </div>
+        ) : (
+          <>
+            {categorySection.categories.length > 0 && <CategoriesCarousel section={categorySection} />}
+            <LiteraryGenres section={homePage.genreSection} />
+          </>
+        )}
 
-        {homePage.shelves.map(({ bookIds, ...section }) => (
-          <BookShelf key={section.id} {...section} books={resolveShelfBooks(bookIds, booksById)} />
+        {categoryCatalog.source === "demo" && homePage.shelves.map(({ bookIds, ...section }) => (
+          <BookShelf key={section.id} {...section} books={resolveShelfBooks(bookIds, productsById)} />
         ))}
       </main>
     </StorefrontShell>
