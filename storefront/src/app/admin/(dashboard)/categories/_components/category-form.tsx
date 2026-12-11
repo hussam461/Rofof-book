@@ -50,10 +50,8 @@ export function CategoryForm({ categories, category }: CategoryFormProps) {
       return;
     }
 
-    if (nextParentCategoryId === category?.parent_category_id) {
-      setImagePreview(category.imageUrl);
-      setRemoveImage(false);
-    }
+    if (imageInputRef.current?.files?.[0]) return;
+    setImagePreview(removeImage || !category?.parent_category_id ? null : category.imageUrl);
   }
 
   return (
