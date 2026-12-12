@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, FolderTree, Layers, PackagePlus } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FolderTree, Layers, PackagePlus, PanelsTopLeft } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "لوحة الإدارة | رفوف",
@@ -30,6 +30,10 @@ export default function AdminDashboardPage() {
           <Link className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-bold text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/admin/collections">
             <Layers size={18} aria-hidden="true" />
             إدارة المجموعات
+          </Link>
+          <Link className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-bold text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="/admin/homepage">
+            <PanelsTopLeft size={18} aria-hidden="true" />
+            ترتيب الصفحة الرئيسية
           </Link>
         </div>
       </div>

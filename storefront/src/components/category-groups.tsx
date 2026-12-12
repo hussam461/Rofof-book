@@ -1,16 +1,9 @@
 import Link from "next/link";
 import { CatalogLinkCard } from "@/components/catalog-link-card";
-import type { CatalogLinkCardContent } from "@/lib/storefront/types";
-
-export type CategoryGroup = {
-  id: string;
-  slug: string;
-  name: string;
-  children: CatalogLinkCardContent[];
-};
+import type { HomepageCategoryGroup } from "@/lib/storefront/homepage-layout";
 
 type CategoryGroupsProps = {
-  groups: CategoryGroup[];
+  groups: HomepageCategoryGroup[];
 };
 
 export function CategoryGroups({ groups }: CategoryGroupsProps) {

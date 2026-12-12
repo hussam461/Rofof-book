@@ -179,6 +179,7 @@ export async function saveAdminEditorialCollection(
       await removeStoreImageIfUnreferenced(supabase, current.image_path);
     }
     updateTag(STOREFRONT_CACHE_TAGS.editorialCollections);
+    updateTag(STOREFRONT_CACHE_TAGS.homepageSections);
     return {
       message: "حُفظت بيانات المجموعة، لكن تعذّر تحميل منتجاتها الحالية. أعد المحاولة قبل تغيير المنتجات.",
       savedCollectionId: collectionId,
@@ -197,6 +198,7 @@ export async function saveAdminEditorialCollection(
         await removeStoreImageIfUnreferenced(supabase, current.image_path);
       }
       updateTag(STOREFRONT_CACHE_TAGS.editorialCollections);
+      updateTag(STOREFRONT_CACHE_TAGS.homepageSections);
       revalidatePath("/admin/collections");
       return {
         message: "حُفظت بيانات المجموعة، لكن تعذّر تحديث المنتجات. بقيت الروابط السابقة كما هي.",
@@ -216,6 +218,7 @@ export async function saveAdminEditorialCollection(
         await removeStoreImageIfUnreferenced(supabase, current.image_path);
       }
       updateTag(STOREFRONT_CACHE_TAGS.editorialCollections);
+      updateTag(STOREFRONT_CACHE_TAGS.homepageSections);
       revalidatePath("/admin/collections");
       return {
         message: "حُفظت بيانات المجموعة ومنتجاتها، لكن تعذّر تحديث حالة النشر. أعد المحاولة.",
@@ -230,6 +233,7 @@ export async function saveAdminEditorialCollection(
   }
 
   updateTag(STOREFRONT_CACHE_TAGS.editorialCollections);
+  updateTag(STOREFRONT_CACHE_TAGS.homepageSections);
   revalidatePath("/admin/collections");
   revalidatePath("/editorial-collections");
   revalidatePath("/");
@@ -259,6 +263,7 @@ export async function deleteAdminEditorialCollection(
   if (collection.image_path) await removeStoreImageIfUnreferenced(supabase, collection.image_path);
 
   updateTag(STOREFRONT_CACHE_TAGS.editorialCollections);
+  updateTag(STOREFRONT_CACHE_TAGS.homepageSections);
   revalidatePath("/admin/collections");
   revalidatePath("/editorial-collections");
   revalidatePath("/");

@@ -2,6 +2,16 @@
 
 **Status:** Product, category, and editorial-collection management are implemented against the development Supabase project. The category-assignment and editorial-collection membership RPC migrations are applied to development. This is not a complete inventory or order-management system.
 
+## Homepage section controls
+
+- The base migration creates the homepage order table. The follow-up migration `20261212011407_auto_sync_homepage_sections.sql` adds root categories and image-backed editorial collections automatically; administrators reorder them at `/admin/homepage`. The hero remains fixed above these sections.
+- The homepage ordering screen saves the complete list atomically and supports up to 500 sections per save. This is an operational safeguard for the full-list request, not a limit on creating categories or collections.
+- Administrators can reorder by dragging with a pointer or touch, by moving items with the keyboard, or by entering a target position. Moving an item inserts it at the chosen position and shifts the intervening items. All unsaved changes are submitted together and saved atomically.
+- Root categories with child categories render as child-category links. Root categories without children render a product shelf when they have published products.
+- Image-backed collections enter the order when their image is saved. Only published categories and published image-backed collections are visible publicly; draft items remain visible in the admin list.
+- `20261211202537_manage_homepage_sections.sql` is applied to development and provides the initial table and full-list ordering RPC. The follow-up migration `20261212011407_auto_sync_homepage_sections.sql` adds automatic synchronization, removes direct add/remove permissions, and secures atomic full-list ordering for administrators. This follow-up is local and must be applied before using the updated ordering screen against development.
+- Moving a root category under a parent removes its root homepage entry automatically. Deleting a category or collection removes its entry through the foreign-key cascade. Administrators cannot directly add or remove ordering rows.
+
 ## Implemented product controls
 
 - Administrators can list, search, and filter books and series by product type, publication status, and availability.

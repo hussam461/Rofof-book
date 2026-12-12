@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type UIEvent } from "react";
 import { CarouselControlButton } from "@/components/carousel-control-button";
 import { ProductCard, type ProductCardItem } from "@/components/product-card";
 
-type BookShelfProps = {
+export type BookShelfProps = {
   id: string;
   slug: string;
   title: string;

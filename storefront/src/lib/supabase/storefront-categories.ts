@@ -48,7 +48,8 @@ export async function getPublishedStoreCategories(): Promise<StoreCatalogCategor
       .select("id,slug,name,image_path,parent_category_id,sort_order")
       .eq("is_published", true)
       .order("sort_order")
-      .order("name"),
+      .order("name")
+      .order("id"),
     getPublishedStoreCategoryProductLinks(),
   ]);
 

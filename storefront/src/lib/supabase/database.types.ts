@@ -187,6 +187,48 @@ export type Database = {
         }
         Relationships: []
       }
+      homepage_sections: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          editorial_collection_id: string | null
+          id: string
+          section_type: string
+          sort_order: number
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          editorial_collection_id?: string | null
+          id?: string
+          section_type: string
+          sort_order?: number
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          editorial_collection_id?: string | null
+          id?: string
+          section_type?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "homepage_sections_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "homepage_sections_editorial_collection_id_fkey"
+            columns: ["editorial_collection_id"]
+            isOneToOne: false
+            referencedRelation: "editorial_collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           author: string | null
@@ -325,6 +367,12 @@ export type Database = {
         Args: {
           p_collection_id: string
           p_product_ids: string[]
+        }
+        Returns: undefined
+      }
+      set_homepage_section_order: {
+        Args: {
+          p_section_ids: string[]
         }
         Returns: undefined
       }

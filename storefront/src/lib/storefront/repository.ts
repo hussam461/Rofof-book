@@ -6,6 +6,7 @@ import { getStoreCategories, type StoreCatalogCategory } from "@/lib/storefront/
 import { getStoreEditorialCollections, type StoreEditorialCollection } from "@/lib/storefront/editorial-collections";
 import { getPublishedStoreCategories } from "@/lib/supabase/storefront-categories";
 import { getPublishedStoreEditorialCollections } from "@/lib/supabase/storefront-editorial-collections";
+import { getPublishedStorefrontHomepageSections } from "@/lib/supabase/storefront-homepage-sections";
 import { getPublishedStoreProducts } from "@/lib/supabase/storefront-products";
 import { hasSupabasePublicConfig } from "@/lib/supabase/server";
 import type { BookSeries, HomePageData, StorefrontRepository, StorefrontSettings, StoreProduct } from "@/lib/storefront/types";
@@ -102,6 +103,12 @@ export async function getStoreEditorialCollectionCatalog(): Promise<{
   }
 
   return { collections: getStoreEditorialCollections(homePage), source: "demo" };
+}
+
+export function getStorefrontHomepageSections() {
+  return hasSupabasePublicConfig()
+    ? getPublishedStorefrontHomepageSections()
+    : Promise.resolve([]);
 }
 
 export function getStorefrontPageData() {

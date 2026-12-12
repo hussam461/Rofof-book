@@ -46,7 +46,8 @@ export async function getPublishedStoreEditorialCollections(): Promise<StoreEdit
       .select("id,slug,name,description,image_path,sort_order")
       .eq("is_published", true)
       .order("sort_order")
-      .order("name"),
+      .order("name")
+      .order("id"),
     getPublishedEditorialCollectionProductLinks(),
   ]);
 

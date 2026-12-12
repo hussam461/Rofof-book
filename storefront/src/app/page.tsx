@@ -6,15 +6,15 @@ import { CategoryGroups } from "@/components/category-groups";
 import { CatalogLinkCard } from "@/components/catalog-link-card";
 import { FeaturedEditorialCollections } from "@/components/featured-editorial-collections";
 import { StorefrontShell } from "@/components/storefront-shell";
+import { buildHomepageLayout } from "@/lib/storefront/homepage-layout";
 import {
   getStoreCategoryCatalog,
   getStoreEditorialCollectionCatalog,
   getStoreProductCatalog,
+  getStorefrontHomepageSections,
   getStorefrontPageData,
 } from "@/lib/storefront/repository";
-import type { LiteraryGenreSectionContent, StoreProduct } from "@/lib/storefront/types";
-
-const categoryShelfTones = ["shelf-section--ivory", "shelf-section--sage", "shelf-section--cream"] as const;
+import type { LiteraryGenreSectionContent } from "@/lib/storefront/types";
 
 function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
   return (
@@ -32,66 +32,23 @@ function LiteraryGenres({ section }: { section: LiteraryGenreSectionContent }) {
   );
 }
 
-function resolveShelfBooks(bookIds: readonly string[], booksById: ReadonlyMap<string, StoreProduct>) {
-  return bookIds.flatMap((bookId) => {
-    const book = booksById.get(bookId);
-    return book ? [book] : [];
-  });
-}
-
 export default async function Home() {
-  const [{ homePage, settings }, categoryCatalog, editorialCollectionCatalog, products] = await Promise.all([
+  const [{ homePage, settings }, categoryCatalog, editorialCollectionCatalog, homepageSections, products] = await Promise.all([
     getStorefrontPageData(),
     getStoreCategoryCatalog(),
     getStoreEditorialCollectionCatalog(),
+    getStorefrontHomepageSections(),
     getStoreProductCatalog(),
   ]);
-  const rootCategories = categoryCatalog.categories.filter(({ parentCategoryId }) => parentCategoryId === null);
-  const childrenByParentId = new Map<string, typeof categoryCatalog.categories>();
-
-  for (const category of categoryCatalog.categories) {
-    if (!category.parentCategoryId) continue;
-    const children = childrenByParentId.get(category.parentCategoryId) ?? [];
-    children.push(category);
-    childrenByParentId.set(category.parentCategoryId, children);
-  }
-
-  const categoryGroups = rootCategories.flatMap((category) => {
-    const children = childrenByParentId.get(category.id) ?? [];
-    if (children.length === 0) return [];
-
-    return [{
-      id: category.id,
-      slug: category.slug,
-      name: category.name,
-      children: children.map(({ id, slug, name, imageUrl }) => ({ id, slug, name, imageUrl })),
-    }];
-  });
-  const groupedRootIds = new Set(categoryGroups.map(({ id }) => id));
-  const categorySection = {
-    ...homePage.categorySection,
-    categories: rootCategories
-      .filter(({ id }) => !groupedRootIds.has(id))
-      .map(({ id, slug, name, imageUrl, description }) => ({ id, slug, name, imageUrl, description })),
-  };
-  const productsById = new Map(products.map((product) => [product.id, product] as const));
-  const databaseCategoryShelves = categoryCatalog.source === "database"
-    ? rootCategories.flatMap((category, index) => {
-        if ((childrenByParentId.get(category.id)?.length ?? 0) > 0) return [];
-
-        const books = resolveShelfBooks(category.productIds, productsById);
-        if (books.length === 0) return [];
-
-        return [{
-          id: `category-${category.id}`,
-          slug: category.slug,
-          title: category.name,
-          books,
-          tone: categoryShelfTones[index % categoryShelfTones.length],
-          viewAllHref: `/categories/${category.slug}`,
-        }];
-      })
+  const homepageLayout = categoryCatalog.source === "database" || editorialCollectionCatalog.source === "database"
+    ? buildHomepageLayout(
+        homepageSections,
+        categoryCatalog.source === "database" ? categoryCatalog.categories : [],
+        editorialCollectionCatalog.source === "database" ? editorialCollectionCatalog.collections : [],
+        products,
+      )
     : [];
+  const productsById = new Map(products.map((product) => [product.id, product] as const));
 
   return (
     <StorefrontShell
@@ -112,28 +69,31 @@ export default async function Home() {
           </div>
         </section>
 
-        {editorialCollectionCatalog.source === "database" && (
-          <FeaturedEditorialCollections
-            collections={editorialCollectionCatalog.collections.filter(
-              (collection): collection is typeof collection & { imageUrl: string } => Boolean(collection.imageUrl),
-            )}
-          />
-        )}
-
         {categoryCatalog.source === "database" ? (
-          <div id={categorySection.id}>
-            <CategoryGroups groups={categoryGroups} />
-            {databaseCategoryShelves.map((shelf) => <BookShelf key={shelf.id} {...shelf} />)}
-          </div>
+          homepageLayout.map((block) => {
+            if (block.type === "category_groups") return <CategoryGroups key={block.id} groups={block.groups} />;
+            if (block.type === "category_shelf") return <BookShelf key={block.id} {...block.shelf} />;
+            return <FeaturedEditorialCollections key={block.id} collections={block.collections} />;
+          })
         ) : (
           <>
-            {categorySection.categories.length > 0 && <CategoriesCarousel section={categorySection} />}
+            {homepageLayout.flatMap((block) => block.type === "editorial_collections"
+              ? [<FeaturedEditorialCollections key={block.id} collections={block.collections} />]
+              : [])}
+            {homePage.categorySection.categories.length > 0 && <CategoriesCarousel section={homePage.categorySection} />}
             <LiteraryGenres section={homePage.genreSection} />
           </>
         )}
 
         {categoryCatalog.source === "demo" && homePage.shelves.map(({ bookIds, ...section }) => (
-          <BookShelf key={section.id} {...section} books={resolveShelfBooks(bookIds, productsById)} />
+          <BookShelf
+            key={section.id}
+            {...section}
+            books={bookIds.flatMap((id) => {
+              const product = productsById.get(id);
+              return product ? [product] : [];
+            })}
+          />
         ))}
       </main>
     </StorefrontShell>

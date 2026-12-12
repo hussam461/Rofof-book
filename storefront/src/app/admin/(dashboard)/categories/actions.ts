@@ -156,6 +156,7 @@ export async function saveAdminCategory(
 
   updateTag(STOREFRONT_CACHE_TAGS.categories);
   updateTag(STOREFRONT_CACHE_TAGS.products);
+  updateTag(STOREFRONT_CACHE_TAGS.homepageSections);
   revalidatePath("/admin/categories");
   redirect("/admin/categories");
 }
@@ -191,6 +192,7 @@ export async function deleteAdminCategory(
 
   updateTag(STOREFRONT_CACHE_TAGS.categories);
   updateTag(STOREFRONT_CACHE_TAGS.products);
+  updateTag(STOREFRONT_CACHE_TAGS.homepageSections);
   revalidatePath("/admin/categories");
   redirect("/admin/categories");
 }
