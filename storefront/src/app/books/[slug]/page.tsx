@@ -54,7 +54,15 @@ function BookDetailsLoading() {
   );
 }
 
-export default async function BookDetailsPage({ params }: BookDetailsPageProps) {
+export default function BookDetailsPage({ params }: BookDetailsPageProps) {
+  return (
+    <Suspense fallback={<BookDetailsLoading />}>
+      <BookDetailsRoute params={params} />
+    </Suspense>
+  );
+}
+
+async function BookDetailsRoute({ params }: BookDetailsPageProps) {
   const [{ homePage, settings }, products, categoryCatalog] = await Promise.all([
     getStorefrontPageData(),
     getStoreProductCatalog(),
