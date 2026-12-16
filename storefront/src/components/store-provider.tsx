@@ -45,6 +45,7 @@ type StoreContextValue = {
   favoritesReady: boolean;
   addToCart: (productId: string) => void;
   addQuantityToCart: (productId: string, quantity: number) => void;
+  clearCart: () => void;
   closeCart: () => void;
   toggleCart: () => void;
   toggleFavorite: (productId: string) => void;
@@ -129,6 +130,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCartOpen(false);
   }
 
+  const clearCart = useCallback(() => setCart([]), []);
+
   function toggleCart() {
     setCartOpen((open) => !open);
   }
@@ -153,7 +156,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, favoritesReady, addToCart, addQuantityToCart, closeCart, toggleCart, toggleFavorite, removeUnavailableProducts, updateQuantity }}>
+    <StoreContext.Provider value={{ cart, cartReady, cartOpen, favorites, favoritesReady, addToCart, addQuantityToCart, clearCart, closeCart, toggleCart, toggleFavorite, removeUnavailableProducts, updateQuantity }}>
       {children}
     </StoreContext.Provider>
   );

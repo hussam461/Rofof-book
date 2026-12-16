@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, MapPin, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useActionState, useCallback, useEffect, useRef } from "react";
 import { useStore } from "@/components/store-provider";
 import { formatPrice } from "@/lib/storefront/format-price";
 import type { StoreProduct } from "@/lib/storefront/types";
+import { placeStorefrontOrder, type CheckoutActionState } from "@/app/checkout/actions";
 
 type CheckoutFormProps = {
   products: readonly StoreProduct[];
@@ -37,9 +38,17 @@ const governorates = [
   "أرخبيل سقطرى",
 ];
 
+const initialActionState: CheckoutActionState = { message: null, orderId: null };
+
 export function CheckoutForm({ products, directItem = null }: CheckoutFormProps) {
-  const { cart, cartReady } = useStore();
-  const [submitted, setSubmitted] = useState(false);
+  const { cart, cartReady, clearCart } = useStore();
+  const idempotencyKeyRef = useRef<string | null>(null);
+  const submitOrder = useCallback((previousState: CheckoutActionState, formData: FormData) => {
+    idempotencyKeyRef.current ??= crypto.randomUUID();
+    formData.set("idempotencyKey", idempotencyKeyRef.current);
+    return placeStorefrontOrder(previousState, formData);
+  }, []);
+  const [actionState, formAction, isPending] = useActionState(submitOrder, initialActionState);
   const productsById = new Map(products.map((product) => [product.id, product] as const));
   const directProduct = directItem ? productsById.get(directItem.productId) : undefined;
   const directCheckout = Boolean(directProduct);
@@ -53,10 +62,26 @@ export function CheckoutForm({ products, directItem = null }: CheckoutFormProps)
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const unavailableItems = items.filter(({ product }) => product.isAvailable === false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (unavailableItems.length > 0) return;
-    setSubmitted(true);
+  const orderItems = JSON.stringify(items.map(({ product, quantity }) => ({
+    productId: product.id,
+    quantity,
+    expectedPrice: product.price,
+  })));
+
+  useEffect(() => {
+    if (actionState.orderId && !directCheckout) clearCart();
+  }, [actionState.orderId, directCheckout, clearCart]);
+
+  if (actionState.orderId) {
+    return (
+      <section className="checkout-empty" aria-labelledby="checkout-success-title" role="status">
+        <span className="checkout-empty-icon"><Check size={28} aria-hidden="true" /></span>
+        <h2 id="checkout-success-title">استلمنا طلبك</h2>
+        <p>تم حفظ طلبك للدفع عند الاستلام. سيتواصل فريق رفوف معك لتأكيد التوصيل والتكلفة النهائية.</p>
+        <p className="mt-3 text-sm text-muted-foreground">رقم الطلب: <bdi dir="ltr" className="font-mono">{actionState.orderId}</bdi></p>
+        <Link className="checkout-primary-button" href="/">العودة إلى المتجر <ArrowLeft size={17} aria-hidden="true" /></Link>
+      </section>
+    );
   }
 
   if (!directCheckout && !cartReady) {
@@ -81,7 +106,8 @@ export function CheckoutForm({ products, directItem = null }: CheckoutFormProps)
 
   return (
     <div className="checkout-layout">
-      <form className="checkout-form" onSubmit={handleSubmit}>
+      <form className="checkout-form" action={formAction}>
+        <input type="hidden" name="orderItems" value={orderItems} />
         <section className="checkout-panel" aria-labelledby="delivery-heading">
           <div className="checkout-panel-heading">
             <span className="checkout-section-icon"><MapPin size={19} aria-hidden="true" /></span>
@@ -142,7 +168,12 @@ export function CheckoutForm({ products, directItem = null }: CheckoutFormProps)
         </section>
 
         <div className="checkout-submit-area">
-          <p><ShieldCheck size={16} aria-hidden="true" /> هذه نسخة تجريبية؛ لن تُرسل بياناتك أو تُحفظ كطلب فعلي.</p>
+          <p><ShieldCheck size={16} aria-hidden="true" /> سنحفظ بيانات الطلب لتأكيد التوصيل، والدفع عند الاستلام.</p>
+          {actionState.message && (
+            <p className="rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm leading-6 text-destructive" role="alert">
+              {actionState.message}
+            </p>
+          )}
           {unavailableItems.length > 0 && (
             <p className="rounded-lg bg-destructive/5 px-4 py-3 text-sm leading-6 text-destructive" role="alert">
               {directCheckout
@@ -152,15 +183,9 @@ export function CheckoutForm({ products, directItem = null }: CheckoutFormProps)
                   : "توجد منتجات غير متوفرة في طلبك. احذفها قبل المتابعة."}
             </p>
           )}
-          <button className="checkout-primary-button checkout-submit-button" type="submit" disabled={unavailableItems.length > 0}>
-            تأكيد بيانات الطلب <ArrowLeft size={17} aria-hidden="true" />
+          <button className="checkout-primary-button checkout-submit-button" type="submit" disabled={unavailableItems.length > 0 || isPending}>
+            {isPending ? "جارٍ إرسال الطلب…" : "إرسال الطلب"} <ArrowLeft size={17} aria-hidden="true" />
           </button>
-          {submitted && (
-            <div className="checkout-demo-status" role="status">
-              <Check size={18} aria-hidden="true" />
-              <span>تم التحقق من البيانات في هذه المعاينة فقط. لم يُرسل الطلب أو تُحفظ بياناتك.</span>
-            </div>
-          )}
         </div>
       </form>
 

@@ -229,6 +229,114 @@ export type Database = {
           },
         ]
       }
+      orders: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          customer_name: string
+          delivery_notes: string | null
+          governorate: string
+          id: string
+          idempotency_key: string
+          payment_method: string
+          phone: string
+          shipping_fee_yer: number | null
+          status: string
+          subtotal_yer: number
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          city: string
+          created_at?: string
+          customer_name: string
+          delivery_notes?: string | null
+          governorate: string
+          id?: string
+          idempotency_key: string
+          payment_method?: string
+          phone: string
+          shipping_fee_yer?: number | null
+          status?: string
+          subtotal_yer: number
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          customer_name?: string
+          delivery_notes?: string | null
+          governorate?: string
+          id?: string
+          idempotency_key?: string
+          payment_method?: string
+          phone?: string
+          shipping_fee_yer?: number | null
+          status?: string
+          subtotal_yer?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          product_author: string | null
+          product_cover_path: string | null
+          product_id: string | null
+          product_slug: string
+          product_title: string
+          sort_order: number
+          quantity: number
+          unit_price_yer: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          product_author?: string | null
+          product_cover_path?: string | null
+          product_id?: string | null
+          product_slug: string
+          product_title: string
+          sort_order: number
+          quantity: number
+          unit_price_yer: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          product_author?: string | null
+          product_cover_path?: string | null
+          product_id?: string | null
+          product_slug?: string
+          product_title?: string
+          sort_order?: number
+          quantity?: number
+          unit_price_yer?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           author: string | null
@@ -375,6 +483,19 @@ export type Database = {
           p_section_ids: string[]
         }
         Returns: undefined
+      }
+      create_storefront_order: {
+        Args: {
+          p_address: string
+          p_city: string
+          p_customer_name: string
+          p_delivery_notes: string
+          p_governorate: string
+          p_idempotency_key: string
+          p_items: Json
+          p_phone: string
+        }
+        Returns: string
       }
     }
     Enums: {

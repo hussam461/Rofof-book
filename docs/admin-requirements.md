@@ -46,19 +46,20 @@
 
 ## Availability behavior
 
-Availability is separate from promotional badge text. When a published product is unavailable, storefront add-to-cart and buy-now controls are disabled. The cart identifies unavailable items and blocks checkout navigation until they are removed. The checkout preview also blocks its demo confirmation if an unavailable item is present, including when opened through a direct-item URL.
+Availability is separate from promotional badge text. When a published product is unavailable, storefront add-to-cart and buy-now controls are disabled. The cart identifies unavailable items and blocks checkout until they are removed. The order function rechecks publication and availability in the database when the customer submits checkout.
 
-The cart and checkout are still browser-side demonstrations. No order is submitted or persisted. Before real order processing is introduced, the server must re-check current product publication, availability, and price at order creation; client-side checks are not an authorization or inventory boundary.
+Checkout now submits guest cash-on-delivery orders through a server action and a database function. The database calculates prices from current published and available products and stores product snapshots in the same order they appeared in the cart; the client-supplied price is only checked for changes and is never used to calculate the order. Repeated submissions with the same request key return the existing order. A request supports up to 100 distinct products. The order schema and function are introduced by `20261215010000_create_checkout_orders.sql` and must be applied to development before checkout can save orders. Shipping cost remains unset until the store confirms delivery. Order administration, inventory reservation, and production rate limiting are not part of this unit.
 
 ## Security and data boundary
 
 - Admin pages and write actions require an authenticated store administrator.
 - Writes use the cookie-aware Supabase Auth client and remain subject to database row-level security. The application does not use a service-role key.
+- The checkout RPC is intentionally callable by guest roles and inserts only validated orders using database-owned product prices. RLS prevents guests from reading order records. Add and verify production rate limiting and abuse controls before launch.
 - Cover uploads use the existing public `rofof-covers` bucket and its administrator Storage policies. The Server Action checks MIME type and the 2 MiB limit before upload; the bucket also has its own size and content-type restrictions.
 - Do not treat the admin form's validation or browser state as a substitute for database constraints and RLS.
 
 ## Not implemented yet
 
 - Inventory counts, stock movements, reservations, and automatic stock deduction.
-- Order submission, order administration, customer accounts, and payment processing.
+- Order administration, customer accounts, and payment processing.
 - A full administrative audit trail or role system beyond the current administrator allowlist.

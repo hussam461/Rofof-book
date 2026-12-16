@@ -104,7 +104,7 @@ Storefront reads are kept behind `repository.ts`. The database adapter is isolat
 
 `StoreProvider` in `src/components/store-provider.tsx` manages cart and wishlist state in the browser. The state is stored in `localStorage` under versioned keys and restored when the application starts. This is browser-local persistence; it does not provide user accounts or server synchronization.
 
-`src/app/layout.tsx` provides the root document, RTL direction, and `StoreProvider`. Checkout is currently a demonstration: it validates and displays entered information in the browser but does not submit or persist an order.
+`src/app/layout.tsx` provides the root document, RTL direction, and `StoreProvider`. Checkout submits guest cash-on-delivery orders through a validated Server Action and the `public.create_storefront_order()` database function. Prices are recalculated from published, available database products; order items store title, slug, author, cover path, quantity, unit-price snapshots, and their original cart order. Shipping cost remains unset until the store confirms delivery. The order tables are private to administrators under RLS. The order migration must be applied to development before checkout submission works.
 
 ## Current routes
 
@@ -130,7 +130,7 @@ Storefront reads are kept behind `repository.ts`. The database adapter is isolat
 | `/collections/[slug]` | Editorial collection details; legacy category slugs redirect to `/categories/[slug]` |
 | `/editorial-collections` | Editorial collection index |
 | `/series` | Series index |
-| `/checkout` | Checkout interface |
+| `/checkout` | Guest cash-on-delivery order submission |
 | `/offers` | Offers |
 | `/wishlist` | Browser-local wishlist |
 | `/terms` | Terms and conditions |
@@ -141,6 +141,7 @@ Legacy category and editorial-collection links resolve by their old identifiers 
 ## Current scope boundaries
 
 - Homepage hero and storefront settings remain demo data stored in the codebase. In database mode, the hero stays fixed first; after the follow-up migration is applied, root categories and image-backed collections enter the homepage order automatically, and administrators can only reorder them below the hero. Root categories with children show child-category links; root categories without children show product shelves when published products are assigned. Draft categories and collections are not visible publicly. The fixed demo category heading, genres, and demo shelves appear when the category catalog uses demo data. Published editorial collections with images appear as image-only links; their detail pages show assigned products. The product catalog combines published database products with demo products that do not collide by slug or id, preserving existing demo links during this migration stage. The base homepage-order migration is applied to development; the automatic-sync follow-up remains local.
-- Product administration is implemented for listing, creating, editing, cover uploads, pricing, badges, publication, availability, and category assignment. Category administration supports hierarchy, optional images on child categories, ordering, publication, and safe deletion. Editorial-collection administration supports images, publication, and ordered product membership. Homepage administration orders database-backed homepage sections separately from category, product, and collection order. Inventory quantities and order processing remain outside the current admin scope. The development project must contain an authorized Auth user in `private.admin_users` for the admin panel to work.
+- Product administration is implemented for listing, creating, editing, cover uploads, pricing, badges, publication, availability, and category assignment. Category administration supports hierarchy, optional images on child categories, ordering, publication, and safe deletion. Editorial-collection administration supports images, publication, and ordered product membership. Homepage administration orders database-backed homepage sections separately from category, product, and collection order. Guest checkout can create cash-on-delivery orders, but order administration, inventory reservation, and production rate limiting remain outside the current scope. The development project must contain an authorized Auth user in `private.admin_users` for the admin panel to work.
 - Cart and wishlist data are stored locally in the browser; they are not centralized user records.
+- Guest checkout orders are stored in `orders` and `order_items` through `public.create_storefront_order()`. The local `20261215010000_create_checkout_orders.sql` migration must be applied to development before this checkout flow can submit orders. Production rate limiting, order administration, inventory reservation, and online payment integration remain future work.
 - This document describes the current implementation. Add database integration, schema, deployment, and admin-panel details as those areas are implemented and their decisions are confirmed.
