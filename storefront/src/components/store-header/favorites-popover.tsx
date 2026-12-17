@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Trash2, X } from "lucide-react";
+import { ArrowLeft, Trash2, X } from "lucide-react";
 import type { RefObject } from "react";
 import { formatPrice } from "@/lib/storefront/format-price";
 import type { StoreProduct } from "@/lib/storefront/types";
@@ -57,12 +57,12 @@ export function FavoritesPopover({
           {products.map((product) => (
             <li key={product.id}>
               <Link
-                className={`mini-cover ${product.cover}`}
+                className="mini-cover"
                 href={`/books/${product.slug}`}
                 aria-label={`عرض ${product.title}`}
                 onClick={onNavigate}
               >
-                {product.coverImage ? <Image src={product.coverImage} alt="" fill sizes="40px" /> : <BookOpen size={19} />}
+                <Image src={product.coverImage} alt="" fill sizes="40px" />
               </Link>
               <div className="store-line-info">
                 <Link className="store-line-link" href={`/books/${product.slug}`} onClick={onNavigate}>

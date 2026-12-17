@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout-form";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
+import { getStorefrontPageData } from "@/lib/storefront/repository";
 import type { StoreProduct } from "@/lib/storefront/types";
 
 export const metadata: Metadata = {
@@ -19,11 +19,10 @@ type CheckoutPageProps = {
 };
 
 export default async function CheckoutPage({ searchParams }: CheckoutPageProps) {
-  const [{ homePage, settings }, products] = await Promise.all([
+  const [{ config, settings, products }] = await Promise.all([
     getStorefrontPageData(),
-    getStoreProductCatalog(),
   ]);
-  const navigation = getStoreNavigation(homePage.navigation);
+  const navigation = getStoreNavigation(config.navigation);
 
   return (
     <StorefrontShell

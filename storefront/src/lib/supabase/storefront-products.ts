@@ -59,8 +59,6 @@ export async function getPublishedStoreProducts(): Promise<StoreProduct[]> {
       price: row.final_price_yer,
       compareAtPrice: row.discount_percent ? row.base_price_yer : null,
       badge: row.promo_badge_label,
-      cover: "",
-      mark: row.title,
       coverImage,
       isAvailable: row.is_available ?? true,
       productKind: row.product_type,

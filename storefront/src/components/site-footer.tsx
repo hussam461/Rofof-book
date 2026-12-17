@@ -24,7 +24,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
             <ul>
               {section.items.map((item) => (
                 <li key={item.id}>
-                  {item.href ? <Link href={item.href}>{item.label}</Link> : <span className="footer-link-placeholder">{item.label}</span>}
+                  <Link href={item.href}>{item.label}</Link>
                 </li>
               ))}
             </ul>

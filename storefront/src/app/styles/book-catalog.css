@@ -62,56 +62,6 @@
   outline-offset: -4px;
 }
 
-.book-cover {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: 100%;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 16px 12px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  text-align: center;
-}
-
-.book-cover::after {
-  display: none;
-}
-
-.book-cover strong {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: clamp(18px, 1.5vw, 25px);
-  line-height: 1.6;
-  text-shadow: 0 1px 12px #1a201b30;
-}
-
-.cover-night {
-  color: #f0e6c8;
-  background: radial-gradient(circle at 75% 22%, #66866b 0, transparent 24%), linear-gradient(145deg, #245749, #133a32 75%);
-}
-
-.cover-art {
-  color: #f7eee2;
-  background: radial-gradient(circle at 22% 18%, #dfb885 0, transparent 26%), linear-gradient(145deg, #b77f5a, #754d42 78%);
-}
-
-.cover-love {
-  color: #5a3745;
-  background: radial-gradient(circle at 76% 22%, #fff3e6 0, transparent 23%), linear-gradient(145deg, #e4c8bd, #ad777b 78%);
-}
-
-.cover-habits {
-  color: #f3eddf;
-  background: radial-gradient(circle at 72% 18%, #74879b 0, transparent 25%), linear-gradient(145deg, #445a70, #263849 78%);
-}
-
 .book-info {
   display: flex;
   min-height: 0;
@@ -226,14 +176,6 @@
 
   .book-cover-wrap {
     aspect-ratio: .7;
-  }
-
-  .book-cover {
-    padding: 12px 9px;
-  }
-
-  .book-cover strong {
-    font-size: clamp(16px, 4.7vw, 22px);
   }
 
   .book-info {

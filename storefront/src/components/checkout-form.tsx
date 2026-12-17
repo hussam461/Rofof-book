@@ -201,12 +201,8 @@ export function CheckoutForm({ products, directItem = null }: CheckoutFormProps)
         <ul className="checkout-items">
           {items.map(({ product, quantity }) => (
             <li className="checkout-item" key={product.id}>
-              <div className={`checkout-item-cover ${product.cover}`}>
-                {product.coverImage ? (
-                  <Image src={product.coverImage} alt={`غلاف ${product.title}`} fill sizes="64px" />
-                ) : (
-                  <strong>{product.mark ?? product.title}</strong>
-                )}
+              <div className="checkout-item-cover">
+                <Image src={product.coverImage} alt={`غلاف ${product.title}`} fill sizes="64px" />
                 <span className="checkout-quantity-badge" aria-label={`الكمية ${quantity}`} title={`الكمية ${quantity}`}>
                   {quantity}
                 </span>

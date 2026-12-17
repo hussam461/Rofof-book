@@ -6,7 +6,7 @@
 
 .footer-main {
   display: grid;
-  grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(130px, 0.75fr)) minmax(175px, 0.9fr);
+  grid-template-columns: minmax(220px, 1.5fr) minmax(130px, 0.75fr) minmax(175px, 0.9fr);
   gap: clamp(24px, 4vw, 56px);
   padding-block: 54px 46px;
 }
@@ -61,8 +61,7 @@
   list-style: none;
 }
 
-.footer-link-group a,
-.footer-link-placeholder {
+.footer-link-group a {
   color: #c1d0c6;
   font-size: 12px;
   line-height: 1.7;
@@ -167,8 +166,7 @@
     gap: 10px;
   }
 
-  .footer-link-group a,
-  .footer-link-placeholder {
+  .footer-link-group a {
     font-size: 11px;
   }
 

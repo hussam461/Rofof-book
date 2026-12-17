@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const { homePage, settings, products } = await getStorefrontPageData();
-  const navigation = getStoreNavigation(homePage.navigation, "about");
+  const { config, settings, products } = await getStorefrontPageData();
+  const navigation = getStoreNavigation(config.navigation, "about");
 
   return (
     <StorefrontShell

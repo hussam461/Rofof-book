@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Search, X } from "lucide-react";
+import { ArrowLeft, Search, X } from "lucide-react";
 import { useEffect, useRef, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import { formatPrice } from "@/lib/storefront/format-price";
 import type { StoreProduct } from "@/lib/storefront/types";
@@ -107,8 +107,8 @@ export function StoreSearchDialog({ open, products, query, onQueryChange, inputR
                   onClick={onClose}
                   onKeyDown={(event) => handleResultKeyDown(event, index)}
                 >
-                  <span className={`store-search-cover ${book.cover}`}>
-                    {book.coverImage ? <Image src={book.coverImage} alt="" fill sizes="64px" /> : <BookOpen size={22} aria-hidden="true" />}
+                  <span className="store-search-cover">
+                    <Image src={book.coverImage} alt="" fill sizes="64px" />
                   </span>
                   <span className="store-search-result-info">
                     <strong>{book.title}</strong>

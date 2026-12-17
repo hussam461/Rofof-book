@@ -185,47 +185,6 @@
   }
 }
 
-/* Literary genre carousel. */
-.literary-genres {
-  padding-block: 48px 42px;
-  background: #f6f2e8;
-  border-top: 1px solid #eee8dc;
-}
-.literary-genres-heading {
-  margin-bottom: 28px;
-  text-align: center;
-}
-.literary-genres-heading h2 {
-  margin: 6px 0 4px;
-  color: #243a2f;
-  font-size: clamp(24px, 2.4vw, 31px);
-  font-weight: 850;
-  letter-spacing: -.04em;
-}
-.literary-genres-heading h2 em {
-  color: #2f684a;
-  font-style: normal;
-}
-.literary-genres-heading p {
-  margin: 0;
-  color: #78857d;
-  font-size: 11px;
-}
-@media (max-width: 600px) {
-  .literary-genres {
-    padding-block: 35px 30px;
-  }
-  .literary-genres-heading {
-    margin-bottom: 21px;
-  }
-  .literary-genres-heading h2 {
-    font-size: 23px;
-  }
-  .literary-genres-heading p {
-    font-size: 10px;
-  }
-}
-
 @media (min-width: 601px) and (max-width: 900px) {
   .shelf-carousel-viewport {
     --shelf-gap: 24px;

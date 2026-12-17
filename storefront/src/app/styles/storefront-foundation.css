@@ -229,9 +229,6 @@
   font-weight: 800;
   letter-spacing: -.04em;
 }
-.category-section {
-  padding-block: 53px 55px;
-}
 .carousel-controls {
   display: flex;
   align-items: center;
@@ -243,9 +240,6 @@
   }
   .header-actions {
     gap: 12px;
-  }
-  .category-section {
-    padding-block: 47px 49px;
   }
 }
 @media (max-width: 600px) {
@@ -270,9 +264,6 @@
   .text-link {
     gap: 3px;
     font-size: 9px;
-  }
-  .category-section {
-    padding-block: 39px 42px;
   }
   .carousel-controls {
     gap: 5px;

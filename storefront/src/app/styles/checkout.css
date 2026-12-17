@@ -409,18 +409,6 @@
   transform: translate(-50%, -50%);
 }
 
-.checkout-item-cover > strong {
-  display: -webkit-box;
-  overflow: hidden;
-  padding: 5px;
-  color: #fff;
-  font-size: 9px;
-  line-height: 1.6;
-  text-align: center;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-
 .checkout-item-info {
   display: flex;
   min-width: 0;

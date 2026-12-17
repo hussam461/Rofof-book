@@ -186,9 +186,6 @@
 .store-search-cover img {
   object-fit: cover;
 }
-.store-search-cover.cover-love {
-  color: #593943;
-}
 .store-search-result-info {
   display: flex;
   min-width: 0;

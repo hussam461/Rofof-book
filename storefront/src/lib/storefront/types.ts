@@ -7,23 +7,13 @@ type ProductPresentation = {
   price: number;
   compareAtPrice: number | null;
   badge: string | null;
-  cover: string;
-  mark: string | null;
-  coverImage: string | null;
+  coverImage: string;
 };
-
-export type StoreBook = Omit<ProductPresentation, "description"> & {
-  description?: string | null;
-  categoryIds: readonly string[];
-};
-
-export type BookSeries = Omit<ProductPresentation, "description"> & { description: string };
 
 export type StoreProduct = ProductPresentation & {
   productKind: "book" | "series";
   categoryIds: readonly string[];
-  /** Demo products omit this and remain available; database products set it explicitly. */
-  isAvailable?: boolean;
+  isAvailable: boolean;
 };
 
 export type BrandIdentity = {
@@ -32,7 +22,7 @@ export type BrandIdentity = {
   logoUrl: string | null;
 };
 
-export type NavigationIconKey = "house" | "layout-grid" | "book-open" | "trending-up" | "tag" | "circle-help";
+export type NavigationIconKey = "house" | "layout-grid" | "book-open" | "tag" | "circle-help";
 
 export type CatalogLinkCardContent = {
   id: string;
@@ -43,9 +33,6 @@ export type CatalogLinkCardContent = {
   description?: string;
 };
 
-export type StoreCategory = CatalogLinkCardContent;
-export type LiteraryGenre = CatalogLinkCardContent;
-
 export type StoreNavigationLink = {
   id: string;
   label: string;
@@ -53,16 +40,6 @@ export type StoreNavigationLink = {
   iconKey: NavigationIconKey;
   active?: boolean;
   showChevron?: boolean;
-};
-
-export type HomeShelfDefinition = {
-  id: string;
-  slug: string;
-  title: string;
-  accent: string;
-  description: string;
-  bookIds: readonly string[];
-  tone: string;
 };
 
 export type HomeHeroContent = {
@@ -76,35 +53,15 @@ export type HomeHeroContent = {
   imageAlt: string;
 };
 
-export type CategorySectionContent = {
-  id: string;
-  title: string;
-  accent: string;
-  description: string;
-  categories: readonly StoreCategory[];
-};
-
-export type LiteraryGenreSectionContent = {
-  id: string;
-  title: string;
-  accent: string;
-  description: string;
-  genres: readonly LiteraryGenre[];
-};
-
-export type HomePageData = {
+export type StorefrontConfig = {
   hero: HomeHeroContent;
   navigation: readonly StoreNavigationLink[];
-  categorySection: CategorySectionContent;
-  genreSection: LiteraryGenreSectionContent;
-  shelves: readonly HomeShelfDefinition[];
-  books: readonly StoreBook[];
 };
 
 export type FooterLink = {
   id: string;
   label: string;
-  href: string | null;
+  href: string;
 };
 
 export type FooterSection = {
@@ -131,9 +88,3 @@ export type StorefrontSettings = {
   brand: BrandIdentity;
   footer: FooterContent;
 };
-
-export interface StorefrontRepository {
-  getHomePageData(): Promise<HomePageData>;
-  getBookSeries(): Promise<readonly BookSeries[]>;
-  getStorefrontSettings(): Promise<StorefrontSettings>;
-}

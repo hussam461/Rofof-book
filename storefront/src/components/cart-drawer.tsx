@@ -39,7 +39,6 @@ const cartDrawerStyles = {
   itemList: "m-0 flex-1 list-none overflow-y-auto overscroll-contain px-[22px] py-[10px] max-[600px]:px-4",
   item: "grid grid-cols-[72px_minmax(0,1fr)_34px] items-center gap-[14px] border-b border-[#eee9df] py-[17px] max-[600px]:grid-cols-[64px_minmax(0,1fr)_32px] max-[600px]:gap-[11px]",
   cover: "relative grid h-[100px] w-[72px] place-items-center overflow-hidden rounded-[4px] shadow-[2px_5px_14px_#1e2b211f] max-[600px]:h-[90px] max-[600px]:w-16",
-  coverFallback: "p-2 text-center text-[13px] leading-[1.7]",
   itemInfo: "flex min-w-0 flex-col items-start gap-[6px]",
   itemTitle: "text-[13px] leading-[1.6] text-[#263a2e]",
   itemAuthor: "text-[11px] text-[#7c877e]",
@@ -96,8 +95,8 @@ export function CartDrawer({ open, products, dialogRef, onClose }: CartDrawerPro
             <ul className={cartDrawerStyles.itemList}>
               {items.map(({ product, quantity }) => (
                 <li className={cartDrawerStyles.item} key={product.id}>
-                  <div className={`${cartDrawerStyles.cover} ${product.cover}`}>
-                    {product.coverImage ? <Image className="object-cover" src={product.coverImage} alt={`غلاف ${product.title}`} fill sizes="84px" /> : <strong className={cartDrawerStyles.coverFallback}>{product.mark ?? product.title}</strong>}
+                  <div className={cartDrawerStyles.cover}>
+                    <Image className="object-cover" src={product.coverImage} alt={`غلاف ${product.title}`} fill sizes="84px" />
                   </div>
                   <div className={cartDrawerStyles.itemInfo}>
                     <strong className={cartDrawerStyles.itemTitle}>{product.title}</strong>

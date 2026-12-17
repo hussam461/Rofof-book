@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function WishlistPage() {
-  const { homePage, settings, products } = await getStorefrontPageData();
-  const navigation = getStoreNavigation(homePage.navigation);
+  const { config, settings, products } = await getStorefrontPageData();
+  const navigation = getStoreNavigation(config.navigation);
 
   return (
     <StorefrontShell

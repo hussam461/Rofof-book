@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 };
 
 export default async function OffersPage() {
-  const { homePage, settings, products } = await getStorefrontPageData();
+  const { config, settings, products } = await getStorefrontPageData();
   const discountedProducts = products.filter(
     (product) => product.compareAtPrice !== null && product.compareAtPrice > product.price,
   );
-  const navigation = getStoreNavigation(homePage.navigation, "offers");
+  const navigation = getStoreNavigation(config.navigation, "offers");
 
   return (
     <StorefrontShell

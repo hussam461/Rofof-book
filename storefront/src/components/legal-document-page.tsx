@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, ChevronLeft, Info } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { StoreBrand } from "@/components/store-brand";
-import { getStorefrontSettings } from "@/lib/storefront/repository";
+import { storefrontSettings } from "@/lib/storefront/config";
 
 export type LegalDocumentSection = {
   id: string;
@@ -21,7 +21,7 @@ type LegalDocumentPageProps = {
   closingText: string;
 };
 
-export async function LegalDocumentPage({
+export function LegalDocumentPage({
   title,
   eyebrow,
   intro,
@@ -31,7 +31,7 @@ export async function LegalDocumentPage({
   sections,
   closingText,
 }: LegalDocumentPageProps) {
-  const settings = await getStorefrontSettings();
+  const settings = storefrontSettings;
 
   return (
     <div className="storefront legal-page">

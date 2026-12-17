@@ -4,9 +4,9 @@ An Arabic-language online bookstore built with Next.js, React, and TypeScript, w
 
 ## Project status
 
-The storefront uses demo data for homepage editorial content and settings. When Supabase environment variables are configured, published products, categories, and editorial collections are read from the development or deployment database. Published collections with images appear as image-only links on the homepage, and their detail pages list the assigned products. Demo categories and collections remain available until their corresponding database tables have published rows. Cart and wishlist state are persisted in the user's browser.
+Published products, categories, editorial collections, and homepage sections come only from Supabase. Store identity, navigation, and the homepage hero are application configuration; they are not catalog records. Cart and wishlist state are persisted in the user's browser.
 
-The admin panel uses Supabase Auth and the existing `private.admin_users` allowlist. There is no public admin sign-up. Administrators can list, search, create, and edit books and series, upload covers, and control publication, availability, price, discount, and badge fields. Category and editorial-collection management, orders, and inventory quantities are not implemented. To test admin access, create an Auth user from the Supabase Dashboard, then allowlist that user's UUID in `private.admin_users`:
+The admin panel uses Supabase Auth and the existing `private.admin_users` allowlist. There is no public admin sign-up. Administrators can manage products, categories, editorial collections, and homepage section order. Order administration and inventory quantities are not implemented yet. To test admin access, create an Auth user from the Supabase Dashboard, then allowlist that user's UUID in `private.admin_users`:
 
 ```sql
 insert into private.admin_users (user_id)
@@ -46,7 +46,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-To enable the Supabase-backed catalog, copy `storefront/.env.example` to `storefront/.env.local` and set the development project's URL and publishable key. Without those variables, product, category, and collection pages use demo data. Never use a Supabase secret or service-role key in the storefront.
+Copy `storefront/.env.example` to `storefront/.env.local` and set the development project's URL and publishable key before running storefront pages. Catalog pages do not fall back to sample data when the database is unavailable or empty. Never use a Supabase secret or service-role key in the storefront.
 
 ## Checks and production build
 
@@ -83,4 +83,4 @@ There is currently no dedicated `typecheck` script in `storefront/package.json`;
 
 ## Configuration and secrets
 
-The storefront can run with demo data without environment variables. Supabase-backed product details require `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; these public values are intended for the browser-facing Data API and are constrained by database grants and RLS. Do not put database passwords, secret keys, or service-role keys in source code or documentation.
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are required to load catalog data. These public values are intended for the browser-facing Data API and are constrained by database grants and RLS. Do not put database passwords, secret keys, or service-role keys in source code or documentation.

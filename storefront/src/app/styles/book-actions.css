@@ -1,16 +1,9 @@
 /* Cover motion and responsive book actions. */
-.book-cover-wrap::before {
-  display: none;
-}
-
-.book-cover-wrap .book-cover,
 .book-cover-wrap .literary-cover-image {
   transform-origin: center;
   transition: transform 3.5s cubic-bezier(.2, .65, .25, 1);
 }
 
-.book-cover-wrap:hover .book-cover,
-.book-cover-wrap:focus-within .book-cover,
 .book-cover-wrap:hover .literary-cover-image,
 .book-cover-wrap:focus-within .literary-cover-image {
   filter: none !important;

@@ -6,7 +6,7 @@ import { ChevronLeft } from "lucide-react";
 import { CatalogLinkCard } from "@/components/catalog-link-card";
 import { StorefrontShell } from "@/components/storefront-shell";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getStoreEditorialCollectionCatalog, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
+import { getStoreEditorialCollectionCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 
 export const metadata: Metadata = {
   title: "المجموعات التحريرية | رفوف",
@@ -14,13 +14,12 @@ export const metadata: Metadata = {
 };
 
 export default async function EditorialCollectionsPage() {
-  const [{ homePage, settings }, editorialCollectionCatalog, products] = await Promise.all([
+  const [{ config, settings, products }, editorialCollections] = await Promise.all([
     getStorefrontPageData(),
     getStoreEditorialCollectionCatalog(),
-    getStoreProductCatalog(),
   ]);
-  const { collections } = editorialCollectionCatalog;
-  const navigation = getStoreNavigation(homePage.navigation, "editorial-collections");
+  const collections = editorialCollections;
+  const navigation = getStoreNavigation(config.navigation, "editorial-collections");
 
   return (
     <StorefrontShell

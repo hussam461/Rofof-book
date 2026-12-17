@@ -1,5 +1,3 @@
-import type { HomePageData } from "@/lib/storefront/types";
-
 export type StoreEditorialCollection = {
   id: string;
   slug: string;
@@ -9,20 +7,6 @@ export type StoreEditorialCollection = {
   sortOrder: number;
   productIds: readonly string[];
 };
-
-export function getStoreEditorialCollections(
-  homePage: HomePageData,
-): StoreEditorialCollection[] {
-  return homePage.shelves.map((shelf) => ({
-    id: shelf.id,
-    slug: shelf.slug,
-    title: `${shelf.title} ${shelf.accent}`,
-    description: shelf.description,
-    imageUrl: null,
-    sortOrder: 0,
-    productIds: shelf.bookIds,
-  }));
-}
 
 export function findStoreEditorialCollectionBySlug(
   collections: readonly StoreEditorialCollection[],

@@ -26,14 +26,14 @@ function resolveSeriesProduct(products: Awaited<ReturnType<typeof getStoreProduc
 }
 
 export async function generateStaticParams() {
-  const [categoryCatalog, editorialCollectionCatalog, products] = await Promise.all([
+  const [categories, collections, products] = await Promise.all([
     getStoreCategoryCatalog(),
     getStoreEditorialCollectionCatalog(),
     getStoreProductCatalog(),
   ]);
   const slugs = [
-    ...categoryCatalog.categories.flatMap(({ id, slug }) => [slug, id]),
-    ...editorialCollectionCatalog.collections.flatMap(({ id, slug }) => [slug, id]),
+    ...categories.flatMap(({ id, slug }) => [slug, id]),
+    ...collections.flatMap(({ id, slug }) => [slug, id]),
     ...products.filter(({ productKind }) => productKind === "series").flatMap(({ id, slug }) => [slug, id]),
   ];
 
@@ -41,14 +41,14 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
-  const [{ slug }, categoryCatalog, editorialCollectionCatalog, products] = await Promise.all([
+  const [{ slug }, categories, collections, products] = await Promise.all([
     params,
     getStoreCategoryCatalog(),
     getStoreEditorialCollectionCatalog(),
     getStoreProductCatalog(),
   ]);
-  const category = findStoreCategoryBySlug(categoryCatalog.categories, slug)
-    ?? findStoreCategoryById(categoryCatalog.categories, slug);
+  const category = findStoreCategoryBySlug(categories, slug)
+    ?? findStoreCategoryById(categories, slug);
 
   if (category) {
     return {
@@ -58,8 +58,8 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
     };
   }
 
-  const collection = findStoreEditorialCollectionBySlug(editorialCollectionCatalog.collections, slug)
-    ?? findStoreEditorialCollectionById(editorialCollectionCatalog.collections, slug);
+  const collection = findStoreEditorialCollectionBySlug(collections, slug)
+    ?? findStoreEditorialCollectionById(collections, slug);
 
   if (collection) {
     return {
@@ -84,23 +84,22 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
-  const [{ homePage, settings }, categoryCatalog, editorialCollectionCatalog, products, { slug }] = await Promise.all([
+  const [{ config, settings, products }, categories, editorialCollections, { slug }] = await Promise.all([
     getStorefrontPageData(),
     getStoreCategoryCatalog(),
     getStoreEditorialCollectionCatalog(),
-    getStoreProductCatalog(),
     params,
   ]);
 
-  const category = findStoreCategoryBySlug(categoryCatalog.categories, slug);
+  const category = findStoreCategoryBySlug(categories, slug);
   if (category) redirect(`/categories/${category.slug}`);
 
-  const legacyCategory = findStoreCategoryById(categoryCatalog.categories, slug);
+  const legacyCategory = findStoreCategoryById(categories, slug);
   if (legacyCategory) redirect(`/categories/${legacyCategory.slug}`);
 
-  const collection = findStoreEditorialCollectionBySlug(editorialCollectionCatalog.collections, slug);
+  const collection = findStoreEditorialCollectionBySlug(editorialCollections, slug);
   if (!collection) {
-    const legacyCollection = findStoreEditorialCollectionById(editorialCollectionCatalog.collections, slug);
+    const legacyCollection = findStoreEditorialCollectionById(editorialCollections, slug);
     if (legacyCollection) redirect(`/collections/${legacyCollection.slug}`);
 
     const seriesProduct = resolveSeriesProduct(products, slug);
@@ -113,7 +112,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     const product = productsById.get(id);
     return product ? [product] : [];
   });
-  const navigation = getStoreNavigation(homePage.navigation, "editorial-collections");
+  const navigation = getStoreNavigation(config.navigation, "editorial-collections");
 
   return (
     <StorefrontShell

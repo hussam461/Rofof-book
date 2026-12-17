@@ -377,16 +377,6 @@
 .mini-cover img {
   object-fit: cover;
 }
-.mini-cover.cover-art {
-  background: #ad775c;
-}
-.mini-cover.cover-love {
-  color: #5a3745;
-  background: #e3c8c3;
-}
-.mini-cover.cover-habits {
-  background: #36465a;
-}
 .store-line-link {
   display: block;
   min-width: 0;

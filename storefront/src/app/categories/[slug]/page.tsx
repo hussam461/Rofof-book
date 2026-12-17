@@ -8,26 +8,26 @@ import {
   findStoreCategoryBySlug,
 } from "@/lib/storefront/categories";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getStoreCategoryCatalog, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
+import { getStoreCategoryCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 
 type CategoryPageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export async function generateStaticParams() {
-  const { categories } = await getStoreCategoryCatalog();
+  const categories = await getStoreCategoryCatalog();
   return categories.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
-  const [{ slug }, categoryCatalog] = await Promise.all([
+  const [{ slug }, categories] = await Promise.all([
     params,
     getStoreCategoryCatalog(),
   ]);
-  const category = findStoreCategoryBySlug(categoryCatalog.categories, slug);
+  const category = findStoreCategoryBySlug(categories, slug);
   const legacyCategory = category
     ? null
-    : findStoreCategoryById(categoryCatalog.categories, slug);
+    : findStoreCategoryById(categories, slug);
   const resolvedCategory = category ?? legacyCategory;
 
   if (!resolvedCategory) return { title: "التصنيف غير موجود | رفوف", robots: { index: false } };
@@ -41,15 +41,14 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
-  const [{ homePage, settings }, products, categoryCatalog, { slug }] = await Promise.all([
+  const [{ config, settings, products }, categories, { slug }] = await Promise.all([
     getStorefrontPageData(),
-    getStoreProductCatalog(),
     getStoreCategoryCatalog(),
     params,
   ]);
-  const category = findStoreCategoryBySlug(categoryCatalog.categories, slug);
+  const category = findStoreCategoryBySlug(categories, slug);
   if (!category) {
-    const legacyCategory = findStoreCategoryById(categoryCatalog.categories, slug);
+    const legacyCategory = findStoreCategoryById(categories, slug);
     if (legacyCategory) redirect(`/categories/${legacyCategory.slug}`);
   }
 
@@ -60,7 +59,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     const product = productsById.get(id);
     return product ? [product] : [];
   });
-  const childCategories = categoryCatalog.categories
+  const childCategories = categories
     .filter((candidate) => candidate.parentCategoryId === category.id)
     .map(({ id, slug: categorySlug, name, imageUrl }) => ({
       id,
@@ -69,7 +68,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       imageUrl,
       description: "",
     }));
-  const navigation = getStoreNavigation(homePage.navigation);
+  const navigation = getStoreNavigation(config.navigation);
 
   return (
     <StorefrontShell
@@ -81,7 +80,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <CatalogProductsPage
         title={category.name}
         description=""
-        kindLabel={category.kind === "genre" ? "تصنيف أدبي" : category.parentCategoryId ? "تصنيف فرعي" : "قسم كتب"}
+        kindLabel={category.parentCategoryId ? "تصنيف فرعي" : "قسم كتب"}
         parentLabel="أقسام الكتب"
         parentHref="/#categories"
         products={categoryProducts}

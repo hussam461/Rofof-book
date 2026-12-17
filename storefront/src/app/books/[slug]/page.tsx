@@ -10,9 +10,8 @@ import { ProductDetailActions } from "@/components/product-detail-actions";
 import { BookBadge } from "@/components/book-badge";
 import { BookPrice } from "@/components/book-price";
 import { StorefrontShell } from "@/components/storefront-shell";
-import { getStoreCategories } from "@/lib/storefront/categories";
 import { getStoreNavigation } from "@/lib/storefront/navigation";
-import { getHomePageData, getStoreCategoryCatalog, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
+import { getStoreCategoryCatalog, getStoreProductCatalog, getStorefrontPageData } from "@/lib/storefront/repository";
 import type { StoreProduct } from "@/lib/storefront/types";
 
 type BookDetailsPageProps = {
@@ -63,12 +62,11 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
 }
 
 async function BookDetailsRoute({ params }: BookDetailsPageProps) {
-  const [{ homePage, settings }, products, categoryCatalog] = await Promise.all([
+  const [{ config, settings, products }, categories] = await Promise.all([
     getStorefrontPageData(),
-    getStoreProductCatalog(),
     getStoreCategoryCatalog(),
   ]);
-  const navigation = getStoreNavigation(homePage.navigation);
+  const navigation = getStoreNavigation(config.navigation);
 
   return (
     <StorefrontShell
@@ -82,9 +80,8 @@ async function BookDetailsRoute({ params }: BookDetailsPageProps) {
           <Suspense fallback={<BookDetailsLoading />}>
             <BookDetailsContent
               params={params}
-              homePage={homePage}
               products={products}
-              categories={categoryCatalog.categories}
+              categories={categories}
             />
           </Suspense>
         </div>
@@ -95,13 +92,11 @@ async function BookDetailsRoute({ params }: BookDetailsPageProps) {
 
 async function BookDetailsContent({
   params,
-  homePage,
   products,
   categories,
 }: BookDetailsPageProps & {
-  homePage: Awaited<ReturnType<typeof getHomePageData>>;
   products: readonly StoreProduct[];
-  categories: Awaited<ReturnType<typeof getStoreCategoryCatalog>>["categories"];
+  categories: Awaited<ReturnType<typeof getStoreCategoryCatalog>>;
 }) {
   const { slug } = await params;
   const book = findProductBySlugOrLegacyId(products, slug);
@@ -109,9 +104,7 @@ async function BookDetailsContent({
   if (!book) notFound();
   if (book.slug !== slug) redirect(`/books/${book.slug}`);
 
-  const primaryCategory = categories.find((category) => book.categoryIds.includes(category.id))
-    ?? getStoreCategories(homePage).find((category) => category.productIds.includes(book.id))
-    ?? null;
+  const primaryCategory = categories.find((category) => book.categoryIds.includes(category.id)) ?? null;
 
   return (
     <>
@@ -134,24 +127,14 @@ async function BookDetailsContent({
 
       <section className="book-detail-layout" aria-labelledby="book-detail-title">
         <div className="book-detail-artwork">
-          <div className={`book-detail-cover-frame${book.coverImage ? " has-cover-image" : ""}`}>
-            {book.coverImage ? (
-              <Image
-                src={book.coverImage}
-                alt={`غلاف ${book.productKind === "series" ? "حزمة" : "كتاب"} ${book.title}`}
-                fill
-                priority
-                sizes="(max-width: 700px) 78vw, 50vw"
-              />
-            ) : (
-              <div className={`book-cover book-detail-fallback ${book.cover}`} role="img" aria-label={`غلاف ${book.productKind === "series" ? "حزمة" : "كتاب"} ${book.title}`}>
-                <strong>
-                  {(book.mark ?? book.title).split("\n").map((line, index) => (
-                    <span key={`${index}-${line}`}>{line}</span>
-                  ))}
-                </strong>
-              </div>
-            )}
+          <div className="book-detail-cover-frame">
+            <Image
+              src={book.coverImage}
+              alt={`غلاف ${book.productKind === "series" ? "حزمة" : "كتاب"} ${book.title}`}
+              fill
+              priority
+              sizes="(max-width: 700px) 78vw, 50vw"
+            />
           </div>
         </div>
 
