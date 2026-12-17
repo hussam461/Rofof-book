@@ -21,6 +21,7 @@ src/
 │   ├── admin/(dashboard)/categories/           # Category hierarchy, create, edit, and image upload
 │   ├── admin/(dashboard)/collections/          # Editorial collection management and ordered product membership
 │   ├── admin/(dashboard)/homepage/             # View and reorder homepage content sections
+│   ├── admin/(dashboard)/orders/               # Read-only order list and order details
 │   ├── books/[slug]/page.tsx                 # Book or series details by public slug
 │   ├── categories/[slug]/page.tsx            # Category or literary-genre products
 │   ├── collections/page.tsx                  # Legacy redirect to /series
@@ -52,6 +53,7 @@ src/
     │   ├── admin-products.ts                  # Authenticated product-management queries
     │   ├── admin-categories.ts                # Authenticated category-management queries
     │   ├── admin-editorial-collections.ts      # Authenticated collection and product-picker queries
+    │   ├── admin-orders.ts                     # Authenticated, paginated order and item reads
     │   ├── upload-validation.ts               # Shared server-side image validation
     │   ├── storage-cleanup.ts                 # Deletes unreferenced shared image objects safely
     │   ├── auth-server.ts                    # Cookie-aware Supabase Auth client
@@ -115,6 +117,8 @@ Storefront reads are kept behind `repository.ts`. The database adapter is isolat
 | `/admin/categories` | Manage the category hierarchy and category images |
 | `/admin/collections` | Manage editorial collections and ordered product membership |
 | `/admin/homepage` | View and reorder up to 500 root-category and image-backed collection sections after the fixed hero |
+| `/admin/orders` | Review submitted orders with status filtering and pagination |
+| `/admin/orders/[id]` | Review customer, delivery, payment, and item details for one order |
 | `/admin/categories/new` | Create a root or child category with an optional image |
 | `/admin/categories/[id]` | Edit category details, hierarchy, image, order, and publication |
 | `/admin/collections/new` | Create an editorial collection, image, and product membership |
@@ -136,7 +140,7 @@ Legacy category and editorial-collection links resolve by their old identifiers 
 ## Current scope boundaries
 
 - Store identity, navigation, announcement copy, footer copy, and hero content are static application configuration in `src/lib/storefront/config.ts`. The catalog has no local sample data or fallback: only published database products, categories, editorial collections, and homepage sections are shown. The hero stays fixed above reorderable catalog sections. Root categories with children show child-category links; root categories without children show product shelves when published products are assigned. Draft categories and collections are not visible publicly. Published editorial collections with images appear as image-only links; their detail pages show assigned products.
-- Product administration is implemented for listing, creating, editing, cover uploads, pricing, badges, publication, availability, and category assignment. Category administration supports hierarchy, optional images on child categories, ordering, publication, and safe deletion. Editorial-collection administration supports images, publication, and ordered product membership. Homepage administration orders database-backed homepage sections separately from category, product, and collection order. Guest checkout can create cash-on-delivery orders, but order administration, inventory reservation, and production rate limiting remain outside the current scope. The development project must contain an authorized Auth user in `private.admin_users` for the admin panel to work.
+- Product administration is implemented for listing, creating, editing, cover uploads, pricing, badges, publication, availability, and category assignment. Category administration supports hierarchy, optional images on child categories, ordering, publication, and safe deletion. Editorial-collection administration supports images, publication, and ordered product membership. Homepage administration orders database-backed homepage sections separately from category, product, and collection order. Admins can review submitted cash-on-delivery orders and their saved product snapshots; order status and shipping-fee updates, inventory reservation, and production rate limiting remain outside the current scope. The development project must contain an authorized Auth user in `private.admin_users` for the admin panel to work.
 - Cart and wishlist data are stored locally in the browser; they are not centralized user records.
-- Guest checkout orders are stored in `orders` and `order_items` through `public.create_storefront_order()`. The `20261215010000_create_checkout_orders.sql` migration is applied to development and not production. Production rate limiting, order administration, inventory reservation, and online payment integration remain future work.
+- Guest checkout orders are stored in `orders` and `order_items` through `public.create_storefront_order()`. The `20261215010000_create_checkout_orders.sql` migration is applied to development and not production. Admins can review orders, while status and shipping-fee updates, production rate limiting, inventory reservation, and online payment integration remain future work.
 - This document describes the current implementation. Add database integration, schema, deployment, and admin-panel details as those areas are implemented and their decisions are confirmed.

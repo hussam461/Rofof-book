@@ -1,6 +1,6 @@
 # Admin Catalog Management
 
-**Status:** Product, category, and editorial-collection management are implemented against the development Supabase project. The category-assignment and editorial-collection membership RPC migrations are applied to development. This is not a complete inventory or order-management system.
+**Status:** Product, category, editorial-collection, and homepage-section management are implemented against the development Supabase project. Administrators can review submitted orders and their details, but cannot update order status or shipping fees yet. The relevant migrations are applied to development; production has not been migrated. Inventory management is not implemented.
 
 ## Homepage section controls
 
@@ -9,7 +9,7 @@
 - Administrators can reorder by dragging with a pointer or touch, by moving items with the keyboard, or by entering a target position. Moving an item inserts it at the chosen position and shifts the intervening items. All unsaved changes are submitted together and saved atomically.
 - Root categories with child categories render as child-category links. Root categories without children render a product shelf when they have published products.
 - Image-backed collections enter the order when their image is saved. Only published categories and published image-backed collections are visible publicly; draft items remain visible in the admin list.
-- `20261211202537_manage_homepage_sections.sql` is applied to development and provides the initial table and full-list ordering RPC. The follow-up migration `20261212011407_auto_sync_homepage_sections.sql` adds automatic synchronization, removes direct add/remove permissions, and secures atomic full-list ordering for administrators. This follow-up is local and must be applied before using the updated ordering screen against development.
+- `20261211202537_manage_homepage_sections.sql` is applied to development and provides the initial table and full-list ordering RPC. The follow-up migration `20261212011407_auto_sync_homepage_sections.sql` adds automatic synchronization, removes direct add/remove permissions, and secures atomic full-list ordering for administrators. Both migrations are applied to development and not production.
 - Moving a root category under a parent removes its root homepage entry automatically. Deleting a category or collection removes its entry through the foreign-key cascade. Administrators cannot directly add or remove ordering rows.
 
 ## Implemented product controls
@@ -48,7 +48,7 @@
 
 Availability is separate from promotional badge text. When a published product is unavailable, storefront add-to-cart and buy-now controls are disabled. The cart identifies unavailable items and blocks checkout until they are removed. The order function rechecks publication and availability in the database when the customer submits checkout.
 
-Checkout now submits guest cash-on-delivery orders through a server action and a database function. The database calculates prices from current published and available products and stores product snapshots in the same order they appeared in the cart; the client-supplied price is only checked for changes and is never used to calculate the order. Repeated submissions with the same request key return the existing order. A request supports up to 100 distinct products. The order schema and function are introduced by `20261215010000_create_checkout_orders.sql` and must be applied to development before checkout can save orders. Shipping cost remains unset until the store confirms delivery. Order administration, inventory reservation, and production rate limiting are not part of this unit.
+Checkout submits guest cash-on-delivery orders through a Server Action and a database function. The database calculates prices from current published and available products and stores product snapshots in the same order they appeared in the cart; the client-supplied price is only checked for changes and is never used to calculate the order. Repeated submissions with the same request key return the existing order. A request supports up to 100 distinct products. The order schema and function are introduced by `20261215010000_create_checkout_orders.sql`, which is applied to development and not production. Administrators can review orders at `/admin/orders` and see customer, delivery, payment, and saved item details. This view is read-only; status changes and shipping-fee updates, inventory reservation, and production rate limiting are not implemented yet.
 
 ## Security and data boundary
 
@@ -61,5 +61,5 @@ Checkout now submits guest cash-on-delivery orders through a server action and a
 ## Not implemented yet
 
 - Inventory counts, stock movements, reservations, and automatic stock deduction.
-- Order administration, customer accounts, and payment processing.
+- Order status and shipping-fee updates, inventory management, customer accounts, and payment processing.
 - A full administrative audit trail or role system beyond the current administrator allowlist.

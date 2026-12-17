@@ -6,7 +6,7 @@ An Arabic-language online bookstore built with Next.js, React, and TypeScript, w
 
 Published products, categories, editorial collections, and homepage sections come only from Supabase. Store identity, navigation, and the homepage hero are application configuration; they are not catalog records. Cart and wishlist state are persisted in the user's browser.
 
-The admin panel uses Supabase Auth and the existing `private.admin_users` allowlist. There is no public admin sign-up. Administrators can manage products, categories, editorial collections, and homepage section order. Order administration and inventory quantities are not implemented yet. To test admin access, create an Auth user from the Supabase Dashboard, then allowlist that user's UUID in `private.admin_users`:
+The admin panel uses Supabase Auth and the existing `private.admin_users` allowlist. There is no public admin sign-up. Administrators can manage products, categories, editorial collections, and homepage section order, and review submitted orders and their details. Order status updates and inventory quantities are not implemented yet. To test admin access, create an Auth user from the Supabase Dashboard, then allowlist that user's UUID in `private.admin_users`:
 
 ```sql
 insert into private.admin_users (user_id)
