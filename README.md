@@ -48,6 +48,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 Copy `storefront/.env.example` to `storefront/.env.local` and set the development project's URL and publishable key before running storefront pages. Catalog pages do not fall back to sample data when the database is unavailable or empty. Never use a Supabase secret or service-role key in the storefront.
 
+The GitHub Actions build also needs the development project's URL and publishable key. Add them as repository variables named `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` under **Settings → Secrets and variables → Actions → Variables**. The CI workflow checks that both values exist before running the production build. These are public client values protected by the project's grants and RLS; do not add a secret or service-role key.
+
 ## Checks and production build
 
 Run these commands from the repository root; the first command enters the application directory:
